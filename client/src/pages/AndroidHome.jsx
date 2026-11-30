@@ -165,51 +165,71 @@ export default function AndroidHome({
         </div>
       </section>
 
-      {/* 2. CLEAN WHITE BUDGET CARD WITH HAIRLINE PROGRESS */}
+      {/* 2. IMPROVED REMAINING BUDGET CARD */}
       <button
         type="button"
         onClick={onSetBudget}
-        className="w-full bg-white dark:bg-[#111B2E] rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-blue-300/80 transition-colors cursor-pointer text-left"
+        className="w-full bg-white dark:bg-[#111B2E] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-blue-300/80 transition-all cursor-pointer text-left space-y-3"
       >
-        <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-blue-400 flex items-center justify-center flex-shrink-0">
               <Wallet size={16} strokeWidth={1.9} />
             </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold text-[#0B1220] dark:text-white block truncate">
-                {budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('monthlyBudget', 'Set Budget')}
-              </span>
-              {budget > 0 && (
-                <span className="text-[11px] text-slate-400 block">
-                  {percentSpentVal}% of {maskAmount(budget)} used
-                </span>
-              )}
-            </div>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
+              {budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('monthlyBudget', 'Monthly Budget')}
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <span className={`text-sm font-bold tabular-nums ${
-              isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-[#0B1220] dark:text-white'
-            }`}>
-              {budget > 0 ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget)) : 'Set'}
-            </span>
+            {budget > 0 && (
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                isOverBudget
+                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
+                  : percentSpentVal >= 80
+                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
+                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
+              }`}>
+                {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
+              </span>
+            )}
             <ChevronRight size={15} className="text-slate-400" />
           </div>
         </div>
 
+        <div className="flex items-baseline justify-between gap-2">
+          <span className={`text-2xl font-extrabold tracking-tight tabular-nums ${
+            isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-[#0B1220] dark:text-white'
+          }`}>
+            {budget > 0
+              ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
+              : 'Set Budget'}
+          </span>
+          {budget > 0 && (
+            <span className="text-xs font-medium text-slate-400 tabular-nums">
+              of {maskAmount(budget)}
+            </span>
+          )}
+        </div>
+
         {budget > 0 && (
-          <div className="w-full h-[3px] bg-slate-100 dark:bg-white/10">
-            <div
-              className={`h-full transition-all duration-500 ${
-                percentSpentVal >= 100
-                  ? 'bg-rose-500'
-                  : percentSpentVal >= 80
-                  ? 'bg-amber-500'
-                  : 'bg-[#1D72B8]'
-              }`}
-              style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
-            />
+          <div className="space-y-1.5">
+            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  percentSpentVal >= 100
+                    ? 'bg-rose-500'
+                    : percentSpentVal >= 80
+                    ? 'bg-amber-500'
+                    : 'bg-[#1D72B8]'
+                }`}
+                style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
+              <span>{percentSpentVal}% used</span>
+              <span>{Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10)}% left</span>
+            </div>
           </div>
         )}
       </button>

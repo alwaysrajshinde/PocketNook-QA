@@ -132,6 +132,73 @@ html.theme-dark .soft-blue-atmosphere {
   background: linear-gradient(180deg, #09172e 0%, #071021 38%, #050912 75%, #050912 100%);
 }
 
+/* Flagship Cool Hero Card (Light Mode: Deep Midnight Ocean -> Dark Mode: Frosted Sky Pearl) */
+.cool-hero-card {
+  background: linear-gradient(135deg, #070d19 0%, #0e2240 54%, #15467c 100%);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 22px 44px -14px rgba(7, 13, 25, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.cool-hero-card::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  right: -18%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cool-hero-card::after {
+  content: '';
+  position: absolute;
+  bottom: -55%;
+  left: -15%;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(29, 114, 184, 0.28) 0%, rgba(29, 114, 184, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+html.dark .cool-hero-card,
+html.theme-dark .cool-hero-card {
+  background: linear-gradient(135deg, #ffffff 0%, #edf4fd 58%, #dbeafd 100%);
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 20px 40px -14px rgba(0, 0, 0, 0.7);
+}
+
+html.dark .cool-hero-card .hero-text-main,
+html.theme-dark .cool-hero-card .hero-text-main {
+  color: #0b1220 !important;
+}
+
+html.dark .cool-hero-card .hero-text-muted,
+html.theme-dark .cool-hero-card .hero-text-muted {
+  color: #475569 !important;
+}
+
+html.dark .cool-hero-card .hero-divider,
+html.theme-dark .cool-hero-card .hero-divider {
+  border-color: rgba(11, 18, 32, 0.1) !important;
+}
+
+html.dark .cool-hero-card .hero-pill,
+html.theme-dark .cool-hero-card .hero-pill {
+  background-color: rgba(11, 18, 32, 0.07) !important;
+  color: #0b1220 !important;
+}
+
+html.dark .cool-hero-card .hero-track,
+html.theme-dark .cool-hero-card .hero-track {
+  background-color: rgba(11, 18, 32, 0.1) !important;
+}
+
 /* Signature Dark Matte Obsidian Card in Light Mode -> Inverted Frosted Light Card in Dark Mode */
 .dark-matte-card {
   background: linear-gradient(145deg, #0b111d 0%, #152136 55%, #0e1726 100%);

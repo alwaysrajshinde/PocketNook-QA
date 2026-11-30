@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar, Plus, ChevronRight, Receipt, RotateCcw,
-  FileText, Eye, EyeOff, Wallet, ArrowDownLeft, ArrowUpRight
+  FileText, Eye, EyeOff, Wallet
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
@@ -14,7 +14,6 @@ export default function Home({
   categories = [],
   onQuickAddExpense,
   onEditTransaction,
-  onViewAllCategories,
   onViewAllTransactions,
   onSetBudget,
   formatCurrency
@@ -66,37 +65,6 @@ export default function Home({
     return formatCurrency(val);
   };
 
-  const recentTxs = dashboardData?.recent_transactions || [];
-
-  const weeklyBars = useMemo(() => {
-    const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const totals = [0, 0, 0, 0, 0, 0, 0];
-    const now = new Date();
-    const todayMonIdx = (now.getDay() + 6) % 7;
-    const weekStart = new Date(now);
-    weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(now.getDate() - todayMonIdx);
-
-    (recentTxs || []).forEach((tx) => {
-      if (!tx.date || tx.is_refund || tx.amount < 0) return;
-      const d = new Date(tx.date);
-      if (Number.isNaN(d.getTime())) return;
-      d.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((d - weekStart) / (1000 * 60 * 60 * 24));
-      if (diffDays >= 0 && diffDays < 7) {
-        totals[diffDays] += Math.abs(parseFloat(tx.amount) || 0);
-      }
-    });
-
-    const maxVal = Math.max(...totals, 1);
-    return dayLabels.map((label, i) => ({
-      label,
-      total: totals[i],
-      pct: totals[i] > 0 ? Math.max(18, Math.round((totals[i] / maxVal) * 100)) : 12,
-      isToday: i === todayMonIdx
-    }));
-  }, [recentTxs]);
-
   if (!dashboardData) {
     return (
       <div className="flex items-center justify-center p-12 text-slate-400 text-sm">
@@ -112,7 +80,6 @@ export default function Home({
     percent_spent = 0,
     today_spent = 0,
     week_spent = 0,
-    top_categories = [],
     recent_transactions = []
   } = dashboardData;
 
@@ -150,138 +117,98 @@ export default function Home({
 
   return (
     <div className="space-y-5 pb-6">
-      {/* Clean 2-Column Finora + Reference Layout */}
+      {/* Minimal 2-Column Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (7 cols): Dark Matte Hero + Weekly Spending + Recent Transactions */}
+        {/* LEFT COLUMN (7 cols): Cool Flagship Main Card + Recent Transactions */}
         <div className="lg:col-span-7 space-y-5">
-          {/* 1. Dark Matte Hero Card */}
-          <section className="dark-matte-card rounded-3xl p-6 text-white space-y-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                <Wallet size={16} className="text-blue-400" />
-                <span>{budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('thisMonthSpend', 'This Month Spend')}</span>
+          <section className="cool-hero-card rounded-3xl p-6 text-white space-y-5">
+            <div className="flex items-center justify-between relative z-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full hero-pill bg-white/10 text-xs font-semibold text-white">
+                <Wallet size={14} className="text-sky-300" />
+                <span>{budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('thisMonthSpend', 'Spent This Month')}</span>
               </div>
-              <button
-                type="button"
-                onClick={onSetBudget}
-                className="text-xs font-semibold text-blue-300 hover:text-white transition-colors cursor-pointer"
-              >
-                {budget > 0 ? 'Edit Budget' : '+ Set Budget'}
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <span className="text-4xl font-extrabold tracking-tight tabular-nums">
-                  {budget > 0
-                    ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
-                    : maskAmount(total_spent)}
-                </span>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={toggleHideAmounts}
                   data-testid="toggle-hide-amounts"
                   aria-label={hideAmounts ? 'Show amounts' : 'Hide amounts'}
-                  className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full hero-pill bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {hideAmounts ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {hideAmounts ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
+                <button
+                  type="button"
+                  onClick={onSetBudget}
+                  className="px-3 py-1 rounded-full hero-pill bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors cursor-pointer"
+                >
+                  {budget > 0 ? 'Edit Budget' : '+ Set Budget'}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3 relative z-10">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="hero-text-main text-4xl font-extrabold tracking-tight tabular-nums text-white">
+                  {budget > 0
+                    ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
+                    : maskAmount(total_spent)}
+                </span>
+                {budget > 0 && (
+                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    isOverBudget ? 'bg-rose-500/25 text-rose-200' : 'bg-emerald-500/20 text-emerald-300'
+                  }`}>
+                    {percentSpentVal}% used
+                  </span>
+                )}
               </div>
 
               {budget > 0 && (
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                  isOverBudget ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
-                }`}>
-                  {isOverBudget ? `Over budget (${percentSpentVal}%)` : `${percentSpentVal}% of budget used`}
-                </span>
+                <div className="w-full h-2 rounded-full hero-track bg-white/15 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      percentSpentVal >= 100
+                        ? 'bg-rose-400'
+                        : percentSpentVal >= 80
+                        ? 'bg-amber-400'
+                        : 'bg-sky-400'
+                    }`}
+                    style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+                  />
+                </div>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onSetBudget}
-                className="text-left rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/10 p-3.5 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-xs text-slate-300 mb-1">
-                  <span className="flex items-center gap-1.5">
-                    <ArrowDownLeft size={13} className="text-emerald-400" />
-                    {t('monthlyBudget', 'Budget')}
-                  </span>
-                  <ChevronRight size={14} className="text-slate-500" />
-                </div>
-                <span className="text-base font-bold text-white tabular-nums block truncate">
+            {/* Clean 4-Metric Hairline Strip */}
+            <div className="grid grid-cols-4 divide-x divide-white/15 hero-divider pt-3.5 border-t border-white/15 relative z-10">
+              <button type="button" onClick={onSetBudget} className="text-left pr-2 cursor-pointer">
+                <span className="hero-text-muted text-[11px] text-slate-300 block">{t('monthlyBudget', 'Budget')}</span>
+                <span className="hero-text-main text-sm font-bold text-white tabular-nums truncate block mt-0.5">
                   {budget > 0 ? maskAmount(budget) : 'Not set'}
                 </span>
               </button>
-
-              <button
-                type="button"
-                onClick={onViewAllTransactions}
-                className="text-left rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/10 p-3.5 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-xs text-slate-300 mb-1">
-                  <span className="flex items-center gap-1.5">
-                    <ArrowUpRight size={13} className="text-rose-400" />
-                    {t('spent', 'Expenses')}
-                  </span>
-                  <ChevronRight size={14} className="text-slate-500" />
-                </div>
-                <span className="text-base font-bold text-white tabular-nums block truncate">
+              <button type="button" onClick={onViewAllTransactions} className="text-left px-3 cursor-pointer">
+                <span className="hero-text-muted text-[11px] text-slate-300 block">{t('spent', 'Spent')}</span>
+                <span className="hero-text-main text-sm font-bold text-white tabular-nums truncate block mt-0.5">
                   {maskAmount(total_spent)}
                 </span>
               </button>
-            </div>
-          </section>
-
-          {/* 2. Weekly Spending Mini-Bar Card */}
-          <section className="bg-white dark:bg-[#111B2E] rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                {t('spending', 'Spending')}
-              </span>
-              <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {t('thisWeek', 'This Week')}
-              </span>
-            </div>
-
-            <div className="flex items-end justify-between gap-6">
-              <div className="space-y-1">
-                <div className="text-3xl font-extrabold text-[#0B1220] dark:text-white tracking-tight tabular-nums">
-                  {maskAmount(week_spent)}
-                </div>
-                <span className="text-xs font-semibold text-[#1D72B8] dark:text-blue-400 block">
-                  {t('today', 'Today')}: {maskAmount(today_spent)}
+              <div className="text-left px-3">
+                <span className="hero-text-muted text-[11px] text-slate-300 block">{t('today', 'Today')}</span>
+                <span className="hero-text-main text-sm font-bold text-white tabular-nums truncate block mt-0.5">
+                  {maskAmount(today_spent)}
                 </span>
               </div>
-
-              <div className="flex items-end gap-2.5 h-14 pb-0.5">
-                {weeklyBars.map((bar, idx) => (
-                  <div key={idx} className="flex flex-col items-center gap-1">
-                    <div className="w-3 h-10 flex items-end">
-                      <div
-                        className={`w-full rounded-full transition-all ${
-                          bar.isToday
-                            ? 'bg-[#1D72B8] dark:bg-blue-400'
-                            : bar.total > 0
-                            ? 'bg-blue-200 dark:bg-blue-900/60'
-                            : 'bg-slate-200/80 dark:bg-white/10'
-                        }`}
-                        style={{ height: `${bar.pct}%` }}
-                      />
-                    </div>
-                    <span className={`text-[10px] font-semibold leading-none ${
-                      bar.isToday ? 'text-[#1D72B8] dark:text-blue-400' : 'text-slate-400'
-                    }`}>
-                      {bar.label}
-                    </span>
-                  </div>
-                ))}
+              <div className="text-left pl-3">
+                <span className="hero-text-muted text-[11px] text-slate-300 block">{t('thisWeek', 'This Week')}</span>
+                <span className="hero-text-main text-sm font-bold text-white tabular-nums truncate block mt-0.5">
+                  {maskAmount(week_spent)}
+                </span>
               </div>
             </div>
           </section>
 
-          {/* 3. Recent Transactions Card List (Clean, Simple) */}
+          {/* Recent Transactions */}
           <section className="space-y-2.5">
             <div className="flex items-center justify-between px-1">
               <h2 className="text-sm font-bold text-[#0B1220] dark:text-white">
@@ -299,7 +226,7 @@ export default function Home({
 
             {recent_transactions && recent_transactions.length > 0 ? (
               <div className="bg-white dark:bg-[#111B2E] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                {recent_transactions.slice(0, 5).map((tx) => {
+                {recent_transactions.slice(0, 4).map((tx) => {
                   const isCredit = tx.is_refund || tx.amount < 0;
                   return (
                     <button
@@ -341,7 +268,7 @@ export default function Home({
           </section>
         </div>
 
-        {/* RIGHT COLUMN (5 cols): Speed Chips + Quick Add + Top Categories */}
+        {/* RIGHT COLUMN (5 cols): Speed Chips + Quick Add */}
         <div className="lg:col-span-5 space-y-5">
           <SpeedChips
             onQuickAdd={onQuickAddExpense}
@@ -349,7 +276,6 @@ export default function Home({
             formatCurrency={formatCurrency}
           />
 
-          {/* Quick Add Transaction */}
           <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-[#0B1220] dark:text-white">
@@ -440,46 +366,6 @@ export default function Home({
               </button>
             </form>
           </div>
-
-          {/* Top Categories */}
-          {top_categories && top_categories.length > 0 && (
-            <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3.5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#0B1220] dark:text-white">
-                  {t('topCategories', 'Top Categories')}
-                </h3>
-                <button
-                  type="button"
-                  onClick={onViewAllCategories}
-                  className="text-xs font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
-                >
-                  <span>{t('viewAll', 'View All')}</span>
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-              <div className="space-y-3">
-                {top_categories.slice(0, 3).map((cat) => (
-                  <div key={cat.name} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <CategoryIcon name={cat.name} icon={cat.icon} color={cat.color || '#1D72B8'} size={14} />
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">{cat.name}</span>
-                      </div>
-                      <span className="font-bold text-slate-900 dark:text-white tabular-nums">
-                        {maskAmount(cat.amount)} · {cat.percentage}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#1D72B8]"
-                        style={{ width: `${Math.min(cat.percentage, 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

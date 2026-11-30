@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  ChevronRight, Eye, EyeOff, CalendarClock, Wallet,
-  ArrowDownLeft, ArrowUpRight, Camera, MessageSquareText, Repeat
+  ChevronRight, Eye, EyeOff, CalendarClock, Wallet
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import SpeedChips from '../components/SpeedChips';
@@ -21,10 +20,7 @@ export default function AndroidHome({
   onSetBudget,
   onEditTransaction,
   formatCurrency,
-  categories = [],
-  onOpenSmsParser,
-  onOpenReceiptScanner,
-  onOpenRecurringModal
+  categories = []
 }) {
   const { t } = useLanguage();
   const { showToast } = useToast();
@@ -87,38 +83,6 @@ export default function AndroidHome({
     return formatCurrency(val);
   };
 
-  const recentTxs = dashboardData?.recent_transactions || [];
-
-  // Build 7-day weekly mini-bar series (M T W T F S S) matching Finora Spending card
-  const weeklyBars = useMemo(() => {
-    const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const totals = [0, 0, 0, 0, 0, 0, 0];
-    const now = new Date();
-    const todayMonIdx = (now.getDay() + 6) % 7; // Mon=0..Sun=6
-    const weekStart = new Date(now);
-    weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(now.getDate() - todayMonIdx);
-
-    (recentTxs || []).forEach((tx) => {
-      if (!tx.date || tx.is_refund || tx.amount < 0) return;
-      const d = new Date(tx.date);
-      if (Number.isNaN(d.getTime())) return;
-      d.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((d - weekStart) / (1000 * 60 * 60 * 24));
-      if (diffDays >= 0 && diffDays < 7) {
-        totals[diffDays] += Math.abs(parseFloat(tx.amount) || 0);
-      }
-    });
-
-    const maxVal = Math.max(...totals, 1);
-    return dayLabels.map((label, i) => ({
-      label,
-      total: totals[i],
-      pct: totals[i] > 0 ? Math.max(18, Math.round((totals[i] / maxVal) * 100)) : 12,
-      isToday: i === todayMonIdx
-    }));
-  }, [recentTxs]);
-
   if (!dashboardData) {
     return (
       <div className="flex items-center justify-center p-12 text-slate-400 text-sm">
@@ -133,7 +97,6 @@ export default function AndroidHome({
     remaining_budget = 0,
     percent_spent = 0,
     today_spent = 0,
-    week_spent = 0,
     recent_transactions = []
   } = dashboardData;
 
@@ -143,145 +106,104 @@ export default function AndroidHome({
   return (
     <div className="space-y-4 px-4 pb-4 pt-1">
       {/* ========================================================
-          1. DARK MATTE HERO CARD (Finora Video Signature Card)
+          1. COOL FLAGSHIP HERO CARD (Minimal, Glass-Metallic, 3-Metric Strip)
          ======================================================== */}
-      <section className="dark-matte-card rounded-3xl p-5 text-white space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <Wallet size={15} className="text-blue-400" />
-            <span>{budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('thisMonthSpend', 'This Month Spend')}</span>
+      <section className="cool-hero-card rounded-3xl p-5 text-white space-y-4">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hero-pill bg-white/10 text-[11px] font-semibold text-white">
+            <Wallet size={12} className="text-sky-300" />
+            <span>{budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('thisMonthSpend', 'Spent This Month')}</span>
           </div>
-          <button
-            type="button"
-            onClick={onSetBudget}
-            className="text-[11px] font-semibold text-blue-300 hover:text-white transition-colors cursor-pointer"
-          >
-            {budget > 0 ? 'Edit Budget' : '+ Set Budget'}
-          </button>
-        </div>
 
-        {/* Main Figure + Eye Toggle */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2.5">
-            <span className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
-              {budget > 0
-                ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
-                : maskAmount(total_spent)}
-            </span>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={toggleHideAmounts}
               data-testid="toggle-hide-amounts"
               aria-label={hideAmounts ? 'Show amounts' : 'Hide amounts'}
-              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full hero-pill bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
             >
-              {hideAmounts ? <EyeOff size={15} /> : <Eye size={15} />}
+              {hideAmounts ? <EyeOff size={13} /> : <Eye size={13} />}
             </button>
+            <button
+              type="button"
+              onClick={onSetBudget}
+              className="px-2.5 py-1 rounded-full hero-pill bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition-colors cursor-pointer"
+            >
+              {budget > 0 ? 'Budget' : '+ Set'}
+            </button>
+          </div>
+        </div>
+
+        {/* Main Figure + Progress Bar */}
+        <div className="space-y-2.5 relative z-10">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="hero-text-main text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white">
+              {budget > 0
+                ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
+                : maskAmount(total_spent)}
+            </span>
+            {budget > 0 && (
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                isOverBudget
+                  ? 'bg-rose-500/25 text-rose-200'
+                  : 'bg-emerald-500/20 text-emerald-300'
+              }`}>
+                {percentSpentVal}%
+              </span>
+            )}
           </div>
 
           {budget > 0 && (
-            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
-              isOverBudget
-                ? 'bg-rose-500/20 text-rose-300'
-                : 'bg-emerald-500/20 text-emerald-300'
-            }`}>
-              {isOverBudget
-                ? `Over budget (${percentSpentVal}%)`
-                : `${percentSpentVal}% of budget used`}
-            </span>
+            <div className="w-full h-1.5 rounded-full hero-track bg-white/15 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  percentSpentVal >= 100
+                    ? 'bg-rose-400'
+                    : percentSpentVal >= 80
+                    ? 'bg-amber-400'
+                    : 'bg-sky-400'
+                }`}
+                style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+              />
+            </div>
           )}
         </div>
 
-        {/* Two Dark Glass Sub-Cards: Budget & Expenses */}
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={onSetBudget}
-            className="text-left rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/10 p-3 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-300 mb-1">
-              <span className="flex items-center gap-1">
-                <ArrowDownLeft size={12} className="text-emerald-400" />
-                {t('monthlyBudget', 'Budget')}
-              </span>
-              <ChevronRight size={13} className="text-slate-500" />
-            </div>
-            <span className="text-sm font-bold text-white tabular-nums block truncate">
+        {/* Clean 3-Column Hairline-Divided Metric Strip */}
+        <div className="grid grid-cols-3 divide-x divide-white/15 hero-divider pt-3 border-t border-white/15 relative z-10">
+          <button type="button" onClick={onSetBudget} className="text-left pr-2 cursor-pointer">
+            <span className="hero-text-muted text-[10px] text-slate-300 block">
+              {t('monthlyBudget', 'Budget')}
+            </span>
+            <span className="hero-text-main text-xs sm:text-sm font-bold text-white tabular-nums truncate block mt-0.5">
               {budget > 0 ? maskAmount(budget) : 'Not set'}
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={onViewAllTransactions}
-            className="text-left rounded-2xl bg-white/[0.07] hover:bg-white/[0.11] border border-white/10 p-3 transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-300 mb-1">
-              <span className="flex items-center gap-1">
-                <ArrowUpRight size={12} className="text-rose-400" />
-                {t('spent', 'Expenses')}
-              </span>
-              <ChevronRight size={13} className="text-slate-500" />
-            </div>
-            <span className="text-sm font-bold text-white tabular-nums block truncate">
+          <button type="button" onClick={onViewAllTransactions} className="text-left px-3 cursor-pointer">
+            <span className="hero-text-muted text-[10px] text-slate-300 block">
+              {t('spent', 'Spent')}
+            </span>
+            <span className="hero-text-main text-xs sm:text-sm font-bold text-white tabular-nums truncate block mt-0.5">
               {maskAmount(total_spent)}
             </span>
           </button>
-        </div>
-      </section>
 
-      {/* ========================================================
-          2. SPENDING WEEKLY MINI-BAR CARD (Finora Video Card)
-         ======================================================== */}
-      <section className="bg-white dark:bg-[#111B2E] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {t('spending', 'Spending')}
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-            {t('thisWeek', 'This Week')}
-          </span>
-        </div>
-
-        <div className="flex items-end justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-2xl font-extrabold text-[#0B1220] dark:text-white tracking-tight tabular-nums">
-              {maskAmount(week_spent)}
-            </div>
-            <span className="text-[11px] font-semibold text-[#1D72B8] dark:text-blue-400 block">
-              {t('today', 'Today')}: {maskAmount(today_spent)}
+          <div className="text-left pl-3">
+            <span className="hero-text-muted text-[10px] text-slate-300 block">
+              {t('today', 'Today')}
+            </span>
+            <span className="hero-text-main text-xs sm:text-sm font-bold text-white tabular-nums truncate block mt-0.5">
+              {maskAmount(today_spent)}
             </span>
           </div>
-
-          {/* 7-Day Mini Bar Chart */}
-          <div className="flex items-end gap-1.5 h-12 pb-0.5">
-            {weeklyBars.map((bar, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-1">
-                <div className="w-2.5 h-9 flex items-end">
-                  <div
-                    className={`w-full rounded-full transition-all ${
-                      bar.isToday
-                        ? 'bg-[#1D72B8] dark:bg-blue-400'
-                        : bar.total > 0
-                        ? 'bg-blue-200 dark:bg-blue-900/60'
-                        : 'bg-slate-200/80 dark:bg-white/10'
-                    }`}
-                    style={{ height: `${bar.pct}%` }}
-                  />
-                </div>
-                <span className={`text-[9px] font-semibold leading-none ${
-                  bar.isToday ? 'text-[#1D72B8] dark:text-blue-400' : 'text-slate-400'
-                }`}>
-                  {bar.label}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
       {/* ========================================================
-          3. SPEED CHIPS
+          2. SPEED CHIPS (1-Tap Frequent Expenses)
          ======================================================== */}
       <SpeedChips
         onQuickAdd={onQuickAddExpense}
@@ -289,7 +211,7 @@ export default function AndroidHome({
         formatCurrency={formatCurrency}
       />
 
-      {/* Upcoming Recurring Bills Banner */}
+      {/* Upcoming Recurring Bills Alert (Only when due) */}
       {upcomingRenewals.length > 0 && (
         <div
           data-testid="android-upcoming-bills-banner"
@@ -312,20 +234,20 @@ export default function AndroidHome({
             type="button"
             onClick={() => handleLogRecurringBill(upcomingRenewals[0])}
             data-testid="android-log-recurring-bill-btn"
-            className="px-3 py-1.5 rounded-xl bg-[#0B1220] dark:bg-blue-600 text-white font-semibold text-[11px] flex-shrink-0 cursor-pointer active:scale-95"
+            className="px-3 py-1.5 rounded-full bg-[#1D72B8] text-white font-semibold text-[11px] flex-shrink-0 cursor-pointer active:scale-95"
           >
-            Log 1-Tap
+            Log
           </button>
         </div>
       )}
 
       {/* ========================================================
-          4. TRANSACTIONS LIST (Finora Video Clean Row Style)
+          3. RECENT TRANSACTIONS (Minimal White Card List)
          ======================================================== */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <h2 className="text-sm font-bold text-[#0B1220] dark:text-white">
-            {t('transactions', 'Transactions')}
+            {t('recentTransactions', 'Recent Transactions')}
           </h2>
           <button
             type="button"
@@ -338,22 +260,22 @@ export default function AndroidHome({
         </div>
 
         {recent_transactions && recent_transactions.length > 0 ? (
-          <div className="space-y-2">
-            {recent_transactions.slice(0, 5).map((tx) => {
+          <div className="bg-white dark:bg-[#111B2E] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            {recent_transactions.slice(0, 4).map((tx) => {
               const isCredit = tx.is_refund || tx.amount < 0;
               return (
                 <button
                   key={tx.id}
                   type="button"
                   onClick={() => onEditTransaction && onEditTransaction(tx)}
-                  className="w-full text-left bg-white dark:bg-[#111B2E] rounded-2xl p-3.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3 hover:border-blue-300/80 transition-all cursor-pointer"
+                  className="w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/5 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ backgroundColor: `${tx.color || '#1D72B8'}15` }}
                     >
-                      <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color || '#1D72B8'} size={18} />
+                      <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color || '#1D72B8'} size={17} />
                     </div>
                     <div className="min-w-0">
                       <span className="text-sm font-semibold text-[#0B1220] dark:text-white block truncate">

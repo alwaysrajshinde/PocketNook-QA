@@ -125,7 +125,7 @@ export default function WindowsHeader({
         <div className="relative">
           <button
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#381285] to-[#763cf8] text-white font-bold text-xs flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer ring-2 ring-blue-500/20 relative"
+            className="w-10 h-10 rounded-full bg-[#1D72B8] text-white font-bold text-xs flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer ring-2 ring-blue-500/20 relative"
           >
             {initials}
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#93C5FD] rounded-full ring-2 ring-white dark:ring-[#111B2E]" />

@@ -449,18 +449,18 @@ export default function AddExpenseModal({
             </div>
           </div>
 
-          {/* Date & Description Side-by-Side */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <div className="flex items-center justify-between mb-1 px-0.5">
+          {/* Date & Description Side-by-Side (Aligned) */}
+          <div className="grid grid-cols-2 gap-2.5 items-end">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between mb-1 px-0.5 min-h-[18px]">
                 <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                   {t('date', 'Date')} *
                 </label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => handleSetQuickDate(0)}
-                    className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline cursor-pointer"
                   >
                     {t('today', 'Today')}
                   </button>
@@ -470,7 +470,7 @@ export default function AddExpenseModal({
                     onClick={() => handleSetQuickDate(1)}
                     className="text-[10px] font-semibold text-slate-500 hover:underline cursor-pointer"
                   >
-                    {t('yesterday', 'Yesterday')}
+                    {t('yesterday', 'Yest.')}
                   </button>
                 </div>
               </div>
@@ -479,12 +479,12 @@ export default function AddExpenseModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-2.5 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="w-full h-9 px-2.5 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
               />
             </div>
 
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 px-0.5">
+            <div className="min-w-0">
+              <label className="flex items-center min-h-[18px] text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 px-0.5">
                 {t('description', 'Description')}
               </label>
               <input
@@ -492,7 +492,7 @@ export default function AddExpenseModal({
                 placeholder={t('notesPlaceholder', 'e.g. Coffee, Metro...')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                className="w-full h-9 px-3 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
               />
             </div>
           </div>

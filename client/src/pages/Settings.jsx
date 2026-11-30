@@ -164,7 +164,7 @@ export default function Settings({
     if (!isDesktopScreen) {
       if (initialSection === 'budget') return 'budget';
       if (initialSection === 'categories') return 'categories';
-      if (initialSection === 'account' || initialSection === 'security') return 'security';
+      if (initialSection === 'security') return 'security';
       if (initialSection === 'data' || initialSection === 'export') return 'export';
       if (initialSection === 'theme' || initialSection === 'appearance') return 'theme';
       if (initialSection === 'profile') return 'profile';
@@ -202,13 +202,13 @@ export default function Settings({
     if (!isDesktopScreen) {
       if (initialSection === 'budget') setActiveModal('budget');
       else if (initialSection === 'categories') setActiveModal('categories');
-      else if (initialSection === 'account' || initialSection === 'security') setActiveModal('security');
+      else if (initialSection === 'security') setActiveModal('security');
       else if (initialSection === 'data' || initialSection === 'export') setActiveModal('export');
       else if (initialSection === 'theme' || initialSection === 'appearance') setActiveModal('theme');
       else if (initialSection === 'profile') setActiveModal('profile');
       else if (initialSection === 'language') setActiveModal('language');
       else if (initialSection === 'help') setActiveModal('help');
-      else if (!initialSection) closeModal();
+      else if (!initialSection || initialSection === 'account' || initialSection === 'app-settings') setActiveModal(null);
     }
   }, [initialSection, isDesktopScreen]);
 

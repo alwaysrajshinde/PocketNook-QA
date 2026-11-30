@@ -232,75 +232,41 @@ export default function Transactions({
         </div>
       </div>
 
-      {/* Dark Matte Cash Flow Summary Card (Finora Video Style) */}
-      {(() => {
-        const txs = transactionsData?.transactions || [];
-        const totalExpense = txs.reduce((s, x) => (!x.is_refund && x.amount >= 0 ? s + (parseFloat(x.amount) || 0) : s), 0);
-        const totalCredit = txs.reduce((s, x) => (x.is_refund || x.amount < 0 ? s + Math.abs(parseFloat(x.amount) || 0) : s), 0);
-        return (
-          <div className="dark-matte-card rounded-3xl p-4 sm:p-5 text-white space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-slate-300">
-                {formatMonthName(monthFilter)} · {transactionsData?.total_count || 0} {t('entriesFound', 'entries')}
-              </span>
-              <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
-                Cash Flow
-              </span>
-            </div>
-            <div className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
-              {formatCurrency(transactionsData?.total_amount || 0)}
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl bg-white/[0.07] border border-white/10 p-2.5">
-                <span className="text-[10px] text-slate-300 flex items-center gap-1">
-                  <ArrowDownLeft size={11} className="text-emerald-400" />
-                  Income / Refunds
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-emerald-300 tabular-nums mt-0.5 block">
-                  +{formatCurrency(totalCredit)}
-                </span>
-              </div>
-              <div className="rounded-2xl bg-white/[0.07] border border-white/10 p-2.5">
-                <span className="text-[10px] text-slate-300 flex items-center gap-1">
-                  <ArrowUpRight size={11} className="text-rose-400" />
-                  Expenses
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-white tabular-nums mt-0.5 block">
-                  {formatCurrency(totalExpense)}
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
+      {/* Compact Summary + Type Filter Strip */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          {[
+            { id: 'all', label: 'All' },
+            { id: 'expense', label: 'Expense' },
+            { id: 'income', label: 'Income' }
+          ].map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setTypeFilter(pill.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                typeFilter === pill.id
+                  ? 'bg-[#1D72B8] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-blue-300'
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
 
-      {/* Quick Type Filter Pills (Finora Video Style: All | Expense | Income) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
-        {[
-          { id: 'all', label: 'All' },
-          { id: 'expense', label: 'Expense' },
-          { id: 'income', label: 'Income / Refund' }
-        ].map((pill) => (
-          <button
-            key={pill.id}
-            type="button"
-            onClick={() => setTypeFilter(pill.id)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              typeFilter === pill.id
-                ? 'bg-[#1D72B8] text-white shadow-xs'
-                : 'bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-blue-300'
-            }`}
-          >
-            {pill.label}
-          </button>
-        ))}
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+          {transactionsData?.total_count || 0} {t('entriesFound', 'entries')} · {formatCurrency(transactionsData?.total_amount || 0)}
+        </span>
       </div>
 
-      {/* Clean Native Search Pill + Collapsible Filters (Mobile-First, Inline on Desktop) */}
+      {/* Clean Search Pill + Collapsible Filters (Mobile-First, Inline on Desktop) */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex-1 relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="flex-1 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs focus-within:border-[#1D72B8]/40 focus-within:ring-4 focus-within:ring-[#1D72B8]/10 transition-all">
+            <span className="w-7 h-7 rounded-xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+              <Search size={14} strokeWidth={2.4} />
+            </span>
             <input
               type="text"
               placeholder={t('searchPlaceholder', 'Search transactions...')}
@@ -309,14 +275,16 @@ export default function Transactions({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 rounded-full text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40 shadow-xs transition-all"
+              className="flex-1 min-w-0 bg-transparent text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
             />
             {search && (
               <button
+                type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                aria-label="Clear Search"
+                className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
-                <X size={14} />
+                <X size={12} strokeWidth={2.5} />
               </button>
             )}
           </div>
@@ -324,7 +292,7 @@ export default function Transactions({
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
-            className={`lg:hidden h-10 px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0 shadow-xs ${
+            className={`lg:hidden h-11 px-3.5 rounded-2xl border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0 shadow-xs ${
               showFilters || categoryFilter !== 'all' || paymentFilter !== 'all' || (monthFilter !== 'all' && monthFilter !== selectedMonth)
                 ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
                 : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200'
@@ -507,7 +475,7 @@ export default function Transactions({
                           {isRefund ? `+${formatCurrency(Math.abs(tx.amount))}` : `-${formatCurrency(tx.amount)}`}
                         </span>
 
-                        <div className="flex items-center opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity gap-0.5">
+                        <div className="hidden lg:flex items-center opacity-0 group-hover:opacity-100 transition-opacity gap-0.5">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();

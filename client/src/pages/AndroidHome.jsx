@@ -281,43 +281,8 @@ export default function AndroidHome({
       </section>
 
       {/* ========================================================
-          3. QUICK TOOLS + SPEED CHIPS
+          3. SPEED CHIPS
          ======================================================== */}
-      {(onOpenReceiptScanner || onOpenSmsParser || onOpenRecurringModal) && (
-        <div className="grid grid-cols-3 gap-2">
-          {onOpenReceiptScanner && (
-            <button
-              type="button"
-              onClick={onOpenReceiptScanner}
-              className="bg-white dark:bg-[#111B2E] rounded-xl py-2.5 px-2 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-300 transition-colors cursor-pointer"
-            >
-              <Camera size={14} className="text-[#1D72B8] dark:text-blue-400" />
-              <span>Scan Bill</span>
-            </button>
-          )}
-          {onOpenSmsParser && (
-            <button
-              type="button"
-              onClick={onOpenSmsParser}
-              className="bg-white dark:bg-[#111B2E] rounded-xl py-2.5 px-2 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-300 transition-colors cursor-pointer"
-            >
-              <MessageSquareText size={14} className="text-[#1D72B8] dark:text-blue-400" />
-              <span>SMS Parse</span>
-            </button>
-          )}
-          {onOpenRecurringModal && (
-            <button
-              type="button"
-              onClick={onOpenRecurringModal}
-              className="bg-white dark:bg-[#111B2E] rounded-xl py-2.5 px-2 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-300 transition-colors cursor-pointer"
-            >
-              <Repeat size={14} className="text-[#1D72B8] dark:text-blue-400" />
-              <span>Bills</span>
-            </button>
-          )}
-        </div>
-      )}
-
       <SpeedChips
         onQuickAdd={onQuickAddExpense}
         categories={categories}

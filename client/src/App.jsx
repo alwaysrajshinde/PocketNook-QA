@@ -727,7 +727,7 @@ function MainApp() {
            2. ANDROID MOBILE EDITION (< 1024px)
            Strictly following Modern Purple Expense Tracker UI.png
            ======================================================== */
-        <div className={`w-full max-w-lg mx-auto min-h-screen flex flex-col relative transition-colors ${activeTab === 'home' ? 'soft-blue-atmosphere' : 'bg-[var(--bg-app)]'}`}>
+        <div className="w-full max-w-lg mx-auto min-h-screen soft-blue-atmosphere flex flex-col relative transition-colors">
           {/* Real-time Offline / Syncing Progress Indicator (Mobile) */}
           <SyncProgressIndicator syncState={syncState} isDesktop={false} />
 

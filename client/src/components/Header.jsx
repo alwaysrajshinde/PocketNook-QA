@@ -64,7 +64,7 @@ export default function Header({
   const isCurrentMonthSelected = !selectedMonth || selectedMonth === currentCalendarMonth;
 
   return (
-    <header className={`px-4 sm:px-5 pt-3.5 pb-2 relative transition-colors ${activeTab === 'home' ? 'bg-transparent' : ''}`}>
+    <header className="px-4 sm:px-5 pt-3.5 pb-2 relative transition-colors bg-transparent">
       {/* HOME HEADER: Finora Video Top Bar (Brand + Month Pill on Left | Circular Glass Controls on Right) */}
       {activeTab === 'home' ? (
         <div className="flex items-center justify-between gap-2">
@@ -229,37 +229,22 @@ export default function Header({
           </div>
         </div>
       ) : (
-        /* NON-HOME TABS HEADER (Transactions, Reports, More) */
+        /* NON-HOME TABS HEADER (Transactions, Analytics, More — Finora Native Header) */
         <>
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 flex-1">
               {activeTab === 'transactions' ? (
-                <>
-                  <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                    {t('transactions', 'Transactions')}
-                  </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                    {t('expenseRecords', 'Expense records & history')}
-                  </p>
-                </>
+                <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
+                  {t('transactions', 'Transactions')}
+                </h1>
               ) : activeTab === 'reports' ? (
-                <>
-                  <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                    {t('reports', 'Analytics')}
-                  </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                    {t('spendingAnalytics', 'Spending & expense analytics')}
-                  </p>
-                </>
+                <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
+                  {t('reports', 'Insights')}
+                </h1>
               ) : (
-                <>
-                  <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                    {t('more', 'More')}
-                  </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                    {t('moreSubtitle', 'Settings, data management and preferences')}
-                  </p>
-                </>
+                <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
+                  {t('more', 'Profile & More')}
+                </h1>
               )}
             </div>
 
@@ -267,70 +252,70 @@ export default function Header({
               {IS_QA && (
                 <span
                   data-testid="qa-env-badge"
-                  className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold tracking-wider uppercase"
+                  className="px-2 py-0.5 rounded-full bg-[#0B1220]/10 dark:bg-amber-500/20 text-[#0B1220] dark:text-amber-300 text-[9px] font-bold tracking-wider uppercase"
                 >
                   QA
                 </span>
+              )}
+              {activeTab === 'transactions' && onOpenImport && (
+                <button
+                  type="button"
+                  onClick={onOpenImport}
+                  aria-label="Import Expenses"
+                  title="Import Expenses"
+                  className="inline-flex items-center gap-1 px-3 h-9 bg-[#1D72B8] hover:bg-[#19629E] text-white rounded-full text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                >
+                  <Upload size={13} />
+                  <span>{t('import', 'Import')}</span>
+                </button>
+              )}
+              {activeTab === 'transactions' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onExportExcel}
+                    aria-label="Export to Excel"
+                    title="Export to Excel"
+                    className="w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-white transition-colors shadow-xs cursor-pointer"
+                  >
+                    <FileSpreadsheet size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onExportJson}
+                    aria-label="Download Backup"
+                    title="Download JSON Backup"
+                    className="w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-[#1D72B8] dark:text-blue-400 hover:bg-white transition-colors shadow-xs cursor-pointer"
+                  >
+                    <Download size={15} />
+                  </button>
+                </>
               )}
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle Theme"
                 title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
-                className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-amber-300 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-amber-300 hover:bg-white transition-colors shadow-xs cursor-pointer"
               >
-                {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                {isDark ? <Sun size={15} /> : <Moon size={15} />}
               </button>
               <button
                 type="button"
                 onClick={onOpenNotifications}
                 aria-label="Notifications"
-                className="relative w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
+                className="relative w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-slate-200 hover:bg-white transition-colors shadow-xs cursor-pointer"
               >
-                <Bell size={16} />
+                <Bell size={15} />
                 {hasUnreadNotifications && (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-[#111B2E]" />
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1D72B8] ring-2 ring-white dark:ring-[#111B2E]" />
                 )}
               </button>
             </div>
           </div>
 
-          {activeTab === 'transactions' && (
-            <div className="mt-3 flex items-center gap-2">
-              {onOpenImport && (
-                <button
-                  type="button"
-                  onClick={onOpenImport}
-                  aria-label="Import Expenses"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#132242] hover:bg-[#1E3A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                >
-                  <Upload size={14} />
-                  <span>{t('import', 'Import')}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onExportExcel}
-                aria-label="Export to Excel"
-                title="Export to Excel"
-                className="w-9 h-9 rounded-xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:border-emerald-300 transition-colors shadow-xs cursor-pointer"
-              >
-                <FileSpreadsheet size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={onExportJson}
-                aria-label="Download Backup"
-                title="Download JSON Backup"
-                className="w-9 h-9 rounded-xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-blue-600 dark:text-blue-400 hover:border-blue-300 transition-colors shadow-xs cursor-pointer"
-              >
-                <Download size={16} />
-              </button>
-            </div>
-          )}
-
           {activeTab === 'reports' && (
-            <div className="mt-3 w-full bg-white/85 dark:bg-[#111B2E] p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-1 shadow-xs">
+            <div className="mt-3 w-full bg-white/90 dark:bg-[#111B2E] p-1 rounded-full border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-1 shadow-xs">
               {[
                 { id: 'overview', label: t('overview', 'Overview') },
                 { id: 'category', label: t('categories', 'Categories') },
@@ -343,9 +328,9 @@ export default function Header({
                     key={tab.id}
                     type="button"
                     onClick={() => onSelectReportsTab && onSelectReportsTab(tab.id)}
-                    className={`flex-1 py-1.5 px-1 rounded-xl text-[11px] sm:text-xs tracking-tight transition-colors cursor-pointer whitespace-nowrap text-center ${
+                    className={`flex-1 py-1.5 px-1 rounded-full text-[11px] sm:text-xs tracking-tight transition-colors cursor-pointer whitespace-nowrap text-center ${
                       isActive
-                        ? 'bg-blue-600 text-white font-semibold shadow-xs'
+                        ? 'bg-[#1D72B8] text-white font-semibold shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium'
                     }`}
                   >
@@ -358,20 +343,20 @@ export default function Header({
 
           {activeTab === 'settings' && (
             <div className="mt-3 relative w-full">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={settingsSearch || ''}
                 onChange={(e) => onSettingsSearchChange && onSettingsSearchChange(e.target.value)}
                 placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g., Budget, Categories, Sync)')}
-                className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 rounded-2xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 shadow-xs transition-all"
+                className="w-full pl-10 pr-9 py-2.5 bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 rounded-full text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40 shadow-xs transition-all"
               />
               {settingsSearch && (
                 <button
                   type="button"
                   onClick={() => onSettingsSearchChange && onSettingsSearchChange('')}
                   aria-label="Clear Search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5 cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5 cursor-pointer"
                 >
                   <X size={14} />
                 </button>

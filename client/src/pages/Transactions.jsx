@@ -31,6 +31,7 @@ export default function Transactions({
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'expense' | 'income'
+  const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -295,21 +296,20 @@ export default function Transactions({
         ))}
       </div>
 
-      {/* Filter Toolbar Card */}
-      <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3 transition-colors">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          {/* Search Box */}
-          <div className="md:col-span-5 relative">
+      {/* Clean Native Search Pill + Collapsible Filters (Mobile-First, Inline on Desktop) */}
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 relative">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder={t('searchPlaceholder', 'Search description, category, or amount...')}
+              placeholder={t('searchPlaceholder', 'Search transactions...')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-9 py-2.5 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
+              className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 rounded-full text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40 shadow-xs transition-all"
             />
             {search && (
               <button
@@ -321,75 +321,82 @@ export default function Transactions({
             )}
           </div>
 
-          {/* Custom Month Dropdown */}
-          <div className="md:col-span-3">
-            <CustomDropdown
-              value={monthFilter}
-              onChange={(val) => {
-                setMonthFilter(val);
-                setPage(1);
-                if (val !== 'all' && onSelectMonth) {
-                  onSelectMonth(val);
-                }
-              }}
-              options={[
-                { value: 'all', label: t('allMonths', 'All Months') },
-                ...availableMonths.map((m) => ({ value: m, label: formatMonthName(m) }))
-              ]}
-              icon={Calendar}
-              ariaLabel="Select Month Filter"
-              className="w-full"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className={`lg:hidden h-10 px-3.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0 shadow-xs ${
+              showFilters || categoryFilter !== 'all' || paymentFilter !== 'all' || (monthFilter !== 'all' && monthFilter !== selectedMonth)
+                ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
+                : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200'
+            }`}
+          >
+            <Filter size={13} />
+            <span>Filter</span>
+          </button>
+        </div>
 
-          {/* Custom Category Dropdown */}
-          <div className="md:col-span-2">
-            <CustomDropdown
-              value={categoryFilter}
-              onChange={(val) => {
-                setCategoryFilter(val);
-                setPage(1);
-              }}
-              options={[
-                { value: 'all', label: t('allCategories', 'All Categories') },
-                ...categories.map((c) => ({
-                  value: c.name,
-                  label: c.name,
-                  color: c.color
-                }))
-              ]}
-              searchable={true}
-              ariaLabel="Select Category Filter"
-              className="w-full"
-            />
-          </div>
+        {/* Dropdown Filters (Collapsible on mobile, always visible on desktop) */}
+        <div className={`${showFilters ? 'grid' : 'hidden lg:grid'} grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white dark:bg-[#111B2E] rounded-2xl p-3 border border-slate-200/80 dark:border-white/10 shadow-xs animate-fade-in`}>
+          <CustomDropdown
+            value={monthFilter}
+            onChange={(val) => {
+              setMonthFilter(val);
+              setPage(1);
+              if (val !== 'all' && onSelectMonth) {
+                onSelectMonth(val);
+              }
+            }}
+            options={[
+              { value: 'all', label: t('allMonths', 'All Months') },
+              ...availableMonths.map((m) => ({ value: m, label: formatMonthName(m) }))
+            ]}
+            icon={Calendar}
+            ariaLabel="Select Month Filter"
+            className="w-full"
+          />
 
-          {/* Custom Payment Mode Dropdown */}
-          <div className="md:col-span-2">
-            <CustomDropdown
-              value={paymentFilter}
-              onChange={(val) => {
-                setPaymentFilter(val);
-                setPage(1);
-              }}
-              options={[
-                { value: 'all', label: t('allModes', 'All Modes') },
-                { value: 'UPI', label: 'UPI' },
-                { value: 'Cash', label: 'Cash' },
-                { value: 'Credit Card', label: 'Credit Card' },
-                { value: 'Debit Card', label: 'Debit Card' },
-                { value: 'Net Banking', label: 'Net Banking' }
-              ]}
-              ariaLabel="Select Payment Mode Filter"
-              className="w-full"
-            />
-          </div>
+          <CustomDropdown
+            value={categoryFilter}
+            onChange={(val) => {
+              setCategoryFilter(val);
+              setPage(1);
+            }}
+            options={[
+              { value: 'all', label: t('allCategories', 'All Categories') },
+              ...categories.map((c) => ({
+                value: c.name,
+                label: c.name,
+                color: c.color
+              }))
+            ]}
+            searchable={true}
+            ariaLabel="Select Category Filter"
+            className="w-full"
+          />
+
+          <CustomDropdown
+            value={paymentFilter}
+            onChange={(val) => {
+              setPaymentFilter(val);
+              setPage(1);
+            }}
+            options={[
+              { value: 'all', label: t('allModes', 'All Modes') },
+              { value: 'UPI', label: 'UPI' },
+              { value: 'Cash', label: 'Cash' },
+              { value: 'Credit Card', label: 'Credit Card' },
+              { value: 'Debit Card', label: 'Debit Card' },
+              { value: 'Net Banking', label: 'Net Banking' }
+            ]}
+            ariaLabel="Select Payment Mode Filter"
+            className="w-full"
+          />
         </div>
 
         {/* 1-Tap Active Filters Reset */}
         {(search || categoryFilter !== 'all' || paymentFilter !== 'all' || (monthFilter !== 'all' && monthFilter !== selectedMonth)) && (
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5 text-xs animate-fade-in">
-            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+          <div className="flex items-center justify-between px-1 text-xs animate-fade-in">
+            <span className="text-[11px] font-semibold text-[#1D72B8] dark:text-blue-400">
               Active filters applied
             </span>
             <button
@@ -401,9 +408,9 @@ export default function Transactions({
                 setMonthFilter(selectedMonth || 'all');
                 setPage(1);
               }}
-              className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-[#1D72B8] dark:text-blue-400 hover:underline cursor-pointer"
             >
-              Reset All Filters
+              Reset All
             </button>
           </div>
         )}

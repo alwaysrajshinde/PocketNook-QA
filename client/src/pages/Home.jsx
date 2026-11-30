@@ -200,8 +200,8 @@ export default function Home({
           ROW 1: Hero Purple Card + 3 Quick Stat Cards
          ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Hero Purple Card (takes ~45-50% on desktop) */}
-        <div className="lg:col-span-5 purple-hero-gradient rounded-3xl p-5 sm:p-6 text-white shadow-xl shadow-slate-900/10 relative flex flex-col justify-between min-h-[185px] animate-card interactive-card card-hover-lift">
+        {/* Left: Dark Matte Hero Card (Finora Style) */}
+        <div className="lg:col-span-5 dark-matte-card rounded-3xl p-5 sm:p-6 text-white relative flex flex-col justify-between min-h-[185px] animate-card interactive-card card-hover-lift">
           <div className="flex items-center justify-between z-10">
             <div className="space-y-2.5">
               <div>
@@ -738,7 +738,7 @@ export default function Home({
             <button
               type="submit"
               disabled={quickSaving}
-              className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-[#132242] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1D4ED8] text-white font-bold text-xs shadow-md shadow-blue-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 px-6 rounded-full bg-[#1D72B8] hover:bg-[#19629E] text-white font-semibold text-xs shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>{quickSaving ? 'Saving...' : quickSuccess ? '✓ Expense Added!' : 'Add Expense'}</span>

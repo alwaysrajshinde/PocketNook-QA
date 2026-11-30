@@ -87,7 +87,7 @@ function FinancialLedgerRow({ label, value, isNegative, isPositive, isHighlight 
           : isPositive
           ? 'text-emerald-700 dark:text-emerald-300 font-bold'
           : isHighlight
-          ? 'text-[#5B27DC] dark:text-[#C4B5FD] font-extrabold text-[13px]'
+          ? 'text-[#0B1220] dark:text-[#C4B5FD] font-extrabold text-[13px]'
           : 'text-slate-900 dark:text-zinc-100 font-semibold'
       }`}>
         {cleanValue}
@@ -120,7 +120,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-2.5 p-3 rounded-xl bg-slate-100/90 dark:bg-[#100D22] border border-purple-300/60 dark:border-purple-400/30 space-y-2.5 text-[12px]"
+      className="mt-2.5 p-3 rounded-xl bg-slate-100/90 dark:bg-[#100D22] border border-blue-300/60 dark:border-blue-400/30 space-y-2.5 text-[12px]"
       data-testid="inline-expense-editor"
     >
       <div className="grid grid-cols-2 gap-2">
@@ -133,7 +133,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
             value={merchant}
             onChange={(e) => setMerchant(e.target.value)}
             data-testid="inline-edit-merchant"
-            className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#6C47FF]"
+            className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
           />
         </div>
         <div>
@@ -147,7 +147,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             data-testid="inline-edit-amount"
-            className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-mono font-bold text-[12px] focus:outline-none focus:ring-2 focus:ring-[#6C47FF]"
+            className="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-mono font-bold text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
           />
         </div>
       </div>
@@ -161,7 +161,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             data-testid="inline-edit-category"
-            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#6C47FF]"
+            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
           >
             {categoryOptions.map(c => (
               <option key={c} value={c}>{c}</option>
@@ -176,7 +176,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
             value={paymentMode}
             onChange={(e) => setPaymentMode(e.target.value)}
             data-testid="inline-edit-mode"
-            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#6C47FF]"
+            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
           >
             {PAYMENT_MODES.map(m => (
               <option key={m} value={m}>{m}</option>
@@ -196,7 +196,7 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
         <button
           type="submit"
           data-testid="inline-edit-save-btn"
-          className="px-3.5 py-2 min-h-[40px] rounded-lg bg-[#6C47FF] hover:bg-[#5835E5] text-white font-bold flex items-center gap-1 cursor-pointer"
+          className="px-3.5 py-2 min-h-[40px] rounded-lg bg-[#1D72B8] hover:bg-[#19629E] text-white font-bold flex items-center gap-1 cursor-pointer"
         >
           <Check size={14} />
           <span>Save &amp; Remember Category</span>
@@ -230,7 +230,7 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
       <div className="space-y-3">
         <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/70 dark:border-white/[0.08]">
           <div className="flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-lg bg-[#6C47FF]/15 text-[#5B27DC] dark:text-[#C4B5FD] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-[#1D72B8]/15 text-[#0B1220] dark:text-[#C4B5FD] flex items-center justify-center">
               <Scale size={13} />
             </div>
             <span className="font-bold text-[13px] tracking-tight text-slate-900 dark:text-white">
@@ -294,14 +294,14 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
       <div className="space-y-3">
         <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/70 dark:border-white/[0.08]">
           <div className="flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-lg bg-[#6C47FF]/15 text-[#5B27DC] dark:text-[#C4B5FD] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-[#1D72B8]/15 text-[#0B1220] dark:text-[#C4B5FD] flex items-center justify-center">
               <Users size={13} />
             </div>
             <span className="font-bold text-[13px] tracking-tight text-slate-900 dark:text-white">
               Smart Bill Split Calculation
             </span>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#5B27DC] dark:text-[#C4B5FD] border border-purple-300/60 dark:border-purple-400/30 whitespace-nowrap flex-shrink-0 ml-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#0B1220] dark:text-[#C4B5FD] border border-blue-300/60 dark:border-blue-400/30 whitespace-nowrap flex-shrink-0 ml-2">
             Split Share
           </span>
         </div>
@@ -337,14 +337,14 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
       <div className="space-y-3">
         <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/70 dark:border-white/[0.08]">
           <div className="flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-lg bg-[#6C47FF]/15 text-[#5B27DC] dark:text-[#C4B5FD] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-[#1D72B8]/15 text-[#0B1220] dark:text-[#C4B5FD] flex items-center justify-center">
               <Activity size={13} />
             </div>
             <span className="font-bold text-[13px] tracking-tight text-slate-900 dark:text-white">
               Safe Daily Burn Rate
             </span>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#5B27DC] dark:text-[#C4B5FD] border border-purple-300/60 dark:border-purple-400/30 whitespace-nowrap flex-shrink-0 ml-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#0B1220] dark:text-[#C4B5FD] border border-blue-300/60 dark:border-blue-400/30 whitespace-nowrap flex-shrink-0 ml-2">
             Velocity
           </span>
         </div>
@@ -388,7 +388,7 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
         );
       } else if (match[3]) {
         parts.push(
-          <code key={key++} className="px-1.5 py-0.5 rounded-md bg-purple-100/80 dark:bg-[#1D1936] text-[#5B27DC] dark:text-[#C4B5FD] font-mono text-[11px] border border-purple-300/60 dark:border-purple-400/30">
+          <code key={key++} className="px-1.5 py-0.5 rounded-md bg-blue-100/80 dark:bg-[#0F172A] text-[#0B1220] dark:text-[#C4B5FD] font-mono text-[11px] border border-blue-300/60 dark:border-blue-400/30">
             {match[4]}
           </code>
         );
@@ -411,7 +411,7 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
 
     if (isTitle) {
       return (
-        <div key={lIdx} className="font-bold text-[13.5px] text-[#5B27DC] dark:text-[#C4B5FD] pt-1 pb-0.5">
+        <div key={lIdx} className="font-bold text-[13.5px] text-[#0B1220] dark:text-[#C4B5FD] pt-1 pb-0.5">
           {parts}
         </div>
       );
@@ -437,10 +437,10 @@ function formatBotMessage(text, msg = {}, onTriggerEdit = null) {
           }
         }}
         aria-label="Tap to edit logged expense details"
-        className="cursor-pointer group rounded-xl p-1 -m-1 hover:bg-purple-500/[0.04] transition-colors"
+        className="cursor-pointer group rounded-xl p-1 -m-1 hover:bg-blue-500/[0.04] transition-colors"
       >
         {renderedLines}
-        <div className="mt-1.5 flex items-center gap-1 text-[10.5px] font-semibold text-[#5B27DC] dark:text-[#C4B5FD] opacity-85 group-hover:opacity-100">
+        <div className="mt-1.5 flex items-center gap-1 text-[10.5px] font-semibold text-[#0B1220] dark:text-[#C4B5FD] opacity-85 group-hover:opacity-100">
           <Edit3 size={11} />
           <span>{msg.syncStatus === 'pending' ? 'Saving...' : 'Synced ✓ • Tap to edit category or amount'}</span>
         </div>
@@ -1296,7 +1296,7 @@ export default function WhatsAppChatboxModal({
         ref={modalCardRef}
         onClick={(e) => e.stopPropagation()}
         style={mobileDynamicStyle}
-        className={`relative w-full sm:max-w-lg h-[80dvh] sm:h-[78vh] sm:max-h-[660px] bg-[#f4f5fa] dark:bg-[#0d0b18] text-slate-900 dark:text-[#f8fafc] rounded-t-[28px] sm:rounded-[32px] overflow-hidden shadow-[0_-16px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_-20px_60px_rgba(0,0,0,0.8)] flex flex-col border-t sm:border border-slate-300/80 dark:border-violet-400/20 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`relative w-full sm:max-w-lg h-[80dvh] sm:h-[78vh] sm:max-h-[660px] bg-[#f4f5fa] dark:bg-[#0d0b18] text-slate-900 dark:text-[#f8fafc] rounded-t-[28px] sm:rounded-[32px] overflow-hidden shadow-[0_-16px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_-20px_60px_rgba(0,0,0,0.8)] flex flex-col border-t sm:border border-slate-300/80 dark:border-blue-400/20 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           isAnimating ? 'translate-y-0 sm:scale-100' : 'translate-y-full sm:translate-y-8 sm:scale-95'
         }`}
       >
@@ -1313,7 +1313,7 @@ export default function WhatsAppChatboxModal({
             }
           }}
           onTouchEnd={() => { touchStartYRef.current = null; }}
-          className="sm:hidden flex items-center justify-center pt-3 pb-1.5 bg-white dark:bg-[#16132A] cursor-pointer active:opacity-60 transition-opacity touch-pan-y"
+          className="sm:hidden flex items-center justify-center pt-3 pb-1.5 bg-white dark:bg-[#111B2E] cursor-pointer active:opacity-60 transition-opacity touch-pan-y"
           title="Swipe down or tap to dismiss"
           aria-label="Swipe down to close chat drawer"
         >
@@ -1321,7 +1321,7 @@ export default function WhatsAppChatboxModal({
         </div>
 
         {/* Executive Header */}
-        <div className="bg-white dark:bg-[#16132A] px-3.5 py-2.5 flex items-center justify-between border-b border-slate-200 dark:border-white/15 shadow-xs relative z-20">
+        <div className="bg-white dark:bg-[#111B2E] px-3.5 py-2.5 flex items-center justify-between border-b border-slate-200 dark:border-white/15 shadow-xs relative z-20">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleDismiss}
@@ -1332,10 +1332,10 @@ export default function WhatsAppChatboxModal({
             </button>
 
             <div className="relative flex-shrink-0">
-              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-md ${IS_QA ? 'bg-gradient-to-tr from-amber-700 to-amber-500 shadow-amber-600/30' : 'bg-gradient-to-tr from-[#5B27DC] to-[#7B42F6] shadow-purple-600/30'}`}>
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-md ${IS_QA ? 'bg-gradient-to-tr from-amber-700 to-amber-500 shadow-amber-600/30' : 'bg-gradient-to-tr from-[#0B1220] to-[#1D72B8] shadow-blue-600/30'}`}>
                 <Sparkles size={18} className="text-white" />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-[#16132A] rounded-full shadow-xs" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-[#111B2E] rounded-full shadow-xs" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -1343,7 +1343,7 @@ export default function WhatsAppChatboxModal({
                 <span>{CHAT_DISPLAY_NAME}</span>
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#5B27DC] dark:text-[#C4B5FD] border border-purple-300 dark:border-purple-400/35 flex-shrink-0">
+                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#0B1220] dark:text-[#C4B5FD] border border-blue-300 dark:border-blue-400/35 flex-shrink-0">
                   Privacy-First
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-none">
@@ -1353,7 +1353,7 @@ export default function WhatsAppChatboxModal({
                       Listening ({voiceLang})...
                     </span>
                   ) : isTyping ? (
-                    <span className="text-[#5B27DC] dark:text-[#C4B5FD] italic">processing...</span>
+                    <span className="text-[#0B1220] dark:text-[#C4B5FD] italic">processing...</span>
                   ) : (
                     <span>ready • smart expense logger</span>
                   )}
@@ -1393,7 +1393,7 @@ export default function WhatsAppChatboxModal({
           {/* Honest Privacy & Retention Notice Pill */}
           <div className="mx-auto max-w-md text-center py-2 px-3.5 rounded-2xl bg-slate-200/80 dark:bg-white/[0.06] border border-slate-300/80 dark:border-white/[0.1] text-[10.5px] text-slate-700 dark:text-zinc-200 font-medium shadow-2xs space-y-1 select-none">
             <div className="flex items-center justify-center gap-1.5">
-              <ShieldCheck size={13} className="text-[#5B27DC] dark:text-[#C4B5FD] flex-shrink-0" />
+              <ShieldCheck size={13} className="text-[#0B1220] dark:text-[#C4B5FD] flex-shrink-0" />
               <span>Sensitive numbers are masked before processing &amp; summary sharing is OFF by default. Note: free-tier AI prompts may be used by Google to improve its products.</span>
             </div>
             <div className="flex items-center justify-center gap-2 text-[10px] text-slate-600 dark:text-zinc-300">
@@ -1425,8 +1425,8 @@ export default function WhatsAppChatboxModal({
                 <div
                   className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-4 py-3 shadow-xs relative text-[13px] leading-relaxed transition-all ${
                     isUser
-                      ? 'bg-gradient-to-r from-[#5B27DC] to-[#7B42F6] text-white font-medium rounded-tr-xs shadow-purple-600/20 whitespace-pre-wrap'
-                      : 'bg-white dark:bg-[#16132A] text-slate-800 dark:text-zinc-100 rounded-tl-xs border border-slate-300/70 dark:border-white/[0.12] shadow-2xs'
+                      ? 'bg-gradient-to-r from-[#0B1220] to-[#1D72B8] text-white font-medium rounded-tr-xs shadow-blue-600/20 whitespace-pre-wrap'
+                      : 'bg-white dark:bg-[#111B2E] text-slate-800 dark:text-zinc-100 rounded-tl-xs border border-slate-300/70 dark:border-white/[0.12] shadow-2xs'
                   }`}
                   data-testid={`whatsapp-bubble-${msg.sender}`}
                 >
@@ -1443,7 +1443,7 @@ export default function WhatsAppChatboxModal({
                           type="button"
                           onClick={() => handleSendMessage(ex.query)}
                           data-testid={`onboarding-example-${ex.id}`}
-                          className="px-3 py-1.5 min-h-[36px] rounded-xl bg-purple-50 dark:bg-purple-900/35 hover:bg-purple-100 dark:hover:bg-purple-900/55 text-[#5B27DC] dark:text-[#C4B5FD] font-semibold text-[11.5px] border border-purple-300/70 dark:border-purple-400/30 cursor-pointer"
+                          className="px-3 py-1.5 min-h-[36px] rounded-xl bg-blue-50 dark:bg-blue-900/35 hover:bg-blue-100 dark:hover:bg-blue-900/55 text-[#0B1220] dark:text-[#C4B5FD] font-semibold text-[11.5px] border border-blue-300/70 dark:border-blue-400/30 cursor-pointer"
                         >
                           &ldquo;{ex.label}&rdquo;
                         </button>
@@ -1491,7 +1491,7 @@ export default function WhatsAppChatboxModal({
                               : `*Confirmed & Completed!*`
                           } : m));
                         }}
-                        className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-[#6C47FF] hover:bg-[#5835E5] text-white font-bold text-[12px] flex items-center justify-center gap-1 cursor-pointer"
+                        className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-[#1D72B8] hover:bg-[#19629E] text-white font-bold text-[12px] flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <Check size={14} />
                         <span>Confirm</span>
@@ -1542,7 +1542,7 @@ export default function WhatsAppChatboxModal({
                             className={`py-2 px-3 min-h-[40px] rounded-xl font-semibold text-[11.5px] border flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer flex-1 min-w-[120px] ${
                               isShareDone
                                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/30'
-                                : 'bg-slate-100 dark:bg-white/[0.08] hover:bg-purple-50 dark:hover:bg-purple-900/35 text-[#5B27DC] dark:text-[#C4B5FD] border-slate-300/80 dark:border-white/[0.12]'
+                                : 'bg-slate-100 dark:bg-white/[0.08] hover:bg-blue-50 dark:hover:bg-blue-900/35 text-[#0B1220] dark:text-[#C4B5FD] border-slate-300/80 dark:border-white/[0.12]'
                             }`}
                           >
                             {isShareDone ? <RotateCcw size={12} /> : btn.actionType === 'inline_edit' ? <Edit3 size={12} /> : null}
@@ -1555,10 +1555,10 @@ export default function WhatsAppChatboxModal({
                   )}
 
                   <div className={`flex items-center justify-end gap-1 text-[10px] mt-2 select-none font-medium ${
-                    isUser ? 'text-purple-100' : 'text-slate-500 dark:text-zinc-400'
+                    isUser ? 'text-blue-100' : 'text-slate-500 dark:text-zinc-400'
                   }`}>
                     <span>{msg.time}</span>
-                    {isUser && <CheckCheck size={13} className="text-purple-100 ml-0.5" />}
+                    {isUser && <CheckCheck size={13} className="text-blue-100 ml-0.5" />}
                   </div>
                 </div>
               </div>
@@ -1567,10 +1567,10 @@ export default function WhatsAppChatboxModal({
 
           {isTyping && (
             <div className="flex justify-start animate-fade-in">
-              <div className="rounded-2xl rounded-tl-xs px-4 py-2.5 bg-white dark:bg-[#16132A] border border-slate-300/70 dark:border-white/[0.12] shadow-2xs flex items-center gap-1.5 w-fit" aria-label="Analyzing message">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6C47FF] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6C47FF] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6C47FF] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="rounded-2xl rounded-tl-xs px-4 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-300/70 dark:border-white/[0.12] shadow-2xs flex items-center gap-1.5 w-fit" aria-label="Analyzing message">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           )}
@@ -1579,9 +1579,9 @@ export default function WhatsAppChatboxModal({
         </div>
 
         {/* Contextual Prompt Chips Carousel */}
-        <div className="bg-white/95 dark:bg-[#16132A]/95 backdrop-blur-md px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-none border-t border-slate-200 dark:border-white/[0.1]">
+        <div className="bg-white/95 dark:bg-[#111B2E]/95 backdrop-blur-md px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-none border-t border-slate-200 dark:border-white/[0.1]">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex-shrink-0 select-none mr-0.5">
-            <Sparkles size={11} className="text-[#5B27DC] dark:text-[#C4B5FD]" />
+            <Sparkles size={11} className="text-[#0B1220] dark:text-[#C4B5FD]" />
             <span>Prompt:</span>
           </div>
           {contextualQuickPrompts.map((p) => (
@@ -1590,7 +1590,7 @@ export default function WhatsAppChatboxModal({
               type="button"
               onClick={() => handleSendMessage(p.text)}
               data-testid={`whatsapp-quick-prompt-${p.id}`}
-              className="px-3.5 py-1.5 min-h-[36px] rounded-full bg-slate-100 dark:bg-white/[0.08] hover:bg-purple-50 dark:hover:bg-purple-900/35 text-[11.5px] font-semibold text-slate-800 dark:text-zinc-100 hover:text-[#5B27DC] dark:hover:text-[#C4B5FD] border border-slate-300/80 dark:border-white/[0.12] shadow-2xs flex-shrink-0 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              className="px-3.5 py-1.5 min-h-[36px] rounded-full bg-slate-100 dark:bg-white/[0.08] hover:bg-blue-50 dark:hover:bg-blue-900/35 text-[11.5px] font-semibold text-slate-800 dark:text-zinc-100 hover:text-[#0B1220] dark:hover:text-[#C4B5FD] border border-slate-300/80 dark:border-white/[0.12] shadow-2xs flex-shrink-0 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               {p.label}
             </button>
@@ -1598,8 +1598,8 @@ export default function WhatsAppChatboxModal({
         </div>
 
         {/* Ergonomic Pinned Composer with Safe-Area Bottom Padding */}
-        <div className="bg-white dark:bg-[#16132A] px-3 pt-2.5 pb-safe border-t border-slate-200 dark:border-white/[0.12] relative z-20">
-          <div className="bg-[#f0f2f7] dark:bg-[#120F24] border border-slate-300/80 dark:border-white/[0.14] rounded-[24px] p-1 pl-3.5 flex items-center gap-1.5 focus-within:border-[#6C47FF] focus-within:ring-2 focus-within:ring-[#6C47FF]/25 transition-all shadow-2xs">
+        <div className="bg-white dark:bg-[#111B2E] px-3 pt-2.5 pb-safe border-t border-slate-200 dark:border-white/[0.12] relative z-20">
+          <div className="bg-[#f0f2f7] dark:bg-[#120F24] border border-slate-300/80 dark:border-white/[0.14] rounded-[24px] p-1 pl-3.5 flex items-center gap-1.5 focus-within:border-[#1D72B8] focus-within:ring-2 focus-within:ring-[#1D72B8]/25 transition-all shadow-2xs">
             <input
               ref={inputRef}
               type="text"
@@ -1636,7 +1636,7 @@ export default function WhatsAppChatboxModal({
               className={`w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
                 isListening
                   ? 'bg-rose-500 text-white shadow-md shadow-rose-500/40 ring-2 ring-rose-400'
-                  : 'bg-white dark:bg-[#1E1938] text-slate-600 dark:text-zinc-200 hover:text-[#6C47FF] dark:hover:text-[#C4B5FD] active:scale-90 border border-slate-300/80 dark:border-white/[0.12] shadow-2xs'
+                  : 'bg-white dark:bg-[#1E1938] text-slate-600 dark:text-zinc-200 hover:text-[#1D72B8] dark:hover:text-[#C4B5FD] active:scale-90 border border-slate-300/80 dark:border-white/[0.12] shadow-2xs'
               }`}
               aria-label="Voice input"
             >
@@ -1661,7 +1661,7 @@ export default function WhatsAppChatboxModal({
                 onClick={() => handleSendMessage()}
                 disabled={!inputText.trim() || isTyping}
                 data-testid="whatsapp-chat-send-btn"
-                className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-gradient-to-r from-[#5B27DC] to-[#7B42F6] hover:from-[#4E1FC5] hover:to-[#6E32E9] text-white shadow-md shadow-purple-500/25 flex items-center justify-center transition-all cursor-pointer active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none flex-shrink-0"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-gradient-to-r from-[#0B1220] to-[#1D72B8] hover:from-[#15588F] hover:to-[#19629E] text-white shadow-md shadow-blue-500/25 flex items-center justify-center transition-all cursor-pointer active:scale-90 disabled:opacity-30 disabled:cursor-not-allowed disabled:shadow-none flex-shrink-0"
                 aria-label="Send"
               >
                 <Send size={15} />

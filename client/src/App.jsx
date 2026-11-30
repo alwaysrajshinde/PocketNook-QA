@@ -535,7 +535,7 @@ function MainApp() {
                   <button
                     type="button"
                     onClick={handleResendVerification}
-                    className="font-bold text-[#6C47FF] dark:text-[#A78BFA] hover:underline cursor-pointer"
+                    className="font-bold text-[#1D72B8] dark:text-[#60A5FA] hover:underline cursor-pointer"
                   >
                     Resend Email
                   </button>
@@ -742,7 +742,7 @@ function MainApp() {
                 <button
                   type="button"
                   onClick={handleResendVerification}
-                  className="font-bold text-[#6C47FF] dark:text-[#A78BFA] hover:underline cursor-pointer text-[11px]"
+                  className="font-bold text-[#1D72B8] dark:text-[#60A5FA] hover:underline cursor-pointer text-[11px]"
                 >
                   Resend
                 </button>
@@ -1049,15 +1049,15 @@ function MainApp() {
         data-testid="floating-whatsapp-btn"
         aria-label="Open PocketNook Chat Assistant"
         title="Open PocketNook Chat Assistant"
-        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#5B27DC] via-[#6C47FF] to-[#7B42F6] hover:from-[#4E1FC5] hover:to-[#6E32E9] text-white flex items-center justify-center shadow-xl shadow-purple-600/35 active:scale-95 transition-all cursor-pointer group ring-4 ring-purple-500/20"
+        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#0B1220] via-[#1D72B8] to-[#1D72B8] hover:from-[#15588F] hover:to-[#19629E] text-white flex items-center justify-center shadow-xl shadow-blue-600/35 active:scale-95 transition-all cursor-pointer group ring-4 ring-blue-500/20"
       >
         <div className="relative">
           <Sparkles size={24} strokeWidth={2.2} className="text-white" />
           <span className="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full flex items-center justify-center shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#6C47FF] motion-safe:animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-[#1D72B8] motion-safe:animate-ping" />
           </span>
         </div>
-        <span className="absolute right-full mr-2.5 px-3 py-1.5 rounded-xl bg-[#16132A] text-white text-[11px] font-black tracking-wide whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-white/10 hidden sm:block">
+        <span className="absolute right-full mr-2.5 px-3 py-1.5 rounded-xl bg-[#111B2E] text-white text-[11px] font-black tracking-wide whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-white/10 hidden sm:block">
           PocketNook Chat
         </span>
       </button>

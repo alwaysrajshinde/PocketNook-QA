@@ -64,7 +64,7 @@ export default function WindowsHeader({
             <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
               {t('transactions', 'Transactions')}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-[#A78BFA]/80 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-0.5">
               {t('expenseRecords', 'Expense records & history')}
             </p>
           </>
@@ -73,7 +73,7 @@ export default function WindowsHeader({
             <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
               {t('reports', 'Reports')}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-[#A78BFA]/80 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-0.5">
               {t('spendingAnalytics', 'Spending & expense analytics')}
             </p>
           </>
@@ -82,7 +82,7 @@ export default function WindowsHeader({
             <h1 className="text-2xl sm:text-[26px] font-extrabold text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
               {t('more', 'More')}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-[#A78BFA]/80 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-0.5">
               {t('moreSubtitle', 'Settings, data management and preferences')}
             </p>
           </>
@@ -116,7 +116,7 @@ export default function WindowsHeader({
         <button
           onClick={toggleTheme}
           title={`Switch to ${isDark ? 'Light' : 'Dark'} Theme`}
-          className="w-10 h-10 rounded-full bg-white dark:bg-[#16132A] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-amber-300 shadow-xs hover:bg-slate-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-amber-300 shadow-xs hover:bg-slate-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
         >
           {isDark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
@@ -125,16 +125,16 @@ export default function WindowsHeader({
         <div className="relative">
           <button
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#381285] to-[#763cf8] text-white font-bold text-xs flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer ring-2 ring-purple-500/20 relative"
+            className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#381285] to-[#763cf8] text-white font-bold text-xs flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer ring-2 ring-blue-500/20 relative"
           >
             {initials}
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#C084FC] rounded-full ring-2 ring-white dark:ring-[#16132A]" />
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#93C5FD] rounded-full ring-2 ring-white dark:ring-[#111B2E]" />
           </button>
 
           {profileDropdownOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setProfileDropdownOpen(false)} />
-              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#1A172B] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-2 z-40 space-y-1 animate-slide-up">
+              <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-[#111B2E] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-2 z-40 space-y-1 animate-slide-up">
                 {/* Profile Header */}
                 <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-white/5">
                   <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
@@ -161,7 +161,7 @@ export default function WindowsHeader({
                       {onResendVerification && (
                         <button
                           onClick={onResendVerification}
-                          className="text-[10px] text-[#6C47FF] dark:text-[#A78BFA] font-bold hover:underline cursor-pointer"
+                          className="text-[10px] text-[#1D72B8] dark:text-[#60A5FA] font-bold hover:underline cursor-pointer"
                         >
                           Resend
                         </button>

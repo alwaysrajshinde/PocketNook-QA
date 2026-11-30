@@ -34,6 +34,7 @@ export default function Transactions({
   const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [detailTx, setDetailTx] = useState(null);
 
   useEffect(() => {
     if (selectedMonth && selectedMonth !== monthFilter) {
@@ -452,7 +453,8 @@ export default function Transactions({
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between group hover:bg-slate-50/70 dark:hover:bg-white/5 px-3.5 py-3 transition-colors"
+                      onClick={() => setDetailTx(tx)}
+                      className="flex items-center justify-between group hover:bg-slate-50/70 dark:hover:bg-white/5 px-3.5 py-3 transition-colors cursor-pointer"
                     >
                       {/* Left: Icon & Details */}
                       <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
@@ -500,7 +502,10 @@ export default function Transactions({
 
                         <div className="flex items-center opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity gap-0.5">
                           <button
-                            onClick={() => onEditTransaction(tx)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditTransaction(tx);
+                            }}
                             title="Edit"
                             aria-label={`Edit ${tx.description || tx.category}`}
                             className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors cursor-pointer"
@@ -508,7 +513,10 @@ export default function Transactions({
                             <Edit2 size={14} />
                           </button>
                           <button
-                            onClick={() => setDeleteConfirmId(tx.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteConfirmId(tx.id);
+                            }}
                             title="Delete"
                             aria-label={`Delete ${tx.description || tx.category}`}
                             className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
@@ -553,6 +561,105 @@ export default function Transactions({
           )}
         </div>
       )}
+
+      {/* Finora-Style Transaction Details Modal */}
+      {detailTx && (() => {
+        const isCredit = Boolean(detailTx.amount < 0 || detailTx.is_refund);
+        return (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+            <div className="fixed inset-0" onClick={() => setDetailTx(null)} />
+            <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-white/10 animate-slide-up">
+              {/* Soft Blue Top Header */}
+              <div className="soft-blue-atmosphere px-5 pt-4 pb-6 text-center space-y-2.5 relative">
+                <div className="flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setDetailTx(null)}
+                    aria-label="Close Details"
+                    className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-white cursor-pointer"
+                  >
+                    <X size={15} />
+                  </button>
+                  <span className="text-xs font-bold text-slate-800 dark:text-white">Details</span>
+                  <div className="w-8" />
+                </div>
+
+                <div
+                  className="w-14 h-14 mx-auto rounded-2xl bg-white dark:bg-[#0B1220] shadow-sm flex items-center justify-center border border-slate-200/60 dark:border-white/10"
+                >
+                  <CategoryIcon name={detailTx.category} icon={detailTx.icon} color={detailTx.color || '#1D72B8'} size={24} />
+                </div>
+
+                <div>
+                  <h3 className="text-base font-bold text-[#0B1220] dark:text-white">
+                    {detailTx.description || detailTx.category}
+                  </h3>
+                  <div className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1 ${
+                    isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#0B1220] dark:text-white'
+                  }`}>
+                    {isCredit ? `+${formatCurrency(Math.abs(detailTx.amount))}` : `-${formatCurrency(detailTx.amount)}`}
+                  </div>
+                  <span className="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
+                    ✓ Recorded
+                  </span>
+                </div>
+              </div>
+
+              {/* Clean Key-Value Details */}
+              <div className="p-5 space-y-4">
+                <div className="rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-slate-500 dark:text-slate-400">Category</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{detailTx.category}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-slate-500 dark:text-slate-400">Date</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{formatDateHeader(detailTx.date)}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="text-slate-500 dark:text-slate-400">Payment</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">{detailTx.payment_mode || 'UPI'}</span>
+                  </div>
+                  {detailTx.description && (
+                    <div className="flex items-center justify-between px-4 py-3 gap-4">
+                      <span className="text-slate-500 dark:text-slate-400 flex-shrink-0">Note</span>
+                      <span className="font-semibold text-slate-900 dark:text-white text-right truncate">{detailTx.description}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Actions: Trash + Full-width Edit Transaction */}
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = detailTx.id;
+                      setDetailTx(null);
+                      setDeleteConfirmId(id);
+                    }}
+                    aria-label="Delete Transaction"
+                    className="w-11 h-11 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tx = detailTx;
+                      setDetailTx(null);
+                      onEditTransaction(tx);
+                    }}
+                    className="flex-1 h-11 rounded-full bg-[#1D72B8] hover:bg-[#19629E] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
+                  >
+                    <Edit2 size={15} />
+                    <span>Edit Transaction</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (

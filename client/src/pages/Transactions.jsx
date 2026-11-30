@@ -178,57 +178,15 @@ export default function Transactions({
 
   return (
     <div className="space-y-4 pb-4">
-      {/* Header & Quick Action Banner (Shown on desktop; on mobile, header is handled by Header.jsx) */}
-      <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Header (Shown on desktop; on mobile, header is handled by Header.jsx) */}
+      <div className="hidden lg:flex items-center justify-between gap-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-            {t('expenseRecords', 'Expense Records & History')}
+            {t('transactions', 'Transactions')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {transactionsData?.total_count || 0} {t('entriesFound', 'entries found')} · {t('totalNetSpend', 'Total Net Spend')}: <strong className="text-slate-900 dark:text-white">{formatCurrency(transactionsData?.total_amount || 0)}</strong>
           </p>
-        </div>
-
-        {/* Desktop Quick Export and Import buttons */}
-        <div className="flex items-center gap-2">
-          {onOpenImport && (
-            <button
-              type="button"
-              onClick={onOpenImport}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#132242] hover:bg-[#1E3A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-            >
-              <Upload size={14} />
-              <span>{t('import', 'Import')}</span>
-            </button>
-          )}
-          <a
-            href={`/api/export/excel?user_email=${encodeURIComponent(getCurrentUserEmail())}`}
-            onClick={(e) => {
-              if (window.location.hostname.includes('github.io') || !window.location.port) {
-                e.preventDefault();
-                exportTransactionsToExcel(transactionsData?.transactions || [], `Expenses_${selectedMonth || 'all'}.xlsx`);
-              }
-            }}
-            download="Daily_Expenses_Export.xlsx"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
-          >
-            <FileSpreadsheet size={15} className="text-emerald-600" />
-            <span className="hidden sm:inline">{t('exportExcel', 'Export Excel')}</span>
-          </a>
-          <a
-            href={`/api/export/json?user_email=${encodeURIComponent(getCurrentUserEmail())}`}
-            onClick={(e) => {
-              if (window.location.hostname.includes('github.io') || !window.location.port) {
-                e.preventDefault();
-                exportDataToJson(transactionsData || {}, `Expenses_${selectedMonth || 'all'}.json`);
-              }
-            }}
-            download="expense_tracker_backup.json"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
-          >
-            <Download size={15} className="text-blue-600 dark:text-blue-400" />
-            <span className="hidden sm:inline">{t('jsonBackup', 'JSON Backup')}</span>
-          </a>
         </div>
       </div>
 

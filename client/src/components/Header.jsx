@@ -244,40 +244,6 @@ export default function Header({
                   QA
                 </span>
               )}
-              {activeTab === 'transactions' && onOpenImport && (
-                <button
-                  type="button"
-                  onClick={onOpenImport}
-                  aria-label="Import Expenses"
-                  title="Import Expenses"
-                  className="inline-flex items-center gap-1 px-3 h-9 bg-[#1D72B8] hover:bg-[#19629E] text-white rounded-full text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                >
-                  <Upload size={13} />
-                  <span>{t('import', 'Import')}</span>
-                </button>
-              )}
-              {activeTab === 'transactions' && (
-                <>
-                  <button
-                    type="button"
-                    onClick={onExportExcel}
-                    aria-label="Export to Excel"
-                    title="Export to Excel"
-                    className="w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-white transition-colors shadow-xs cursor-pointer"
-                  >
-                    <FileSpreadsheet size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onExportJson}
-                    aria-label="Download Backup"
-                    title="Download JSON Backup"
-                    className="w-9 h-9 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-[#1D72B8] dark:text-blue-400 hover:bg-white transition-colors shadow-xs cursor-pointer"
-                  >
-                    <Download size={15} />
-                  </button>
-                </>
-              )}
               <button
                 type="button"
                 onClick={toggleTheme}

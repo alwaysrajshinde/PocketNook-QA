@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * Expanded Money-Card popup displayed over a blurred backdrop with smooth
- * open/close transitions when tapping the Remaining Budget card on Overview.
+ * Expanded Money-Card popup displayed over a frosted backdrop.
+ * Follows 60fps compositor-only (transform + opacity), asymmetric enter/exit timing,
+ * and tiered prefers-reduced-motion accessibility.
  */
 export default function BudgetModal({
   isOpen,
@@ -14,31 +15,59 @@ export default function BudgetModal({
 }) {
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isVisible, setIsVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const closeTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const exitMs = reducedMotion ? 140 : 180;
+  const enterMs = reducedMotion ? 150 : 260;
 
   const handleDismiss = useCallback(() => {
     setIsVisible(false);
-    setTimeout(() => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
       onClose();
-    }, 220);
-  }, [onClose]);
+    }, exitMs);
+  }, [onClose, exitMs]);
 
   useEffect(() => {
-    let rafId;
+    let rafId1;
+    let rafId2;
     let timerId;
+
     if (isOpen) {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       setShouldRender(true);
-      rafId = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setIsVisible(true));
+      rafId1 = requestAnimationFrame(() => {
+        rafId2 = requestAnimationFrame(() => setIsVisible(true));
       });
     } else {
       setIsVisible(false);
-      timerId = setTimeout(() => setShouldRender(false), 220);
+      timerId = setTimeout(() => setShouldRender(false), exitMs);
     }
+
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId1) cancelAnimationFrame(rafId1);
+      if (rafId2) cancelAnimationFrame(rafId2);
       if (timerId) clearTimeout(timerId);
     };
-  }, [isOpen]);
+  }, [isOpen, exitMs]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!shouldRender) return undefined;
@@ -68,11 +97,12 @@ export default function BudgetModal({
     <div
       data-testid="budget-card-backdrop"
       onClick={handleDismiss}
-      style={{ touchAction: 'none' }}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-5 transition-all duration-200 ease-out ${
-        isVisible
-          ? 'bg-slate-950/55 backdrop-blur-md opacity-100'
-          : 'bg-slate-950/0 backdrop-blur-none opacity-0'
+      style={{
+        touchAction: 'none',
+        transition: `opacity ${isVisible ? enterMs : exitMs}ms ${isVisible ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'cubic-bezier(0.4, 0, 1, 1)'}`
+      }}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/55 backdrop-blur-md ${
+        isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <div
@@ -80,12 +110,19 @@ export default function BudgetModal({
         aria-modal="true"
         aria-label="Budget Card Details"
         onClick={(e) => e.stopPropagation()}
-        style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
-        className={`relative overflow-hidden w-full max-w-sm rounded-[26px] p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/20 dark:border-white/90 shadow-[0_24px_60px_-12px_rgba(11,18,32,0.7)] space-y-5 transition-all duration-250 ${
-          isVisible
-            ? 'opacity-100 scale-100 translate-y-0'
-            : 'opacity-0 scale-95 translate-y-3'
-        }`}
+        style={{
+          willChange: 'transform, opacity',
+          transition: reducedMotion
+            ? `opacity ${enterMs}ms ease`
+            : `transform ${isVisible ? enterMs : exitMs}ms ${isVisible ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'cubic-bezier(0.4, 0, 1, 1)'}, opacity ${isVisible ? enterMs : exitMs}ms ease`,
+          transform: reducedMotion
+            ? 'none'
+            : isVisible
+            ? 'translate3d(0, 0, 0) scale(1)'
+            : 'translate3d(0, 14px, 0) scale(0.93)',
+          opacity: isVisible ? 1 : 0
+        }}
+        className="relative overflow-hidden w-full max-w-sm rounded-[26px] p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/25 dark:border-white/90 shadow-[0_24px_60px_-12px_rgba(11,18,32,0.7),inset_0_1px_0_rgba(255,255,255,0.3)] space-y-5"
       >
         {/* Subtle metallic sheen */}
         <div className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-white/15 dark:bg-[#1D72B8]/15 blur-2xl" />

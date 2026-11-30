@@ -1716,497 +1716,256 @@ export default function Settings({
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-
-              {/* Notifications Row Cleanly inside Profile & Account section */}
+            {/* Clean Finora-Style Single-Line Menu List: Finance & Account */}
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <button
                 type="button"
-                onClick={onOpenNotifications}
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                onClick={() => setActiveModal('profile')}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="relative w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Bell size={18} />
-                    {hasUnreadNotifs && (
-                      <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1D72B8] ring-2 ring-white dark:ring-[#111B2E]" />
-                    )}
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-2">
-                      <span>{t('notifications', 'Notifications & Alerts')}</span>
-                      {hasUnreadNotifs && (
-                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/20">
-                          Unread
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Budget warnings, version updates and vault notices
-                    </div>
-                  </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <User size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Personal Information</span>
                 </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
               </button>
-            </div>
-          </div>
 
-          {/* 3. Group 1: Manage Finances */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1D72B8] dark:text-[#93C5FD] uppercase tracking-wider px-1">
-              <Sliders size={14} />
-              <span>{t('manageFinances', 'Manage Finances')}</span>
-            </div>
-
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <button
                 type="button"
                 onClick={() => setActiveModal('budget')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Target size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('monthlyBudget', 'Monthly Budget')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Set or update your monthly budget ({formatCurrency(parseFloat(budgetVal) || 0)})
-                    </div>
-                  </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <Target size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('monthlyBudget', 'Monthly Budget')}</span>
                 </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="text-xs text-slate-400 tabular-nums">{formatCurrency(parseFloat(budgetVal) || 0)}</span>
+                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveModal('categories')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Tag size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('categories', 'Categories')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Manage expense categories ({categories.length} active)
-                    </div>
-                  </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <Tag size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('categories', 'Categories')}</span>
                 </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="text-xs text-slate-400">{categories.length}</span>
+                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenNotifications}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Bell size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('notifications', 'Notifications')}</span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className={`text-xs ${hasUnreadNotifs ? 'font-semibold text-[#1D72B8] dark:text-blue-400' : 'text-slate-400'}`}>
+                    {hasUnreadNotifs ? 'Unread' : 'On'}
+                  </span>
+                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                </div>
               </button>
             </div>
           </div>
 
-          {/* 4. Group 2: Personalization */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1D72B8] dark:text-[#93C5FD] uppercase tracking-wider px-1">
-              <Palette size={14} />
-              <span>{t('personalization', 'Personalization')}</span>
-            </div>
+          {/* Group 2: Preferences & Data */}
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setAppearanceModalTab('theme');
+                setActiveModal('theme');
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Moon size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('appearanceAccessibility', 'Appearance')}</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400 capitalize">{theme}</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </div>
+            </button>
 
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <button
+              type="button"
+              data-testid="more-app-font-size-row"
+              onClick={() => {
+                setAppearanceModalTab('font');
+                setActiveModal('theme');
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Type size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('appFontSize', 'Font Size')}</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400">{fontSizePx}px</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModal('language')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Globe size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('language', 'Language')}</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400">{availableLanguages.find(l => l.code === language)?.nativeName || 'English'}</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Upload size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Import Transactions</span>
+              </div>
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+            </button>
+
+            {onOpenImportHistory && (
               <button
                 type="button"
-                onClick={() => {
-                  setAppearanceModalTab('theme');
-                  setActiveModal('theme');
-                }}
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                onClick={onOpenImportHistory}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Moon size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('appearanceAccessibility', 'Appearance & Accessibility')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 capitalize">
-                      Theme ({theme}) · Font ({fontSizePx}px)
-                    </div>
-                  </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <History size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Import History &amp; Undo</span>
                 </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
               </button>
+            )}
 
+            <button
+              type="button"
+              onClick={() => setActiveModal('export')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Download size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('exportTransactions', 'Export & Backup')}</span>
+              </div>
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+            </button>
+
+            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Sparkles size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Use AI with my data</span>
+              </div>
               <button
                 type="button"
-                data-testid="more-app-font-size-row"
-                onClick={() => {
-                  setAppearanceModalTab('font');
-                  setActiveModal('theme');
-                }}
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                role="switch"
+                aria-checked={aiDataConsent}
+                onClick={handleToggleAiDataConsent}
+                data-testid="ai-data-consent-toggle-mobile"
+                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
+                  aiDataConsent ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/15'
+                }`}
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Type size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('appFontSize', 'App Font Size')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {fontMode === 'preset' ? (availablePresets.find(p => p.id === fontPreset)?.label || 'Medium') : 'Custom'} · {fontSizePx}px (Mobile Preference)
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal('language')}
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Globe size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('language', 'Language')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {availableLanguages.find(l => l.code === language)?.nativeName || 'English'} ({availableLanguages.find(l => l.code === language)?.label || 'English'})
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                  aiDataConsent ? 'translate-x-5' : 'translate-x-0'
+                }`} />
               </button>
             </div>
           </div>
 
-          {/* 5. Group 3: Data Management */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#1D72B8] dark:text-[#93C5FD] uppercase tracking-wider">
-                <ArrowLeftRight size={14} />
-                <span>{t('dataManagement', 'Data Management')}</span>
+          {/* Group 3: Security, Support & Log Out */}
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setActiveModal('security')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Shield size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('security', 'Security & Password')}</span>
               </div>
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+            </button>
 
-              {onOpenImportHistory && (
-                <button
-                  type="button"
-                  onClick={onOpenImportHistory}
-                  className="text-[11px] font-semibold text-[#1D72B8] dark:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <History size={12} />
-                  <span>Import History</span>
-                </button>
-              )}
-            </div>
-
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <div className="p-4 flex items-center justify-between gap-3">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Sparkles size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white">
-                      Use AI with my data
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Masked summary shared only when ON (default OFF); free-tier AI prompts may improve provider products
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={aiDataConsent}
-                  onClick={handleToggleAiDataConsent}
-                  data-testid="ai-data-consent-toggle-mobile"
-                  className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-                    aiDataConsent ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/15'
-                  }`}
-                >
-                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                    aiDataConsent ? 'translate-x-6' : 'translate-x-0'
-                  }`} />
-                </button>
+            <button
+              type="button"
+              data-testid="mobile-install-pwa-btn"
+              onClick={() => setIsInstallModalOpen(true)}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Smartphone size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Install App</span>
               </div>
+              <span className="text-[11px] font-semibold text-[#1D72B8] dark:text-blue-400">PWA</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={onOpenImport}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Upload size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-2">
-                      <span>Import Transactions</span>
-                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD]">
-                        NEW
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Add expenses from Excel, CSV or bank statement
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal('export')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Download size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('exportTransactions', 'Export Transactions')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Download your expense data (Excel / CSV)
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-            </div>
-          </div>
-
-          {/* 5. Group: Upcoming Features & Roadmap (Locked / Non-clickable) */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1D72B8] dark:text-[#93C5FD] uppercase tracking-wider px-1">
-              <Lock size={14} />
-              <span>Upcoming Features &amp; Roadmap</span>
-            </div>
-
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <div
-                data-testid="upcoming-feature-receipt_scanner"
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left cursor-default select-none pointer-events-none opacity-85"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#10B981]/80"
-                  >
-                    <Camera size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      <span>Smart Receipt Scanner &amp; OCR</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
-                        <Lock size={9} />
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={() => setActiveModal('help')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <HelpCircle size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('helpSupport', 'Help & Support')}</span>
               </div>
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+            </button>
 
-              <div
-                data-testid="upcoming-feature-recurring_expenses"
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left cursor-default select-none pointer-events-none opacity-85"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#1D72B8]/80"
-                  >
-                    <CalendarClock size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      <span>Recurring Subscriptions &amp; Bills</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
-                        <Lock size={9} />
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={() => setLegalModalType('privacy')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <FileText size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('privacyPolicy', 'Privacy Policy')}</span>
               </div>
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+            </button>
 
-              <div
-                data-testid="upcoming-feature-google_sheets_sync"
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left cursor-default select-none pointer-events-none opacity-85"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#10B981]/80"
-                  >
-                    <FileSpreadsheet size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      <span>Google Sheets Cloud Export &amp; Sync</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
-                        <Lock size={9} />
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={onOpenReleaseNotes}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Info size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">About &amp; What's New</span>
               </div>
-
-              <div
-                data-testid="upcoming-feature-bank_auto_sync"
-                className="w-full min-h-[48px] p-4 flex items-center justify-between text-left cursor-default select-none pointer-events-none opacity-85"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#3B82F6]/80"
-                  >
-                    <Landmark size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      <span>Smart Bank Statement Import</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
-                        <Lock size={9} />
-                        Coming Soon
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400 font-mono">{APP_VERSION}</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
               </div>
-            </div>
-          </div>
+            </button>
 
-          {/* 6. Group 4: Account & Support */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1D72B8] dark:text-[#93C5FD] uppercase tracking-wider px-1">
-              <Shield size={14} />
-              <span>{t('accountSupport', 'Account & Support')}</span>
-            </div>
-
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setActiveModal('security')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Shield size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('security', 'Security')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Password, email and account security
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal('help')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <HelpCircle size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('helpSupport', 'Help & Support')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Get help, FAQs and contact support
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                data-testid="mobile-install-pwa-btn"
-                onClick={() => setIsInstallModalOpen(true)}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Smartphone size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-1.5">
-                      <span>Install App (iOS &amp; Android)</span>
-                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD]">
-                        PWA
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      Add to Home Screen for full-screen offline use
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLegalModalType('privacy')}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <FileText size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {t('privacyPolicy', 'Privacy Policy')}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      How we handle your data
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenReleaseNotes}
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
-                    <Info size={18} />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors">
-                      About &amp; What's New
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      {APP_INKED_VERSION}
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight size={18} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
-          </div>
-
-          {/* 7. Bottom Log Out Button */}
-          <div className="pt-2">
             <button
               type="button"
               onClick={onLogout}
-              className="w-full py-4 px-6 rounded-3xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
+              className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
             >
-              <LogOut size={16} />
-              <span>{t('logOut', 'Log Out of PocketNook')}</span>
+              <LogOut size={17} className="flex-shrink-0" />
+              <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
             </button>
           </div>
           </>

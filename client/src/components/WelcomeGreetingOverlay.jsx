@@ -95,28 +95,28 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
         {/* Top Glowing Emblem with horizontal light beams */}
         <div className="flex items-center justify-center w-full mb-3 relative">
           {/* Left light beam */}
-          <div className="h-[1.5px] w-24 sm:w-28 bg-gradient-to-r from-transparent via-[#C084FC]/70 to-[#E879F9] shadow-[0_0_8px_#C084FC]" />
+          <div className="h-[1.5px] w-24 sm:w-28 bg-gradient-to-r from-transparent via-[#60A5FA]/70 to-[#93C5FD] shadow-[0_0_8px_#60A5FA]" />
 
           {/* Lotus / Flower Emblem */}
           <div className="mx-3 relative flex items-center justify-center">
-            <div className="absolute inset-0 bg-[#A855F7] blur-md opacity-80 rounded-full" />
+            <div className="absolute inset-0 bg-[#1D72B8] blur-md opacity-80 rounded-full" />
             <svg
               viewBox="0 0 32 32"
-              className="w-7 h-7 text-white fill-current relative z-10 drop-shadow-[0_0_12px_rgba(232,121,249,0.9)]"
+              className="w-7 h-7 text-white fill-current relative z-10 drop-shadow-[0_0_12px_rgba(96,165,250,0.9)]"
             >
-              {/* Stylized Lotus Emblem matching user design */}
+              {/* Stylized Lotus Emblem */}
               <path d="M16 4 C17 10 22 13 22 17 C22 21 19 24 16 26 C13 24 10 21 10 17 C10 13 15 10 16 4 Z" opacity="0.95" />
               <path d="M16 26 C20 24 26 21 27 15 C28 10 24 8 20 10 C18 12 17 15 16 19 C15 15 14 12 12 10 C8 8 4 10 5 15 C6 21 12 24 16 26 Z" opacity="0.75" />
             </svg>
           </div>
 
           {/* Right light beam */}
-          <div className="h-[1.5px] w-24 sm:w-28 bg-gradient-to-l from-transparent via-[#C084FC]/70 to-[#E879F9] shadow-[0_0_8px_#C084FC]" />
+          <div className="h-[1.5px] w-24 sm:w-28 bg-gradient-to-l from-transparent via-[#60A5FA]/70 to-[#93C5FD] shadow-[0_0_8px_#60A5FA]" />
         </div>
 
         {/* Main Headline: Localized Greeting + Name */}
         <h2 className="text-[28px] sm:text-[34px] font-serif tracking-tight text-white mb-2.5 drop-shadow-[0_2px_15px_rgba(0,0,0,0.8)]">
-          <span className="italic font-serif bg-gradient-to-r from-[#A78BFA] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(168,85,247,0.7)]">
+          <span className="italic font-serif bg-gradient-to-r from-[#93C5FD] via-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(29,114,184,0.7)]">
             {timeGreeting}
           </span>
           <span className="font-normal">, {capitalizedName}</span>
@@ -124,11 +124,11 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
 
         {/* Positive Motivation Message */}
         <div className="relative px-4 py-1">
-          <span className="absolute -left-1 top-1/2 -translate-y-1/2 text-xs text-[#C084FC] opacity-75">✦</span>
+          <span className="absolute -left-1 top-1/2 -translate-y-1/2 text-xs text-[#60A5FA] opacity-75">✦</span>
           <p className="text-sm sm:text-base text-slate-100/95 font-medium tracking-wide leading-relaxed drop-shadow-[0_1px_8px_rgba(0,0,0,0.8)]">
             {quote}
           </p>
-          <span className="absolute -right-1 top-1/2 -translate-y-1/2 text-xs text-[#E879F9] opacity-75">✧</span>
+          <span className="absolute -right-1 top-1/2 -translate-y-1/2 text-xs text-[#93C5FD] opacity-75">✧</span>
         </div>
 
         {/* Bottom Glowing Curved Flourish / Light Wave */}
@@ -136,11 +136,11 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
           <svg viewBox="0 0 280 20" className="w-60 sm:w-72 overflow-visible">
             <defs>
               <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0" />
-                <stop offset="25%" stopColor="#A78BFA" stopOpacity="0.5" />
-                <stop offset="50%" stopColor="#E879F9" stopOpacity="1" />
-                <stop offset="75%" stopColor="#A78BFA" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+                <stop offset="0%" stopColor="#1D72B8" stopOpacity="0" />
+                <stop offset="25%" stopColor="#60A5FA" stopOpacity="0.5" />
+                <stop offset="50%" stopColor="#93C5FD" stopOpacity="1" />
+                <stop offset="75%" stopColor="#60A5FA" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="#1D72B8" stopOpacity="0" />
               </linearGradient>
               <filter id="waveGlow" x="-20%" y="-50%" width="140%" height="200%">
                 <feGaussianBlur stdDeviation="3.5" result="glow" />

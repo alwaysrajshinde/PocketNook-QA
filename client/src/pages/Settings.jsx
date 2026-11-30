@@ -529,15 +529,15 @@ export default function Settings({
         </div>
 
         {filteredSettingsItems.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 p-8 text-center space-y-1.5" data-testid="more-no-results">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-white/5 text-slate-400 flex items-center justify-center mx-auto mb-2">
+          <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 p-8 text-center space-y-2 shadow-xs" data-testid="more-no-results">
+            <div className="w-11 h-11 rounded-2xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center mx-auto">
               <Search size={18} />
             </div>
-            <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">No settings found</p>
-            <p className="text-[11px] text-slate-400">No options match your query. Try searching for "budget", "dark mode", "categories", "alerts", or "export".</p>
+            <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">No settings found</p>
+            <p className="text-[11px] text-slate-400 max-w-xs mx-auto">Try searching for "budget", "dark mode", "categories", "alerts", or "export".</p>
           </div>
         ) : (
-          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden shadow-xs">
+          <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden shadow-xs">
             {filteredSettingsItems.map(item => {
               const ItemIcon = item.icon || Sliders;
               return (
@@ -549,27 +549,30 @@ export default function Settings({
                     setSettingsSearch('');
                     if (item.action) item.action();
                   }}
-                  className="w-full p-3.5 sm:p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-all cursor-pointer group active:scale-[0.99]"
+                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group active:scale-[0.995]"
                 >
-                  <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
-                      style={{ backgroundColor: item.color || '#1D72B8' }}
+                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: `${item.color || '#1D72B8'}18`,
+                        color: item.color || '#1D72B8'
+                      }}
                     >
                       <ItemIcon size={17} />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors truncate">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD] transition-colors truncate">
                           {item.title}
                         </span>
                         {item.parentCategory && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD] border border-[#1D72B8]/20 shrink-0">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 shrink-0">
                             {item.parentCategory}
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
                         {item.subtitle}
                       </div>
                     </div>
@@ -718,24 +721,26 @@ export default function Settings({
           </div>
 
           {/* Executive Desktop Search Input */}
-          <div className="relative">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs focus-within:border-[#1D72B8]/40 focus-within:ring-4 focus-within:ring-[#1D72B8]/10 transition-all">
+            <span className="w-8 h-8 rounded-xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+              <Search size={15} strokeWidth={2.4} />
+            </span>
             <input
               type="text"
               value={settingsSearch}
               onChange={(e) => setSettingsSearch(e.target.value)}
-              placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g. Budget, Categories, Theme, Alerts, Export)')}
+              placeholder={t('searchSettingsPlaceholder', 'Search settings, budget, export...')}
               aria-label="Search Settings"
-              className="w-full pl-11 pr-10 py-3 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8] shadow-xs transition-all"
+              className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
             />
             {settingsSearch && (
               <button
                 type="button"
                 onClick={() => setSettingsSearch('')}
                 aria-label="Clear Search"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer p-0.5"
+                className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
-                <X size={16} />
+                <X size={13} strokeWidth={2.5} />
               </button>
             )}
           </div>
@@ -1593,22 +1598,25 @@ export default function Settings({
               </div>
 
               {/* Quick Settings Search Bar */}
-              <div className="relative">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/80 dark:bg-[#111B2E]/90 backdrop-blur-md border border-white/90 dark:border-white/10 shadow-[0_4px_16px_rgba(15,23,42,0.05)] focus-within:bg-white dark:focus-within:bg-[#111B2E] focus-within:border-[#1D72B8]/40 focus-within:ring-4 focus-within:ring-[#1D72B8]/10 transition-all">
+                <span className="w-7 h-7 rounded-xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                  <Search size={14} strokeWidth={2.4} />
+                </span>
                 <input
                   type="text"
                   value={settingsSearch}
                   onChange={(e) => setSettingsSearch(e.target.value)}
-                  placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g. Budget, Categories, Theme)')}
-                  className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8] shadow-xs transition-all"
+                  placeholder={t('searchSettingsPlaceholder', 'Search settings, budget, export...')}
+                  className="flex-1 min-w-0 bg-transparent text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                 />
                 {settingsSearch && (
                   <button
                     type="button"
                     onClick={() => setSettingsSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer p-0.5"
+                    aria-label="Clear Search"
+                    className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                   >
-                    <X size={14} />
+                    <X size={12} strokeWidth={2.5} />
                   </button>
                 )}
               </div>

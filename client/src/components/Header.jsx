@@ -321,23 +321,25 @@ export default function Header({
           )}
 
           {activeTab === 'settings' && (
-            <div className="mt-3 relative w-full">
-              <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className="mt-3 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/80 dark:bg-[#111B2E]/90 backdrop-blur-md border border-white/90 dark:border-white/10 shadow-[0_4px_16px_rgba(15,23,42,0.05)] focus-within:bg-white dark:focus-within:bg-[#111B2E] focus-within:border-[#1D72B8]/40 focus-within:ring-4 focus-within:ring-[#1D72B8]/10 transition-all">
+              <span className="w-7 h-7 rounded-xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                <Search size={14} strokeWidth={2.4} />
+              </span>
               <input
                 type="text"
                 value={settingsSearch || ''}
                 onChange={(e) => onSettingsSearchChange && onSettingsSearchChange(e.target.value)}
-                placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g., Budget, Categories, Sync)')}
-                className="w-full pl-10 pr-9 py-2.5 bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 rounded-full text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40 shadow-xs transition-all"
+                placeholder={t('searchSettingsPlaceholder', 'Search settings, budget, export...')}
+                className="flex-1 min-w-0 bg-transparent text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
               {settingsSearch && (
                 <button
                   type="button"
                   onClick={() => onSettingsSearchChange && onSettingsSearchChange('')}
                   aria-label="Clear Search"
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5 cursor-pointer"
+                  className="w-6 h-6 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                 >
-                  <X size={14} />
+                  <X size={12} strokeWidth={2.5} />
                 </button>
               )}
             </div>

@@ -1127,37 +1127,6 @@ export default function Settings({
                   </div>
                 </div>
 
-                {/* Sub-Section AI Privacy Consent Toggle */}
-                <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-[#120F24] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0">
-                      <Sparkles size={16} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        Use AI with my data
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-                        Default OFF. When enabled, PocketNook masks sensitive numbers and sends only an aggregated spending summary to answer chat questions. Note: our free-tier AI provider (Google AI Studio) may use prompts to improve its products under free-tier terms.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={aiDataConsent}
-                    onClick={handleToggleAiDataConsent}
-                    data-testid="ai-data-consent-toggle-desktop"
-                    className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-                      aiDataConsent ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/15'
-                    }`}
-                  >
-                    <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                      aiDataConsent ? 'translate-x-6' : 'translate-x-0'
-                    }`} />
-                  </button>
-                </div>
-
                 {/* Sub-Section B: Export Transactions */}
                 <div className="space-y-2.5 pt-1">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
@@ -1960,27 +1929,6 @@ export default function Settings({
               </div>
               <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
             </button>
-
-            <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <Sparkles size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Use AI with my data</span>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={aiDataConsent}
-                onClick={handleToggleAiDataConsent}
-                data-testid="ai-data-consent-toggle-mobile"
-                className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-                  aiDataConsent ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/15'
-                }`}
-              >
-                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  aiDataConsent ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </button>
-            </div>
           </div>
 
           {/* Group 3 (Settings): App & Support */}

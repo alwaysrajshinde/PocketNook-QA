@@ -15,7 +15,6 @@ import OnboardingTourModal from './components/OnboardingTourModal';
 import ReleaseNotesModal from './components/ReleaseNotesModal';
 import IntelligentImportModal from './components/import/IntelligentImportModal';
 import ImportHistoryModal from './components/import/ImportHistoryModal';
-import WhatsAppChatboxModal from './components/WhatsAppChatboxModal';
 import SmsParserModal from './components/SmsParserModal';
 import ReceiptScannerModal from './components/ReceiptScannerModal';
 import RecurringSubscriptionsModal from './components/RecurringSubscriptionsModal';
@@ -1058,53 +1057,6 @@ function MainApp() {
           }}
         />
       )}
-
-      {/* Feature 5: Floating PocketNook Chat Assistant Button */}
-      <button
-        type="button"
-        onClick={() => setIsWhatsAppChatOpen(true)}
-        data-testid="floating-whatsapp-btn"
-        aria-label="Open PocketNook Chat Assistant"
-        title="Open PocketNook Chat Assistant"
-        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-[#0B1220] via-[#1D72B8] to-[#1D72B8] hover:from-[#15588F] hover:to-[#19629E] text-white flex items-center justify-center shadow-xl shadow-blue-600/35 active:scale-95 transition-all cursor-pointer group ring-4 ring-blue-500/20"
-      >
-        <div className="relative">
-          <Sparkles size={24} strokeWidth={2.2} className="text-white" />
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full flex items-center justify-center shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#1D72B8] motion-safe:animate-ping" />
-          </span>
-        </div>
-        <span className="absolute right-full mr-2.5 px-3 py-1.5 rounded-xl bg-[#111B2E] text-white text-[11px] font-black tracking-wide whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-xl border border-white/10 hidden sm:block">
-          PocketNook Chat
-        </span>
-      </button>
-
-      {/* Feature 5: PocketNook Chat Assistant Modal */}
-      <WhatsAppChatboxModal
-        isOpen={isWhatsAppChatOpen}
-        onClose={() => setIsWhatsAppChatOpen(false)}
-        onSaveExpense={handleSaveTransaction}
-        onDeleteExpense={handleDeleteTransaction}
-        onSetBudget={async (newBudgetAmt) => {
-          await api.updateBudget(selectedMonth, newBudgetAmt);
-          handleRefreshAll();
-        }}
-        aiDataConsent={settings?.ai_data_consent === 'true'}
-        onToggleAiConsent={async (enabled) => {
-          const val = enabled ? 'true' : 'false';
-          setSettings(prev => ({ ...prev, ai_data_consent: val }));
-          try {
-            await api.updateSettings({ ai_data_consent: val });
-          } catch (e) { }
-          handleRefreshAll();
-        }}
-        dashboardData={dashboardData}
-        recentTransactions={dashboardData?.recent_transactions || []}
-        formatCurrency={formatCurrency}
-        categories={categories}
-        userId={user?.uid || user?.email || 'guest'}
-        userName={user?.name || user?.displayName || ''}
-      />
 
       {/* Feature 1: SMS & UPI Smart Parser Modal */}
       <SmsParserModal

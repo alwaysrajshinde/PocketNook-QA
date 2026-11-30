@@ -17,7 +17,7 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
     <div className="fixed bottom-0 left-0 right-0 z-40 max-w-lg mx-auto px-4 pb-safe pointer-events-none lg:hidden">
       <nav
         aria-label="Mobile Navigation"
-        className="pointer-events-auto mb-2 bg-[#0B1220]/95 dark:bg-[#0B1220]/95 backdrop-blur-xl rounded-full px-2.5 py-2 shadow-[0_14px_34px_-6px_rgba(11,18,32,0.5)] border border-white/10 flex items-center justify-between"
+        className="pointer-events-auto mb-2 bg-[#0B1220]/95 dark:bg-white/95 backdrop-blur-xl rounded-full px-2.5 py-2 shadow-[0_14px_34px_-6px_rgba(11,18,32,0.5)] dark:shadow-[0_14px_34px_-6px_rgba(0,0,0,0.65)] border border-white/10 dark:border-slate-200 flex items-center justify-between"
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -46,8 +46,8 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
               title={item.label}
               className={`w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
                 isActive
-                  ? 'bg-white text-[#0B1220] shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-[#0B1220] dark:bg-[#0B1220] dark:text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-[#0B1220]'
               }`}
             >
               <Icon size={19} strokeWidth={isActive ? 2.4 : 1.9} />

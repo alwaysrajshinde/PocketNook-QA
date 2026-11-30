@@ -44,53 +44,17 @@ html {
 }
 
 html.dark, html.theme-dark {
-  --bg-app: #0b1220;
-  --bg-surface: #111b2e;
+  --bg-app: #050912;
+  --bg-surface: #0f172a;
   --bg-surface-subtle: #162238;
-  --bg-atmosphere-top: #13223d;
-  --bg-atmosphere-mid: #0f1a2e;
+  --bg-atmosphere-top: #09172e;
+  --bg-atmosphere-mid: #071021;
   --border-color: rgba(255, 255, 255, 0.08);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --accent-primary: #3b82f6;
-  --accent-navy: #1e3a8a;
+  --accent-navy: #ffffff;
   --accent-purple: #3b82f6;
-}
-
-html.theme-midnight {
-  --bg-app: #030712;
-  --bg-surface: #0b0f19;
-  --bg-surface-subtle: #111827;
-  --border-color: rgba(255, 255, 255, 0.07);
-  --text-primary: #f9fafb;
-  --accent-purple: #6366f1;
-}
-
-html.theme-ocean {
-  --bg-app: #081325;
-  --bg-surface: #0f1e36;
-  --bg-surface-subtle: #142948;
-  --border-color: rgba(56, 189, 248, 0.15);
-  --text-primary: #f0f9ff;
-  --accent-purple: #0284c7;
-}
-
-html.theme-emerald {
-  --bg-app: #041611;
-  --bg-surface: #09251c;
-  --bg-surface-subtle: #0e3427;
-  --border-color: rgba(16, 185, 129, 0.15);
-  --text-primary: #f0fdf4;
-  --accent-purple: #10b981;
-}
-
-html.theme-rose {
-  --bg-app: #160a12;
-  --bg-surface: #24121e;
-  --bg-surface-subtle: #331a2b;
-  --border-color: rgba(244, 63, 94, 0.18);
-  --text-primary: #fff1f2;
-  --accent-purple: #f43f5e;
 }
 
 /* Safe Area Insets for Mobile PWA */
@@ -118,16 +82,8 @@ select option {
 .dark select,
 .dark select option,
 .theme-dark select,
-.theme-dark select option,
-.theme-midnight select,
-.theme-midnight select option,
-.theme-ocean select,
-.theme-ocean select option,
-.theme-emerald select,
-.theme-emerald select option,
-.theme-rose select,
-.theme-rose select option {
-  background-color: #1a162e !important;
+.theme-dark select option {
+  background-color: #0f172a !important;
   color: #f8fafc !important;
 }
 
@@ -148,12 +104,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-html.dark body, 
-html.theme-dark body, 
-html.theme-midnight body, 
-html.theme-ocean body, 
-html.theme-emerald body, 
-html.theme-rose body {
+html.dark body,
+html.theme-dark body {
   background-color: var(--bg-app);
   color: var(--text-primary);
 }
@@ -176,15 +128,11 @@ html.theme-rose body {
 }
 
 html.dark .soft-blue-atmosphere,
-html.theme-dark .soft-blue-atmosphere,
-html.theme-midnight .soft-blue-atmosphere,
-html.theme-ocean .soft-blue-atmosphere,
-html.theme-emerald .soft-blue-atmosphere,
-html.theme-rose .soft-blue-atmosphere {
-  background: linear-gradient(180deg, var(--bg-atmosphere-top, #13223d) 0%, var(--bg-atmosphere-mid, #0f1a2e) 55%, var(--bg-app, #0b1220) 100%);
+html.theme-dark .soft-blue-atmosphere {
+  background: linear-gradient(180deg, #09172e 0%, #071021 38%, #050912 75%, #050912 100%);
 }
 
-/* Signature Dark Matte Obsidian Card (Finora Video Hero) */
+/* Signature Dark Matte Obsidian Card in Light Mode -> Inverted Frosted Light Card in Dark Mode */
 .dark-matte-card {
   background: linear-gradient(145deg, #0b111d 0%, #152136 55%, #0e1726 100%);
   position: relative;
@@ -203,6 +151,47 @@ html.theme-rose .soft-blue-atmosphere {
   background: radial-gradient(circle, rgba(29, 114, 184, 0.22) 0%, rgba(29, 114, 184, 0) 70%);
   border-radius: 50%;
   pointer-events: none;
+}
+
+html.dark .dark-matte-card,
+html.theme-dark .dark-matte-card {
+  background: linear-gradient(145deg, #ffffff 0%, #ebf3fd 58%, #dcebfb 100%);
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.65);
+}
+
+html.dark .dark-matte-card .text-white,
+html.theme-dark .dark-matte-card .text-white {
+  color: #0b1220 !important;
+}
+
+html.dark .dark-matte-card .text-slate-300,
+html.theme-dark .dark-matte-card .text-slate-300 {
+  color: #475569 !important;
+}
+
+html.dark .dark-matte-card .text-blue-300,
+html.theme-dark .dark-matte-card .text-blue-300 {
+  color: #1d72b8 !important;
+}
+
+html.dark .dark-matte-card .text-emerald-300,
+html.theme-dark .dark-matte-card .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html.dark .dark-matte-card .text-rose-300,
+html.theme-dark .dark-matte-card .text-rose-300 {
+  color: #be123c !important;
+}
+
+html.dark .dark-matte-card .bg-white\/\[0\.07\],
+html.dark .dark-matte-card .bg-white\/10,
+html.theme-dark .dark-matte-card .bg-white\/\[0\.07\],
+html.theme-dark .dark-matte-card .bg-white\/10 {
+  background-color: rgba(11, 18, 32, 0.06) !important;
+  border-color: rgba(11, 18, 32, 0.08) !important;
 }
 
 /* Primary Navy/Blue Hero Card (Used where high-contrast card is needed) */

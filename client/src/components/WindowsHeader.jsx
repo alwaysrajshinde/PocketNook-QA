@@ -106,9 +106,9 @@ export default function WindowsHeader({
           onClick={handleRefresh}
           disabled={refreshing}
           title="Refresh expense records and dashboard"
-          className="flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-semibold shadow-xs transition-colors cursor-pointer bg-purple-50 dark:bg-purple-950/40 border border-purple-200/70 dark:border-purple-800/40 text-[#6C47FF] dark:text-[#A78BFA] hover:bg-purple-100/70"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100/70"
         >
-          <RefreshCw size={14} className={`text-[#6C47FF] dark:text-[#A78BFA] ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw size={14} className={`text-blue-600 dark:text-blue-400 ${refreshing ? 'animate-spin' : ''}`} />
           <span className="hidden md:inline">Refresh Data</span>
         </button>
 

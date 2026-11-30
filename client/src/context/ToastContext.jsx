@@ -34,7 +34,7 @@ export function ToastProvider({ children }) {
         return <AlertTriangle size={15} className="text-amber-500 flex-shrink-0" />;
       case 'info':
       default:
-        return <Info size={15} className="text-[#6C47FF] dark:text-[#A78BFA] flex-shrink-0" />;
+        return <Info size={15} className="text-[#2563EB] dark:text-[#60A5FA] flex-shrink-0" />;
     }
   };
 
@@ -48,7 +48,7 @@ export function ToastProvider({ children }) {
         return 'border-amber-500/30 bg-amber-950/90 text-amber-100 shadow-amber-900/20';
       case 'info':
       default:
-        return 'border-purple-500/30 bg-[#16132A]/95 text-white shadow-purple-950/30';
+        return 'border-blue-500/30 bg-[#111B2E]/95 text-white shadow-blue-950/30';
     }
   };
 

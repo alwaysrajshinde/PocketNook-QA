@@ -192,7 +192,7 @@ export default function Transactions({
             <button
               type="button"
               onClick={onOpenImport}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#6C47FF] hover:bg-[#5835E5] text-white rounded-xl text-xs font-bold shadow-sm shadow-purple-600/20 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#132242] hover:bg-[#1E3A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <Upload size={14} />
               <span>{t('import', 'Import')}</span>
@@ -207,7 +207,7 @@ export default function Transactions({
               }
             }}
             download="Daily_Expenses_Export.xlsx"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#151226] border border-slate-200 dark:border-white/10 hover:border-purple-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
           >
             <FileSpreadsheet size={15} className="text-emerald-600" />
             <span className="hidden sm:inline">{t('exportExcel', 'Export Excel')}</span>
@@ -221,35 +221,35 @@ export default function Transactions({
               }
             }}
             download="expense_tracker_backup.json"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#151226] border border-slate-200 dark:border-white/10 hover:border-purple-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-xs transition-colors"
           >
-            <Download size={15} className="text-[#6C47FF] dark:text-[#8B5CF6]" />
+            <Download size={15} className="text-blue-600 dark:text-blue-400" />
             <span className="hidden sm:inline">{t('jsonBackup', 'JSON Backup')}</span>
           </a>
         </div>
       </div>
 
       {/* Mobile Stats Summary Strip */}
-      <div className="flex items-center justify-between px-1.5 text-xs text-slate-500 dark:text-[#A78BFA] lg:hidden">
+      <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400 lg:hidden">
         <span>{transactionsData?.total_count || 0} {t('entriesFound', 'entries found')}</span>
-        <span>{t('totalNetSpend', 'Total Net Spend')}: <strong className="text-slate-900 dark:text-white font-bold">{formatCurrency(transactionsData?.total_amount || 0)}</strong></span>
+        <span>{t('totalNetSpend', 'Total Net')}: <strong className="text-slate-900 dark:text-white font-bold tabular-nums">{formatCurrency(transactionsData?.total_amount || 0)}</strong></span>
       </div>
 
       {/* Filter Toolbar Card */}
-      <div className="bg-white dark:bg-[#151226] rounded-3xl p-4 sm:p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3 transition-colors">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3 transition-colors">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           {/* Search Box */}
           <div className="md:col-span-5 relative">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder={t('searchPlaceholder', 'Search by description, category, date, or amount...')}
+              placeholder={t('searchPlaceholder', 'Search description, category, or amount...')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-9 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6C47FF] transition-all"
+              className="w-full pl-9 pr-9 py-2.5 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
             />
             {search && (
               <button
@@ -329,7 +329,7 @@ export default function Transactions({
         {/* 1-Tap Active Filters Reset */}
         {(search || categoryFilter !== 'all' || paymentFilter !== 'all' || (monthFilter !== 'all' && monthFilter !== selectedMonth)) && (
           <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5 text-xs animate-fade-in">
-            <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
               Active filters applied
             </span>
             <button
@@ -341,7 +341,7 @@ export default function Transactions({
                 setMonthFilter(selectedMonth || 'all');
                 setPage(1);
               }}
-              className="text-[11px] font-bold text-[#6C47FF] dark:text-[#A78BFA] hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               Reset All Filters
             </button>
@@ -355,65 +355,67 @@ export default function Transactions({
           Loading transactions...
         </div>
       ) : transactionsData?.grouped?.length === 0 ? (
-        <div className="bg-white dark:bg-[#151226] rounded-3xl p-10 border border-slate-100 dark:border-white/10 text-center space-y-2">
-          <AlertCircle size={36} className="mx-auto text-slate-300 dark:text-slate-600" />
+        <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-10 border border-slate-200/80 dark:border-white/10 text-center space-y-2">
+          <AlertCircle size={32} className="mx-auto text-slate-300 dark:text-slate-600" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">{t('noTransactions', 'No matching transactions')}</p>
           <p className="text-xs text-slate-400">Try adjusting your filters or search terms</p>
         </div>
       ) : (
         <div className="space-y-4">
           {transactionsData?.grouped?.map((group) => (
-            <div
-              key={group.date}
-              className="bg-white dark:bg-[#151226] rounded-3xl border border-slate-100 dark:border-white/10 p-4 sm:p-5 shadow-xs space-y-3 transition-colors"
-            >
-              {/* Day Header with Daily Total */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/5">
-                <span className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+            <div key={group.date} className="space-y-2">
+              {/* Clean Day Header with Daily Total */}
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                   {formatDateHeader(group.date)}
                 </span>
-                <span className={`text-xs font-extrabold px-3 py-1 rounded-full ${group.total < 0
+                <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${group.total < 0
                   ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                  : 'bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-200'
+                  : 'bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200'
                   }`}>
-                  Daily: {formatCurrency(group.total)}
+                  {group.total < 0 ? `+${formatCurrency(Math.abs(group.total))}` : `-${formatCurrency(group.total)}`}
                 </span>
               </div>
 
-              {/* Transactions in this day */}
-              <div className="divide-y divide-slate-50 dark:divide-white/5">
+              {/* Crisp White Transaction Cards */}
+              <div className="bg-white dark:bg-[#111B2E] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
                 {group.transactions.map((tx) => {
                   const isRefund = Boolean(tx.amount < 0 || tx.is_refund);
+                  const isIncome = Boolean(isRefund && (tx.category?.toLowerCase() === 'income' || /income|salary|freelance|cashback/i.test(tx.description || '')));
                   return (
                     <div
                       key={tx.id}
-                      className="flex items-center justify-between group hover:bg-slate-50/80 dark:hover:bg-white/5 p-2.5 rounded-2xl transition-all tx-row"
+                      className="flex items-center justify-between group hover:bg-slate-50/70 dark:hover:bg-white/5 px-3.5 py-3 transition-colors"
                     >
                       {/* Left: Icon & Details */}
                       <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
                         <div
-                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                          style={{ backgroundColor: `${tx.color || '#6C47FF'}20` }}
+                          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                          style={{ backgroundColor: `${tx.color || '#2563EB'}15` }}
                         >
-                          <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color} size={16} />
+                          <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color || '#2563EB'} size={17} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                               {tx.description || tx.category}
                             </span>
                             {isRefund && (
-                              <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 px-1.5 py-0.5 rounded-full flex-shrink-0">
-                                {tx.category?.toLowerCase() === 'income' || /income|salary|freelance|cashback/i.test(tx.description || '') ? 'Income' : 'Refund'}
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0 ${
+                                isIncome
+                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                                  : 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300'
+                              }`}>
+                                {isIncome ? 'Income' : 'Refund'}
                               </span>
                             )}
                           </div>
                           <div className="flex items-center gap-1.5 mt-0.5 truncate">
-                            <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
+                            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate">
                               {tx.category}
                             </span>
                             <span className="text-[10px] text-slate-300 dark:text-slate-600">·</span>
-                            <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 rounded flex-shrink-0">
+                            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-white/10 px-1.5 py-0.5 rounded flex-shrink-0">
                               {tx.payment_mode}
                             </span>
                           </div>
@@ -421,30 +423,30 @@ export default function Transactions({
                       </div>
 
                       {/* Right: Amount & Actions */}
-                      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                        <span className={`text-xs sm:text-sm font-extrabold tracking-tight text-right ${isRefund
+                      <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                        <span className={`text-sm font-bold tracking-tight tabular-nums text-right ${isRefund
                           ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-slate-900 dark:text-white'
+                          : 'text-rose-600 dark:text-rose-400'
                           }`}>
-                          {isRefund ? `+${formatCurrency(Math.abs(tx.amount))}` : formatCurrency(tx.amount)}
+                          {isRefund ? `+${formatCurrency(Math.abs(tx.amount))}` : `-${formatCurrency(tx.amount)}`}
                         </span>
 
-                        <div className="flex items-center opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity gap-1 sm:gap-1">
+                        <div className="flex items-center opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity gap-0.5">
                           <button
                             onClick={() => onEditTransaction(tx)}
                             title="Edit"
                             aria-label={`Edit ${tx.description || tx.category}`}
-                            className="p-2 sm:p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-[#6C47FF] hover:bg-purple-50 dark:hover:bg-purple-900/30 transition-colors cursor-pointer"
+                            className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors cursor-pointer"
                           >
-                            <Edit2 size={15} />
+                            <Edit2 size={14} />
                           </button>
                           <button
                             onClick={() => setDeleteConfirmId(tx.id)}
                             title="Delete"
                             aria-label={`Delete ${tx.description || tx.category}`}
-                            className="p-2 sm:p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                            className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </div>

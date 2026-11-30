@@ -150,15 +150,15 @@ export default function NotificationsModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-white dark:bg-[#1A172B] rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-100 dark:border-white/10 animate-scale-in">
+      <div className="relative w-full max-w-sm bg-white dark:bg-[#111B2E] rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-100 dark:border-white/10 animate-scale-in">
         
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
           <div className="flex items-center gap-2">
-            <Bell size={18} className="text-[#6C47FF] dark:text-[#8B5CF6]" />
+            <Bell size={18} className="text-[#2563EB] dark:text-[#3B82F6]" />
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notifications</h3>
             {hasUnread && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#6C47FF] text-white">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2563EB] text-white">
                 {unreadNotifications.length}
               </span>
             )}
@@ -168,7 +168,7 @@ export default function NotificationsModal({
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-[11px] font-semibold text-[#6C47FF] dark:text-[#A78BFA] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck size={13} />
                 <span>Mark all read</span>
@@ -203,7 +203,7 @@ export default function NotificationsModal({
                   className={`p-3.5 rounded-2xl border transition-all space-y-1.5 ${
                     isRead 
                       ? 'border-slate-100 dark:border-white/5 bg-slate-50/40 dark:bg-white/[0.02] opacity-70' 
-                      : 'border-purple-200/60 dark:border-purple-800/40 bg-purple-50/20 dark:bg-purple-950/20 shadow-xs'
+                      : 'border-blue-200/60 dark:border-blue-800/40 bg-blue-50/20 dark:bg-blue-950/20 shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -212,12 +212,12 @@ export default function NotificationsModal({
                         size={15}
                         className={
                           n.type === 'update'
-                            ? 'text-[#6C47FF] dark:text-[#C084FC]'
+                            ? 'text-[#2563EB] dark:text-[#93C5FD]'
                             : n.type === 'success'
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : n.type === 'warning'
                             ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-[#6C47FF] dark:text-[#8B5CF6]'
+                            : 'text-[#2563EB] dark:text-[#3B82F6]'
                         }
                       />
                       <span className={`text-xs font-bold ${isRead ? 'text-slate-700 dark:text-slate-300' : 'text-slate-900 dark:text-white'}`}>
@@ -233,7 +233,7 @@ export default function NotificationsModal({
                           onClick={() => handleMarkAsRead(n.id)}
                           title="Mark as read"
                           aria-label={`Mark ${n.title} as read`}
-                          className="w-5 h-5 rounded-full bg-purple-100 hover:bg-purple-200 dark:bg-purple-900/50 dark:hover:bg-purple-900 text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-5 h-5 rounded-full bg-blue-100 hover:bg-purple-200 dark:bg-blue-900/50 dark:hover:bg-blue-900 text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Check size={11} strokeWidth={2.5} />
                         </button>
@@ -255,7 +255,7 @@ export default function NotificationsModal({
                       <button
                         type="button"
                         onClick={n.onAction}
-                        className="text-[11px] font-bold text-[#6C47FF] dark:text-[#C084FC] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] font-bold text-[#2563EB] dark:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>{n.actionText}</span>
                         <ArrowRight size={12} />

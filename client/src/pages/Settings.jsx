@@ -311,7 +311,7 @@ export default function Settings({
   // Category creation
   const [newCatName, setNewCatName] = useState('');
   const [newCatIcon, setNewCatIcon] = useState('Tag');
-  const [newCatColor, setNewCatColor] = useState('#6C47FF');
+  const [newCatColor, setNewCatColor] = useState('#2563EB');
 
   // Status message & loading
   const [statusMsg, setStatusMsg] = useState(null);
@@ -522,22 +522,22 @@ export default function Settings({
           <button
             type="button"
             onClick={() => setSettingsSearch('')}
-            className="text-[11px] font-bold text-[#6C47FF] dark:text-[#C084FC] hover:underline cursor-pointer"
+            className="text-[11px] font-bold text-[#2563EB] dark:text-[#93C5FD] hover:underline cursor-pointer"
           >
             Clear search
           </button>
         </div>
 
         {filteredSettingsItems.length === 0 ? (
-          <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 p-8 text-center space-y-1.5" data-testid="more-no-results">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-white/5 text-slate-400 flex items-center justify-center mx-auto mb-2">
+          <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 p-8 text-center space-y-1.5" data-testid="more-no-results">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-white/5 text-slate-400 flex items-center justify-center mx-auto mb-2">
               <Search size={18} />
             </div>
             <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">No settings found</p>
             <p className="text-[11px] text-slate-400">No options match your query. Try searching for "budget", "dark mode", "categories", "alerts", or "export".</p>
           </div>
         ) : (
-          <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden shadow-xs">
+          <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden shadow-xs">
             {filteredSettingsItems.map(item => {
               const ItemIcon = item.icon || Sliders;
               return (
@@ -554,17 +554,17 @@ export default function Settings({
                   <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                     <div
                       className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
-                      style={{ backgroundColor: item.color || '#6C47FF' }}
+                      style={{ backgroundColor: item.color || '#2563EB' }}
                     >
                       <ItemIcon size={17} />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors truncate">
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors truncate">
                           {item.title}
                         </span>
                         {item.parentCategory && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#C084FC] border border-[#6C47FF]/20 shrink-0">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2563EB]/10 text-[#2563EB] dark:text-[#93C5FD] border border-[#2563EB]/20 shrink-0">
                             {item.parentCategory}
                           </span>
                         )}
@@ -574,7 +574,7 @@ export default function Settings({
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-slate-400 group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                  <ChevronRight size={16} className="text-slate-400 group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
                 </button>
               );
             })}
@@ -591,8 +591,8 @@ export default function Settings({
   ];
 
   const colorOptions = [
-    '#6C47FF', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#6366F1',
-    '#EF4444', '#8B5CF6', '#0EA5E9', '#F97316', '#F43F5E', '#64748B'
+    '#2563EB', '#10B981', '#F59E0B', '#EC4899', '#3B82F6', '#6366F1',
+    '#EF4444', '#3B82F6', '#0EA5E9', '#F97316', '#F43F5E', '#64748B'
   ];
 
   const userInitial = (userNameVal || user?.displayName || user?.email || 'R').charAt(0).toUpperCase();
@@ -606,7 +606,7 @@ export default function Settings({
         <div className={`p-4 rounded-2xl flex items-center justify-between text-xs font-semibold ${statusMsg.type === 'success'
           ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
           : statusMsg.type === 'info'
-            ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+            ? 'bg-blue-50 dark:bg-blue-950/60 text-purple-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
             : 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
           }`}>
           <div className="flex items-center gap-2">
@@ -643,15 +643,15 @@ export default function Settings({
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   More &amp; Settings
                 </h1>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#C084FC] border border-[#6C47FF]/20">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#2563EB]/10 text-[#2563EB] dark:text-[#93C5FD] border border-[#2563EB]/20">
                   Windows Edition
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-[#C084FC] px-2.5 py-0.5 rounded-full bg-[#6C47FF]/10 border border-[#6C47FF]/20 font-mono">
-                  <Calendar size={11} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-[#93C5FD] px-2.5 py-0.5 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/20 font-mono">
+                  <Calendar size={11} className="text-[#2563EB] dark:text-[#93C5FD]" />
                   <span>{APP_INKED_VERSION}</span>
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-[#A78BFA]/80 mt-1">
+              <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-1">
                 Personal finance configuration, intelligent data imports, cloud synchronization, and platform preferences
               </p>
             </div>
@@ -661,7 +661,7 @@ export default function Settings({
               {/* Real-time Sync Status Pill */}
               <div className="hidden sm:flex items-center">
                 {syncState.status === 'syncing' ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                     <RefreshCw size={13} className="animate-spin" />
                     <span>Syncing changes...</span>
                   </span>
@@ -683,9 +683,9 @@ export default function Settings({
                 <button
                   type="button"
                   onClick={onOpenTour}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] bg-white dark:bg-[#18132F] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#6C47FF] dark:hover:text-[#C084FC] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] bg-white dark:bg-[#111B2E] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#93C5FD] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
-                  <Sparkles size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                  <Sparkles size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                   <span>Tour</span>
                 </button>
               )}
@@ -695,9 +695,9 @@ export default function Settings({
                 <button
                   type="button"
                   onClick={onOpenReleaseNotes}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] bg-white dark:bg-[#18132F] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#6C47FF] dark:hover:text-[#C084FC] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] bg-white dark:bg-[#111B2E] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#93C5FD] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
-                  <Info size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                  <Info size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                   <span>Release Notes</span>
                 </button>
               )}
@@ -707,11 +707,11 @@ export default function Settings({
                 type="button"
                 onClick={onOpenNotifications}
                 aria-label="Notifications"
-                className="relative w-10 h-10 rounded-xl flex items-center justify-center bg-white dark:bg-[#18132F] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs cursor-pointer"
+                className="relative w-10 h-10 rounded-xl flex items-center justify-center bg-white dark:bg-[#111B2E] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-all shadow-xs cursor-pointer"
               >
                 <Bell size={18} />
                 {hasUnreadNotifs && (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A855F7] ring-2 ring-white dark:ring-[#18132F]" />
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#2563EB] ring-2 ring-white dark:ring-[#111B2E]" />
                 )}
               </button>
             </div>
@@ -726,7 +726,7 @@ export default function Settings({
               onChange={(e) => setSettingsSearch(e.target.value)}
               placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g. Budget, Categories, Theme, Alerts, Export)')}
               aria-label="Search Settings"
-              className="w-full pl-11 pr-10 py-3 bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6C47FF] shadow-xs transition-all"
+              className="w-full pl-11 pr-10 py-3 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 rounded-2xl text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] shadow-xs transition-all"
             />
             {settingsSearch && (
               <button
@@ -747,11 +747,11 @@ export default function Settings({
           {/* 2. Full-Width Hero Profile & Account Banner */}
           <div
             id="desktop-section-profile"
-            className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm transition-all hover:border-purple-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm transition-all hover:border-blue-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="flex items-center gap-4">
               {/* Vibrant Avatar Circle */}
-              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#6C47FF] to-[#A855F7] text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-purple-600/30 flex-shrink-0">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#2563EB] text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0">
                 {userInitial}
               </div>
 
@@ -762,7 +762,7 @@ export default function Settings({
                     value={userNameVal}
                     onChange={(e) => setUserNameVal(e.target.value)}
                     placeholder="Raj Kumar"
-                    className="font-extrabold text-lg text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-white/20 focus:border-[#6C47FF] focus:outline-none transition-colors"
+                    className="font-extrabold text-lg text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-white/20 focus:border-[#2563EB] focus:outline-none transition-colors"
                   />
                   <span className="text-xs text-slate-400 font-normal">✎</span>
                 </div>
@@ -798,7 +798,7 @@ export default function Settings({
                     </div>
                   )}
 
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 dark:bg-purple-950/40 text-[#6C47FF] dark:text-[#C084FC] border border-purple-200 dark:border-purple-800/40">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#93C5FD] border border-blue-200 dark:border-blue-800/40">
                     <ShieldCheck size={11} />
                     <span>{user?.isGoogleUser ? 'Google OAuth 2.0' : 'Firebase Password Auth'}</span>
                   </span>
@@ -835,7 +835,7 @@ export default function Settings({
                   type="button"
                   onClick={handleSaveProfile}
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-[#6C47FF] hover:bg-[#5835E5] text-white text-xs font-bold transition-all shadow-md shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {saving && <RefreshCw size={13} className="animate-spin" />}
                   <span>Save Profile</span>
@@ -855,11 +855,11 @@ export default function Settings({
               {/* CARD 1: MANAGE FINANCES (Budget & Categories) */}
               <div
                 id="desktop-section-budget"
-                className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm space-y-6"
+                className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-6"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center shadow-xs">
                       <Sliders size={20} />
                     </div>
                     <div>
@@ -867,7 +867,7 @@ export default function Settings({
                       <p className="text-xs text-slate-500 dark:text-slate-400">Monthly targets and category taxonomy</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-950/40 text-[#6C47FF] dark:text-[#C084FC]">
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#2563EB] dark:text-[#93C5FD]">
                     {categories.length} Categories Active
                   </span>
                 </div>
@@ -876,10 +876,10 @@ export default function Settings({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                      <Target size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                      <Target size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                       <span>Monthly Target Budget ({selectedMonth || 'Current Month'})</span>
                     </label>
-                    <span className="text-xs font-extrabold text-[#6C47FF] dark:text-[#C084FC]">
+                    <span className="text-xs font-extrabold text-[#2563EB] dark:text-[#93C5FD]">
                       {formatCurrency(parseFloat(budgetVal) || 0)}
                     </span>
                   </div>
@@ -892,8 +892,8 @@ export default function Settings({
                         type="button"
                         onClick={() => setBudgetVal(String(amt))}
                         className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${parseFloat(budgetVal) === amt
-                          ? 'bg-[#6C47FF] text-white border-[#6C47FF] shadow-xs'
-                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#6C47FF]'
+                          ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
+                          : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#2563EB]'
                           }`}
                       >
                         {formatCurrency(amt)}
@@ -904,7 +904,7 @@ export default function Settings({
                   {/* Input & Update Action */}
                   <div className="flex gap-2 pt-1">
                     <div className="relative flex-1">
-                      <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#6C47FF] dark:text-[#C084FC]">
+                      <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#2563EB] dark:text-[#93C5FD]">
                         {currencyVal}
                       </span>
                       <input
@@ -914,14 +914,14 @@ export default function Settings({
                         value={budgetVal}
                         onChange={(e) => setBudgetVal(e.target.value)}
                         placeholder="12000"
-                        className="w-full pl-9 pr-3 py-2 text-sm font-bold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-900 dark:text-white focus:outline-none focus:border-[#6C47FF]"
+                        className="w-full pl-9 pr-3 py-2 text-sm font-bold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-900 dark:text-white focus:outline-none focus:border-[#2563EB]"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={handleSaveBudget}
                       disabled={saving}
-                      className="px-5 py-2 bg-[#6C47FF] hover:bg-[#5835E5] text-white text-xs font-bold rounded-xl shadow-md shadow-purple-600/30 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold rounded-xl shadow-md shadow-blue-600/30 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {saving && <RefreshCw size={13} className="animate-spin" />}
                       <span>Update Budget</span>
@@ -933,13 +933,13 @@ export default function Settings({
                 <div id="desktop-section-categories" className="space-y-3 pt-3 border-t border-slate-100 dark:border-white/5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                      <Tag size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                      <Tag size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                       <span>Expense Categories ({categories.filter(c => !c.archived).length} Active)</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setActiveModal('categories')}
-                      className="text-[11px] font-bold text-[#6C47FF] dark:text-[#C084FC] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-bold text-[#2563EB] dark:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <span>Manage &amp; Customize All</span>
                       <ArrowRight size={12} />
@@ -955,7 +955,7 @@ export default function Settings({
                       >
                         <div
                           className="w-6 h-6 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                          style={{ backgroundColor: c.color || '#6C47FF' }}
+                          style={{ backgroundColor: c.color || '#2563EB' }}
                         >
                           <CategoryIcon name={c.icon || 'Tag'} size={12} />
                         </div>
@@ -965,7 +965,7 @@ export default function Settings({
                         <button
                           type="button"
                           onClick={() => setActiveModal('categories')}
-                          className="text-slate-400 hover:text-[#6C47FF] opacity-60 group-hover:opacity-100 transition-opacity ml-1 cursor-pointer"
+                          className="text-slate-400 hover:text-[#2563EB] opacity-60 group-hover:opacity-100 transition-opacity ml-1 cursor-pointer"
                           title="Edit or Remove Category"
                         >
                           <Edit2 size={11} />
@@ -975,9 +975,9 @@ export default function Settings({
                   </div>
 
                   {/* Quick Add Category Inline Row */}
-                  <form onSubmit={handleCreateCategory} className="p-3.5 rounded-2xl border border-dashed border-purple-300 dark:border-purple-800/40 bg-purple-50/30 dark:bg-purple-950/20 space-y-3">
+                  <form onSubmit={handleCreateCategory} className="p-3.5 rounded-2xl border border-dashed border-blue-300 dark:border-blue-800/40 bg-blue-50/30 dark:bg-blue-950/20 space-y-3">
                     <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Plus size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                      <Plus size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                       <span>Add Custom Category</span>
                     </div>
 
@@ -987,12 +987,12 @@ export default function Settings({
                         placeholder="Category Name (e.g. Gym, Pet Care, Subscriptions)"
                         value={newCatName}
                         onChange={(e) => setNewCatName(e.target.value)}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#18132F] text-slate-900 dark:text-white focus:outline-none focus:border-[#6C47FF]"
+                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111B2E] text-slate-900 dark:text-white focus:outline-none focus:border-[#2563EB]"
                       />
                       <button
                         type="submit"
                         disabled={!newCatName.trim()}
-                        className="px-4 py-2 bg-[#6C47FF] hover:bg-[#5835E5] disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-md shadow-purple-600/30 transition-all flex items-center gap-1 cursor-pointer"
+                        className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/30 transition-all flex items-center gap-1 cursor-pointer"
                       >
                         <Plus size={14} />
                         <span>Add</span>
@@ -1019,11 +1019,11 @@ export default function Settings({
               {/* CARD 2: DATA MANAGEMENT & SOVEREIGNTY */}
               <div
                 id="desktop-section-data"
-                className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm space-y-5"
+                className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-5"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center shadow-xs">
                       <ArrowLeftRight size={20} />
                     </div>
                     <div>
@@ -1037,16 +1037,16 @@ export default function Settings({
                 </div>
 
                 {/* Sub-Section A: Intelligent Import Callout */}
-                <div className="p-4 rounded-2xl bg-gradient-to-tr from-purple-500/10 via-purple-500/5 to-transparent border border-purple-500/20 space-y-3">
+                <div className="p-4 rounded-2xl bg-gradient-to-tr from-purple-500/10 via-purple-500/5 to-transparent border border-blue-500/20 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-[#6C47FF] text-white flex items-center justify-center shadow-md shadow-purple-600/30 flex-shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-md shadow-blue-600/30 flex-shrink-0">
                         <Upload size={17} />
                       </div>
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
                           <span>Intelligent Expense Import System</span>
-                          <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#6C47FF] text-white">
+                          <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#2563EB] text-white">
                             NEW
                           </span>
                         </div>
@@ -1061,7 +1061,7 @@ export default function Settings({
                     <button
                       type="button"
                       onClick={onOpenImport}
-                      className="flex-1 py-2.5 px-4 bg-gradient-to-r from-[#6C47FF] to-[#8B5CF6] hover:from-[#5835E5] hover:to-[#763cf8] text-white text-xs font-bold rounded-xl shadow-md shadow-purple-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-2.5 px-4 bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#763cf8] text-white text-xs font-bold rounded-xl shadow-md shadow-blue-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Upload size={14} />
                       <span>Import Transactions</span>
@@ -1071,7 +1071,7 @@ export default function Settings({
                       <button
                         type="button"
                         onClick={onOpenImportHistory}
-                        className="py-2.5 px-4 border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] bg-white dark:bg-[#18132F] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#6C47FF] dark:hover:text-[#C084FC] rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                        className="py-2.5 px-4 border border-slate-200 dark:border-white/10 hover:border-[#2563EB] bg-white dark:bg-[#111B2E] text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#93C5FD] rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                       >
                         <History size={14} />
                         <span>Import History &amp; 1-Click Undo</span>
@@ -1083,7 +1083,7 @@ export default function Settings({
                 {/* Sub-Section AI Privacy Consent Toggle */}
                 <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-[#120F24] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0">
                       <Sparkles size={16} />
                     </div>
                     <div>
@@ -1102,7 +1102,7 @@ export default function Settings({
                     onClick={handleToggleAiDataConsent}
                     data-testid="ai-data-consent-toggle-desktop"
                     className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-                      aiDataConsent ? 'bg-[#6C47FF]' : 'bg-slate-300 dark:bg-white/15'
+                      aiDataConsent ? 'bg-[#2563EB]' : 'bg-slate-300 dark:bg-white/15'
                     }`}
                   >
                     <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
@@ -1121,15 +1121,15 @@ export default function Settings({
                     <button
                       type="button"
                       onClick={handleOpenGoogleSheets}
-                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-purple-500 flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group text-left"
+                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-blue-500 flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group text-left"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0">
                         <FileSpreadsheet size={18} />
                       </div>
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                           <span>Google Sheets</span>
-                          <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/25">Upcoming</span>
+                          <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/25">Upcoming</span>
                         </div>
                       </div>
                     </button>
@@ -1137,13 +1137,13 @@ export default function Settings({
                     <button
                       type="button"
                       onClick={handleExcelExport}
-                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group text-left"
+                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group text-left"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-[#6C47FF] flex items-center justify-center flex-shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#2563EB] flex items-center justify-center flex-shrink-0">
                         <Download size={18} />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                           Excel (.xlsx)
                         </div>
                         <div className="text-[10px] text-slate-400">Formatted workbook</div>
@@ -1153,13 +1153,13 @@ export default function Settings({
                     <button
                       type="button"
                       onClick={handleJsonExport}
-                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group text-left"
+                      className="p-3 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center gap-3 bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group text-left"
                     >
                       <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center flex-shrink-0">
                         <Database size={18} />
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                           JSON Backup
                         </div>
                         <div className="text-[10px] text-slate-400">Complete raw ledger</div>
@@ -1170,7 +1170,7 @@ export default function Settings({
                   {/* Desktop Upcoming Integrations Preview Grid (Locked / Non-clickable) */}
                   <div className="pt-2">
                     <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
-                      <Lock size={13} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                      <Lock size={13} className="text-[#2563EB] dark:text-[#93C5FD]" />
                       <span>Upcoming Features &amp; Integrations (Roadmap)</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1185,7 +1185,7 @@ export default function Settings({
                           <div className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
                             Receipt Scanner
                           </div>
-                          <div className="text-[10px] text-purple-600 dark:text-[#C084FC] flex items-center gap-1 font-semibold">
+                          <div className="text-[10px] text-blue-600 dark:text-[#93C5FD] flex items-center gap-1 font-semibold">
                             <Lock size={8} />
                             <span>Coming Soon</span>
                           </div>
@@ -1196,14 +1196,14 @@ export default function Settings({
                         data-testid="desktop-upcoming-recurring_expenses"
                         className="p-2.5 rounded-2xl border border-slate-200/80 dark:border-white/10 flex items-center gap-2.5 bg-slate-50/50 dark:bg-white/[0.02] cursor-default select-none pointer-events-none opacity-85 text-left"
                       >
-                        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-[#6C47FF]/80">
+                        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-white bg-[#2563EB]/80">
                           <CalendarClock size={15} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
                             Recurring Bills
                           </div>
-                          <div className="text-[10px] text-purple-600 dark:text-[#C084FC] flex items-center gap-1 font-semibold">
+                          <div className="text-[10px] text-blue-600 dark:text-[#93C5FD] flex items-center gap-1 font-semibold">
                             <Lock size={8} />
                             <span>Coming Soon</span>
                           </div>
@@ -1221,7 +1221,7 @@ export default function Settings({
                           <div className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
                             Statement Import
                           </div>
-                          <div className="text-[10px] text-purple-600 dark:text-[#C084FC] flex items-center gap-1 font-semibold">
+                          <div className="text-[10px] text-blue-600 dark:text-[#93C5FD] flex items-center gap-1 font-semibold">
                             <Lock size={8} />
                             <span>Coming Soon</span>
                           </div>
@@ -1249,7 +1249,7 @@ export default function Settings({
                         const file = e.target.files?.[0];
                         if (file) setRestoreFilePending(file);
                       }}
-                      className="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#6C47FF]/10 file:text-[#6C47FF] hover:file:bg-[#6C47FF]/20 cursor-pointer flex-1"
+                      className="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#2563EB]/10 file:text-[#2563EB] hover:file:bg-[#2563EB]/20 cursor-pointer flex-1"
                     />
 
                     {restoreFilePending && (
@@ -1274,10 +1274,10 @@ export default function Settings({
             <div className="space-y-6">
 
               {/* CARD 3: PERSONALIZATION & THEMES */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm space-y-5">
+              <div className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center shadow-xs">
                       <Palette size={20} />
                     </div>
                     <div>
@@ -1290,7 +1290,7 @@ export default function Settings({
                 {/* Sub-Section A: Interactive Theme Selector */}
                 <div className="space-y-2.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Moon size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                    <Moon size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                     <span>Theme Appearance</span>
                   </label>
 
@@ -1313,7 +1313,7 @@ export default function Settings({
                             setTheme(t.id);
                           }}
                           className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${isSelected
-                            ? 'border-[#6C47FF] bg-purple-500/10 dark:bg-purple-900/30 shadow-md ring-2 ring-[#6C47FF]/30'
+                            ? 'border-[#2563EB] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#2563EB]/30'
                             : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
                             }`}
                         >
@@ -1331,7 +1331,7 @@ export default function Settings({
                                 </span>
                               )}
                               {isSelected && (
-                                <span className="w-4 h-4 rounded-full bg-[#6C47FF] text-white flex items-center justify-center text-[10px] font-bold">
+                                <span className="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold">
                                   ✓
                                 </span>
                               )}
@@ -1353,7 +1353,7 @@ export default function Settings({
                 {/* Sub-Section C: Language & Region Selection */}
                 <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-white/5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Globe size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                    <Globe size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                     <span>Language &amp; Region</span>
                   </label>
 
@@ -1370,7 +1370,7 @@ export default function Settings({
                           }}
                           className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                             isSelected
-                              ? 'border-[#6C47FF] bg-purple-500/10 dark:bg-purple-900/30 ring-1 ring-[#6C47FF]'
+                              ? 'border-[#2563EB] bg-blue-500/10 dark:bg-blue-900/30 ring-1 ring-[#2563EB]'
                               : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/[0.02]'
                           }`}
                         >
@@ -1382,7 +1382,7 @@ export default function Settings({
                             </div>
                           </div>
                           {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-[#6C47FF] text-white flex items-center justify-center text-[10px] font-bold">
+                            <span className="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold">
                               ✓
                             </span>
                           )}
@@ -1395,7 +1395,7 @@ export default function Settings({
                 {/* Sub-Section C: Proactive Spending Alerts */}
                 <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-white/5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Bell size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                    <Bell size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                     <span>Smart Budget Notifications</span>
                   </label>
 
@@ -1413,7 +1413,7 @@ export default function Settings({
                         type="checkbox"
                         checked={notify80}
                         onChange={(e) => handleTogglePref('notify80', e.target.checked)}
-                        className="w-4 h-4 accent-[#6C47FF] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#2563EB] rounded cursor-pointer"
                       />
                     </label>
 
@@ -1430,7 +1430,7 @@ export default function Settings({
                         type="checkbox"
                         checked={notify100}
                         onChange={(e) => handleTogglePref('notify100', e.target.checked)}
-                        className="w-4 h-4 accent-[#6C47FF] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#2563EB] rounded cursor-pointer"
                       />
                     </label>
                   </div>
@@ -1440,11 +1440,11 @@ export default function Settings({
               {/* CARD 4: SECURITY & CREDENTIALS */}
               <div
                 id="desktop-section-security"
-                className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm space-y-4"
+                className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-4"
               >
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center shadow-xs">
                       <Shield size={20} />
                     </div>
                     <div>
@@ -1487,10 +1487,10 @@ export default function Settings({
               </div>
 
               {/* CARD 5: SUPPORT, DOCUMENTATION & LEGAL */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/15 shadow-sm space-y-4">
+              <div className="p-6 rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center shadow-xs">
                       <HelpCircle size={20} />
                     </div>
                     <div>
@@ -1504,7 +1504,7 @@ export default function Settings({
                   <button
                     type="button"
                     onClick={() => setLegalModalType('privacy')}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#6C47FF] dark:hover:text-[#C084FC] bg-slate-50/50 dark:bg-white/[0.02] transition-colors flex items-center justify-between cursor-pointer"
+                    className="p-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#93C5FD] bg-slate-50/50 dark:bg-white/[0.02] transition-colors flex items-center justify-between cursor-pointer"
                   >
                     <span>Privacy Policy</span>
                     <FileText size={14} className="text-slate-400" />
@@ -1513,7 +1513,7 @@ export default function Settings({
                   <button
                     type="button"
                     onClick={() => setLegalModalType('terms')}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#6C47FF] dark:hover:text-[#C084FC] bg-slate-50/50 dark:bg-white/[0.02] transition-colors flex items-center justify-between cursor-pointer"
+                    className="p-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#93C5FD] bg-slate-50/50 dark:bg-white/[0.02] transition-colors flex items-center justify-between cursor-pointer"
                   >
                     <span>Terms of Service</span>
                     <FileText size={14} className="text-slate-400" />
@@ -1523,15 +1523,15 @@ export default function Settings({
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1 text-xs">
                   <div className="font-bold text-slate-900 dark:text-white">Developer Contact</div>
                   <div className="text-slate-500 dark:text-slate-400">
-                    Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#6C47FF] dark:text-[#C084FC] underline">raaajshinde@gmail.com</a>
+                    Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#2563EB] dark:text-[#93C5FD] underline">raaajshinde@gmail.com</a>
                   </div>
                   <div className="text-slate-500 dark:text-slate-400">
-                    GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#6C47FF] dark:text-[#C084FC] underline">github.com/Alwaysrajshinde/Expense-Tracker</a>
+                    GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#2563EB] dark:text-[#93C5FD] underline">github.com/Alwaysrajshinde/Expense-Tracker</a>
                   </div>
                   <div className="text-[10px] text-slate-400 pt-1 font-mono flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">PocketNook</span>
                     <span>•</span>
-                    <span className="text-[#6C47FF] dark:text-[#C084FC] font-bold">{APP_INKED_VERSION}</span>
+                    <span className="text-[#2563EB] dark:text-[#93C5FD] font-bold">{APP_INKED_VERSION}</span>
                     <span>•</span>
                     <span className="text-emerald-500 font-semibold">Offline Vault Active</span>
                   </div>
@@ -1539,9 +1539,9 @@ export default function Settings({
                     type="button"
                     data-testid="desktop-install-pwa-btn"
                     onClick={() => setIsInstallModalOpen(true)}
-                    className="w-full mt-2.5 py-2 px-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#6C47FF] dark:hover:text-[#C084FC] flex items-center justify-center gap-2 transition-all cursor-pointer bg-white dark:bg-white/5 shadow-xs"
+                    className="w-full mt-2.5 py-2 px-3 rounded-xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-[#93C5FD] flex items-center justify-center gap-2 transition-all cursor-pointer bg-white dark:bg-white/5 shadow-xs"
                   >
-                    <Smartphone size={14} className="text-[#6C47FF] dark:text-[#C084FC]" />
+                    <Smartphone size={14} className="text-[#2563EB] dark:text-[#93C5FD]" />
                     <span>Install App Guide (iOS &amp; Desktop)</span>
                   </button>
                 </div>
@@ -1587,7 +1587,7 @@ export default function Settings({
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   {t('more', 'More')}
                 </h1>
-                <p className="text-xs text-slate-500 dark:text-[#A78BFA]/80 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-0.5">
                   Settings, data management and preferences
                 </p>
               </div>
@@ -1600,7 +1600,7 @@ export default function Settings({
                   value={settingsSearch}
                   onChange={(e) => setSettingsSearch(e.target.value)}
                   placeholder={t('searchSettingsPlaceholder', 'Search settings (e.g. Budget, Categories, Theme)')}
-                  className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6C47FF] shadow-xs transition-all"
+                  className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] shadow-xs transition-all"
                 />
                 {settingsSearch && (
                   <button
@@ -1621,12 +1621,12 @@ export default function Settings({
             <>
           {/* 2. User Profile Section (Issue 13: Cleanly integrates Profile & Notifications) */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider px-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
               <User size={14} />
               <span>{t('profile', 'Profile')}</span>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <div
                 onClick={() => setActiveModal('profile')}
                 role="button"
@@ -1635,12 +1635,12 @@ export default function Settings({
                 className="p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-all active:scale-[0.99] group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#6C47FF] to-[#A855F7] text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-purple-600/30 flex-shrink-0">
+                  <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#2563EB] text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-blue-600/30 flex-shrink-0">
                     {userInitial}
                   </div>
 
                   <div className="space-y-0.5">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {userNameVal || 'Raj Kumar'}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
@@ -1669,7 +1669,7 @@ export default function Settings({
 
                       {/* Mobile Live Sync Status Pill */}
                       {syncState.status === 'syncing' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                           <RefreshCw size={10} className="animate-spin" />
                           <span>Syncing</span>
                         </span>
@@ -1679,7 +1679,7 @@ export default function Settings({
                           <span>Offline</span>
                         </span>
                       ) : syncState.pendingCount > 0 ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30">
                           <span>{syncState.pendingCount} pending</span>
                         </span>
                       ) : (
@@ -1702,17 +1702,17 @@ export default function Settings({
                 className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="relative w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="relative w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Bell size={18} />
                     {hasUnreadNotifs && (
-                      <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#A855F7] ring-2 ring-white dark:ring-[#281D4C]" />
+                      <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#2563EB] ring-2 ring-white dark:ring-[#1E3A8A/30]" />
                     )}
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors flex items-center gap-2">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-2">
                       <span>{t('notifications', 'Notifications & Alerts')}</span>
                       {hasUnreadNotifs && (
-                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/20">
+                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/20">
                           Unread
                         </span>
                       )}
@@ -1729,23 +1729,23 @@ export default function Settings({
 
           {/* 3. Group 1: Manage Finances */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider px-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
               <Sliders size={14} />
               <span>{t('manageFinances', 'Manage Finances')}</span>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <button
                 type="button"
                 onClick={() => setActiveModal('budget')}
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Target size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('monthlyBudget', 'Monthly Budget')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1762,11 +1762,11 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Tag size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('categories', 'Categories')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1781,12 +1781,12 @@ export default function Settings({
 
           {/* 4. Group 2: Personalization */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider px-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
               <Palette size={14} />
               <span>{t('personalization', 'Personalization')}</span>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -1796,11 +1796,11 @@ export default function Settings({
                 className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Moon size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('appearanceAccessibility', 'Appearance & Accessibility')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 capitalize">
@@ -1821,11 +1821,11 @@ export default function Settings({
                 className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Type size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('appFontSize', 'App Font Size')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1842,11 +1842,11 @@ export default function Settings({
                 className="w-full min-h-[48px] p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Globe size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('language', 'Language')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1862,7 +1862,7 @@ export default function Settings({
           {/* 5. Group 3: Data Management */}
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider">
                 <ArrowLeftRight size={14} />
                 <span>{t('dataManagement', 'Data Management')}</span>
               </div>
@@ -1871,7 +1871,7 @@ export default function Settings({
                 <button
                   type="button"
                   onClick={onOpenImportHistory}
-                  className="text-[11px] font-semibold text-[#6C47FF] dark:text-[#C084FC] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-semibold text-[#2563EB] dark:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <History size={12} />
                   <span>Import History</span>
@@ -1879,10 +1879,10 @@ export default function Settings({
               )}
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <div className="p-4 flex items-center justify-between gap-3">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Sparkles size={18} />
                   </div>
                   <div>
@@ -1901,7 +1901,7 @@ export default function Settings({
                   onClick={handleToggleAiDataConsent}
                   data-testid="ai-data-consent-toggle-mobile"
                   className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer flex-shrink-0 ${
-                    aiDataConsent ? 'bg-[#6C47FF]' : 'bg-slate-300 dark:bg-white/15'
+                    aiDataConsent ? 'bg-[#2563EB]' : 'bg-slate-300 dark:bg-white/15'
                   }`}
                 >
                   <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
@@ -1916,13 +1916,13 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Upload size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors flex items-center gap-2">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-2">
                       <span>Import Transactions</span>
-                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#C084FC]">
+                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#2563EB]/10 text-[#2563EB] dark:text-[#93C5FD]">
                         NEW
                       </span>
                     </div>
@@ -1940,11 +1940,11 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Download size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('exportTransactions', 'Export Transactions')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -1960,26 +1960,26 @@ export default function Settings({
 
           {/* 5. Group: Upcoming Features & Roadmap (Locked / Non-clickable) */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider px-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
               <Lock size={14} />
               <span>Upcoming Features &amp; Roadmap</span>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <div
                 data-testid="upcoming-feature-receipt_scanner"
                 className="w-full min-h-[48px] p-4 flex items-center justify-between text-left cursor-default select-none pointer-events-none opacity-85"
               >
                 <div className="flex items-center gap-3.5">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-purple-500/20 text-white bg-[#10B981]/80"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#10B981]/80"
                   >
                     <Camera size={18} />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                       <span>Smart Receipt Scanner &amp; OCR</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30 flex items-center gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
                         <Lock size={9} />
                         Coming Soon
                       </span>
@@ -1994,14 +1994,14 @@ export default function Settings({
               >
                 <div className="flex items-center gap-3.5">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-purple-500/20 text-white bg-[#6C47FF]/80"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#2563EB]/80"
                   >
                     <CalendarClock size={18} />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                       <span>Recurring Subscriptions &amp; Bills</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30 flex items-center gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
                         <Lock size={9} />
                         Coming Soon
                       </span>
@@ -2016,14 +2016,14 @@ export default function Settings({
               >
                 <div className="flex items-center gap-3.5">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-purple-500/20 text-white bg-[#10B981]/80"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#10B981]/80"
                   >
                     <FileSpreadsheet size={18} />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                       <span>Google Sheets Cloud Export &amp; Sync</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30 flex items-center gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
                         <Lock size={9} />
                         Coming Soon
                       </span>
@@ -2038,14 +2038,14 @@ export default function Settings({
               >
                 <div className="flex items-center gap-3.5">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-purple-500/20 text-white bg-[#3B82F6]/80"
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-xs border border-blue-500/20 text-white bg-[#3B82F6]/80"
                   >
                     <Landmark size={18} />
                   </div>
                   <div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                       <span>Smart Bank Statement Import</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30 flex items-center gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30 flex items-center gap-1">
                         <Lock size={9} />
                         Coming Soon
                       </span>
@@ -2058,23 +2058,23 @@ export default function Settings({
 
           {/* 6. Group 4: Account & Support */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#6C47FF] dark:text-[#C084FC] uppercase tracking-wider px-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
               <Shield size={14} />
               <span>{t('accountSupport', 'Account & Support')}</span>
             </div>
 
-            <div className="rounded-3xl bg-white dark:bg-[#18132F] border border-slate-200/80 dark:border-purple-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
               <button
                 type="button"
                 onClick={() => setActiveModal('security')}
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Shield size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('security', 'Security')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -2091,11 +2091,11 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <HelpCircle size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('helpSupport', 'Help & Support')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -2113,13 +2113,13 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Smartphone size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors flex items-center gap-1.5">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors flex items-center gap-1.5">
                       <span>Install App (iOS &amp; Android)</span>
-                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#6C47FF]/10 text-[#6C47FF] dark:text-[#C084FC]">
+                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#2563EB]/10 text-[#2563EB] dark:text-[#93C5FD]">
                         PWA
                       </span>
                     </div>
@@ -2137,11 +2137,11 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <FileText size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       {t('privacyPolicy', 'Privacy Policy')}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
@@ -2158,11 +2158,11 @@ export default function Settings({
                 className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center flex-shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center flex-shrink-0 shadow-xs">
                     <Info size={18} />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC] transition-colors">
+                    <div className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
                       About &amp; What's New
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
@@ -2191,8 +2191,8 @@ export default function Settings({
 
           {/* Mobile Footer with Inked Version & Release Date (pb-32 ensures no overlapping by bottom navigation) */}
           <div className="pt-4 pb-32 text-center space-y-1.5 px-4">
-            <div className="text-[11px] font-mono text-slate-500 dark:text-[#A78BFA]/80 flex items-center justify-center gap-1.5 flex-wrap">
-              <Calendar size={11} className="text-[#6C47FF] dark:text-[#C084FC] shrink-0" />
+            <div className="text-[11px] font-mono text-slate-500 dark:text-[#60A5FA]/80 flex items-center justify-center gap-1.5 flex-wrap">
+              <Calendar size={11} className="text-[#2563EB] dark:text-[#93C5FD] shrink-0" />
               <span>PocketNook · {APP_INKED_VERSION}</span>
             </div>
             <div className="text-[10px] text-slate-400/80 dark:text-slate-500 leading-normal">
@@ -2219,10 +2219,10 @@ export default function Settings({
       {activeModal === 'budget' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <Target size={18} />
                 </div>
                 <div>
@@ -2241,7 +2241,7 @@ export default function Settings({
                   Monthly Budget Amount ({currencyVal})
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#6C47FF] dark:text-[#C084FC]">
+                  <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#2563EB] dark:text-[#93C5FD]">
                     {currencyVal}
                   </span>
                   <input
@@ -2251,7 +2251,7 @@ export default function Settings({
                     value={budgetVal}
                     onChange={(e) => setBudgetVal(e.target.value)}
                     placeholder="12000"
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#6C47FF]"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#2563EB]"
                   />
                 </div>
               </div>
@@ -2263,7 +2263,7 @@ export default function Settings({
                     key={amt}
                     type="button"
                     onClick={() => setBudgetVal(String(amt))}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#6C47FF] hover:text-white hover:border-[#6C47FF] transition-all cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#2563EB] hover:text-white hover:border-[#2563EB] transition-all cursor-pointer"
                   >
                     {formatCurrency(amt)}
                   </button>
@@ -2294,7 +2294,7 @@ export default function Settings({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-6 py-2 rounded-xl bg-[#6C47FF] hover:bg-[#5835E5] text-white text-xs font-bold transition-all shadow-md shadow-purple-600/30 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                    className="px-6 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                   >
                     {saving && <RefreshCw size={13} className="animate-spin" />}
                     <span>Save Budget</span>
@@ -2333,10 +2333,10 @@ export default function Settings({
       {activeModal === 'theme' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#18132F] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-lg bg-white dark:bg-[#111B2E] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   {appearanceModalTab === 'font' ? <Type size={18} /> : <Moon size={18} />}
                 </div>
                 <div>
@@ -2357,7 +2357,7 @@ export default function Settings({
                 onClick={() => setAppearanceModalTab('theme')}
                 className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   appearanceModalTab === 'theme'
-                    ? 'bg-white dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] shadow-xs'
+                    ? 'bg-white dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                 }`}
               >
@@ -2370,7 +2370,7 @@ export default function Settings({
                 onClick={() => setAppearanceModalTab('font')}
                 className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   appearanceModalTab === 'font'
-                    ? 'bg-white dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] shadow-xs'
+                    ? 'bg-white dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                 }`}
               >
@@ -2406,7 +2406,7 @@ export default function Settings({
                           setTheme(t.id);
                         }}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer space-y-1.5 relative ${isSelected
-                          ? 'border-[#6C47FF] bg-purple-500/10 dark:bg-purple-900/30 shadow-md ring-2 ring-[#6C47FF]/20'
+                          ? 'border-[#2563EB] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#2563EB]/20'
                           : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
                           }`}
                       >
@@ -2418,7 +2418,7 @@ export default function Settings({
                             <Icon size={14} />
                           </div>
                           {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-[#6C47FF] text-white flex items-center justify-center text-[10px] font-bold">
+                            <span className="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-[10px] font-bold">
                               ✓
                             </span>
                           )}
@@ -2452,10 +2452,10 @@ export default function Settings({
       {activeModal === 'export' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <Download size={18} />
                 </div>
                 <div>
@@ -2474,13 +2474,13 @@ export default function Settings({
                 title="Google Sheets export is coming soon"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                     <FileSpreadsheet size={18} />
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <span>Google Sheets</span>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-purple-500/15 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/30">Coming Soon</span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30">Coming Soon</span>
                     </div>
                   </div>
                 </div>
@@ -2490,59 +2490,59 @@ export default function Settings({
               <button
                 type="button"
                 onClick={handleExcelExport}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group"
+                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center">
                     <FileSpreadsheet size={18} />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                       Excel Spreadsheet (.xlsx)
                     </div>
                     <div className="text-[11px] text-slate-400">Formatted workbook with summaries</div>
                   </div>
                 </div>
-                <Download size={16} className="text-slate-400 group-hover:text-[#6C47FF]" />
+                <Download size={16} className="text-slate-400 group-hover:text-[#2563EB]" />
               </button>
 
               <button
                 type="button"
                 onClick={handleJsonExport}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group"
+                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center">
                     <Database size={18} />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                       Full JSON Data Backup
                     </div>
                     <div className="text-[11px] text-slate-400">Transactions &amp; user categories</div>
                   </div>
                 </div>
-                <Download size={16} className="text-slate-400 group-hover:text-[#6C47FF]" />
+                <Download size={16} className="text-slate-400 group-hover:text-[#2563EB]" />
               </button>
 
               {onOpenImportHistory && (
                 <button
                   type="button"
                   onClick={() => { closeModal(); onOpenImportHistory(); }}
-                  className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group"
+                  className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-[#6C47FF] flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#2563EB] flex items-center justify-center">
                       <History size={18} />
                     </div>
                     <div className="text-left">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                         Import History &amp; 1-Click Safe Undo
                       </div>
                       <div className="text-[11px] text-slate-400">View previous imports and revert batches</div>
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-slate-400 group-hover:text-[#6C47FF]" />
+                  <ChevronRight size={16} className="text-slate-400 group-hover:text-[#2563EB]" />
                 </button>
               )}
             </div>
@@ -2557,10 +2557,10 @@ export default function Settings({
       {activeModal === 'security' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <Shield size={18} />
                 </div>
                 <div>
@@ -2598,7 +2598,7 @@ export default function Settings({
                     type="button"
                     onClick={handleCheckVerification}
                     disabled={checkingVerification}
-                    className="w-full py-2.5 px-4 rounded-xl bg-purple-500/10 text-[#6C47FF] dark:text-[#C084FC] border border-purple-500/20 text-xs font-bold hover:bg-purple-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                    className="w-full py-2.5 px-4 rounded-xl bg-blue-500/10 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/20 text-xs font-bold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
                   >
                     {checkingVerification ? <RefreshCw size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
                     <span>Check Verification Status</span>
@@ -2636,10 +2636,10 @@ export default function Settings({
       {activeModal === 'help' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <HelpCircle size={18} />
                 </div>
                 <div>
@@ -2656,29 +2656,29 @@ export default function Settings({
               <button
                 type="button"
                 onClick={() => { closeModal(); if (onOpenTour) onOpenTour(); }}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#6C47FF] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all cursor-pointer group"
+                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#2563EB] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-[#6C47FF] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#2563EB] flex items-center justify-center">
                     <Sparkles size={18} />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#6C47FF] dark:group-hover:text-[#C084FC]">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]">
                       Restart Guided Tour
                     </div>
                     <div className="text-[11px] text-slate-400">Review 3-step app onboarding tour</div>
                   </div>
                 </div>
-                <ChevronRight size={16} className="text-slate-400 group-hover:text-[#6C47FF]" />
+                <ChevronRight size={16} className="text-slate-400 group-hover:text-[#2563EB]" />
               </button>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1 text-xs">
                 <div className="font-bold text-slate-900 dark:text-white">Contact Developer &amp; Support</div>
                 <div className="text-slate-500 dark:text-slate-400">
-                  Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#6C47FF] dark:text-[#C084FC] underline">raaajshinde@gmail.com</a>
+                  Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#2563EB] dark:text-[#93C5FD] underline">raaajshinde@gmail.com</a>
                 </div>
                 <div className="text-slate-500 dark:text-slate-400 mt-2">
-                  Open Source GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#6C47FF] dark:text-[#C084FC] underline">Repository</a>
+                  Open Source GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#2563EB] dark:text-[#93C5FD] underline">Repository</a>
                 </div>
               </div>
             </div>
@@ -2693,10 +2693,10 @@ export default function Settings({
       {activeModal === 'profile' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <User size={18} />
                 </div>
                 <div>
@@ -2719,7 +2719,7 @@ export default function Settings({
                   value={userNameVal}
                   onChange={(e) => setUserNameVal(e.target.value)}
                   placeholder="Raj Kumar"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#6C47FF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -2752,7 +2752,7 @@ export default function Settings({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-2 rounded-xl bg-[#6C47FF] hover:bg-[#5835E5] text-white text-xs font-bold transition-all shadow-md shadow-purple-600/30 flex items-center gap-1.5 cursor-pointer"
+                  className="px-6 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer"
                 >
                   {saving && <RefreshCw size={13} className="animate-spin" />}
                   <span>Save Profile</span>
@@ -2770,10 +2770,10 @@ export default function Settings({
       {activeModal === 'language' && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
           <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#18132F] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-[#281D4C] text-[#6C47FF] dark:text-[#C084FC] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#1E3A8A/30] text-[#2563EB] dark:text-[#93C5FD] flex items-center justify-center">
                   <Globe size={18} />
                 </div>
                 <div>
@@ -2800,7 +2800,7 @@ export default function Settings({
                     }}
                     className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                       isSelected
-                        ? 'border-[#6C47FF] bg-purple-500/10 dark:bg-purple-900/30 ring-2 ring-[#6C47FF]/20'
+                        ? 'border-[#2563EB] bg-blue-500/10 dark:bg-blue-900/30 ring-2 ring-[#2563EB]/20'
                         : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/[0.02]'
                     }`}
                   >
@@ -2812,7 +2812,7 @@ export default function Settings({
                       </div>
                     </div>
                     {isSelected && (
-                      <span className="w-5 h-5 rounded-full bg-[#6C47FF] text-white flex items-center justify-center text-xs font-bold">
+                      <span className="w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold">
                         ✓
                       </span>
                     )}

@@ -201,7 +201,7 @@ export default function Home({
          ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left: Hero Purple Card (takes ~45-50% on desktop) */}
-        <div className="lg:col-span-5 purple-hero-gradient rounded-3xl p-5 sm:p-6 text-white shadow-xl shadow-purple-900/15 relative flex flex-col justify-between min-h-[185px] animate-card interactive-card card-hover-lift">
+        <div className="lg:col-span-5 purple-hero-gradient rounded-3xl p-5 sm:p-6 text-white shadow-xl shadow-slate-900/10 relative flex flex-col justify-between min-h-[185px] animate-card interactive-card card-hover-lift">
           <div className="flex items-center justify-between z-10">
             <div className="space-y-2.5">
               <div>
@@ -244,7 +244,7 @@ export default function Home({
                     {maskAmount(Math.abs(remaining_budget))}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-200/90 text-purple-950 shadow-xs">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-950 shadow-xs">
                     {t('noBudgetSet', 'No budget set')}
                   </span>
                 )}
@@ -289,8 +289,8 @@ export default function Home({
         {/* Right: 3 Stat Cards in a row (takes ~50-55% on desktop) */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Today */}
-          <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between transition-colors interactive-card card-hover-lift">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-[#6C47FF] dark:text-[#A78BFA] flex items-center justify-center mb-4">
+          <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between transition-colors interactive-card card-hover-lift">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-4">
               <Calendar size={18} />
             </div>
             <div>
@@ -304,8 +304,8 @@ export default function Home({
           </div>
 
           {/* This Week */}
-          <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between transition-colors interactive-card card-hover-lift">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-[#6C47FF] dark:text-[#A78BFA] flex items-center justify-center mb-4">
+          <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between transition-colors interactive-card card-hover-lift">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-4">
               <BarChart2 size={18} />
             </div>
             <div>
@@ -318,17 +318,17 @@ export default function Home({
             </div>
           </div>
 
-          {/* This Month */}
-          <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm flex flex-col justify-between transition-colors interactive-card card-hover-lift">
-            <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-900/30 text-[#6C47FF] dark:text-[#A78BFA] flex items-center justify-center mb-4">
-              <Calendar size={18} />
+          {/* Budget Used (Replaces duplicate This Month card) */}
+          <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col justify-between transition-colors interactive-card card-hover-lift">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-4">
+              <BarChart2 size={18} />
             </div>
             <div>
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1">
-                {t('thisMonth', 'This Month')}
+                Budget Used
               </span>
-              <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {maskAmount(total_spent)}
+              <span className={`text-xl sm:text-2xl font-black tracking-tight ${percentSpentVal >= 100 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
+                {budget > 0 ? `${percentSpentVal}%` : '—'}
               </span>
             </div>
           </div>
@@ -390,14 +390,14 @@ export default function Home({
          ======================================================== */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* CARD 1: Top Categories */}
-        <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-4 transition-colors interactive-card card-hover-lift">
+        <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-4 transition-colors interactive-card card-hover-lift">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               {t('topCategories', 'Top Categories')}
             </h3>
             <button
               onClick={onViewAllCategories}
-              className="text-xs font-semibold text-[#6C47FF] dark:text-[#A78BFA] hover:underline flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>{t('viewAll', 'View All')}</span>
               <ArrowRight size={13} />
@@ -411,7 +411,7 @@ export default function Home({
                   <div className="flex items-center gap-2.5">
                     <div
                       className="w-8 h-8 rounded-xl flex items-center justify-center shadow-xs"
-                      style={{ backgroundColor: `${cat.color || '#6C47FF'}18` }}
+                      style={{ backgroundColor: `${cat.color || '#2563EB'}18` }}
                     >
                       <CategoryIcon name={cat.name} icon={cat.icon} color={cat.color} size={16} />
                     </div>
@@ -432,7 +432,7 @@ export default function Home({
 
                 <div className="w-full bg-slate-100 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#6C47FF] dark:bg-[#8B5CF6] transition-all duration-500"
+                    className="h-full rounded-full bg-[#2563EB] dark:bg-[#3B82F6] transition-all duration-500"
                     style={{ width: `${Math.min(cat.percentage, 100)}%` }}
                   />
                 </div>
@@ -442,7 +442,7 @@ export default function Home({
         </div>
 
         {/* CARD 2: Spending by Category (Donut + Legend) */}
-        <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3 transition-colors interactive-card card-hover-lift">
+        <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3 transition-colors interactive-card card-hover-lift">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             Spending by Category
           </h3>
@@ -458,7 +458,7 @@ export default function Home({
                     cy={center}
                     r={donutRadius}
                     fill="transparent"
-                    stroke={slice.color || '#6C47FF'}
+                    stroke={slice.color || '#2563EB'}
                     strokeWidth={strokeWidth}
                     strokeDasharray={slice.strokeDasharray}
                     strokeDashoffset={slice.strokeDashoffset}
@@ -483,7 +483,7 @@ export default function Home({
                   <div className="flex items-center gap-1.5 truncate">
                     <span
                       className="w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: item.color || '#6C47FF' }}
+                      style={{ backgroundColor: item.color || '#2563EB' }}
                     />
                     <span className="text-slate-700 dark:text-slate-300 font-medium truncate">
                       {item.name}
@@ -499,7 +499,7 @@ export default function Home({
         </div>
 
         {/* CARD 3: Monthly Trend */}
-        <div className="bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-2 transition-colors interactive-card card-hover-lift">
+        <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-2 transition-colors interactive-card card-hover-lift">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             Monthly Trend
           </h3>
@@ -529,7 +529,7 @@ export default function Home({
                   >
                     <div className="h-5 flex items-center justify-center">
                       {isCurrent && (
-                        <span className="text-[9px] font-black bg-[#6C47FF] dark:bg-[#8B5CF6] text-white px-1.5 py-0.5 rounded shadow-xs whitespace-nowrap">
+                        <span className="text-[9px] font-black bg-[#2563EB] dark:bg-[#3B82F6] text-white px-1.5 py-0.5 rounded shadow-xs whitespace-nowrap">
                           {maskAmount(m.total)}
                         </span>
                       )}
@@ -539,14 +539,14 @@ export default function Home({
                     <div className="w-full max-w-[24px] h-24 flex items-end">
                       <div
                         className={`w-full rounded-t-md transition-all duration-500 ${isCurrent
-                          ? 'bg-gradient-to-t from-[#5B27DC] to-[#7B42F6] dark:from-[#7C3AED] dark:to-[#A78BFA] shadow-xs'
-                          : 'bg-purple-100 dark:bg-white/10 hover:bg-purple-200 dark:hover:bg-white/20'
+                          ? 'bg-gradient-to-t from-[#132242] to-[#2563EB] dark:from-[#7C3AED] dark:to-[#60A5FA] shadow-xs'
+                          : 'bg-blue-100 dark:bg-white/10 hover:bg-purple-200 dark:hover:bg-white/20'
                           }`}
                         style={{ height: `${heightPercent}%` }}
                       />
                     </div>
 
-                    <span className={`text-[10px] ${isCurrent ? 'font-bold text-[#6C47FF] dark:text-[#A78BFA]' : 'text-slate-400'
+                    <span className={`text-[10px] ${isCurrent ? 'font-bold text-[#2563EB] dark:text-[#60A5FA]' : 'text-slate-400'
                       }`}>
                       {m.label}
                     </span>
@@ -563,14 +563,14 @@ export default function Home({
          ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Recent Transactions Table (takes 7 cols on desktop) */}
-        <div className="lg:col-span-7 bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3 transition-colors interactive-card card-hover-lift">
+        <div className="lg:col-span-7 bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3 transition-colors interactive-card card-hover-lift">
           <div className="flex items-center justify-between pb-1">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Recent Transactions
             </h3>
             <button
               onClick={onViewAllTransactions}
-              className="text-xs font-semibold text-[#6C47FF] dark:text-[#A78BFA] hover:underline flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>View All</span>
               <ArrowRight size={13} />
@@ -597,7 +597,7 @@ export default function Home({
                       <td className="py-3 flex items-center gap-2">
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-                          style={{ backgroundColor: `${tx.color || '#6C47FF'}18` }}
+                          style={{ backgroundColor: `${tx.color || '#2563EB'}18` }}
                         >
                           <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color} size={14} />
                         </div>
@@ -641,7 +641,7 @@ export default function Home({
         </div>
 
         {/* Right: Quick Add Expense Widget (takes 5 cols on desktop) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#16132A] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3.5 transition-colors interactive-card card-hover-lift">
+        <div className="lg:col-span-5 bg-white dark:bg-[#111B2E] rounded-3xl p-5 border border-slate-100 dark:border-white/10 shadow-sm space-y-3.5 transition-colors interactive-card card-hover-lift">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Quick Add Expense
@@ -653,7 +653,7 @@ export default function Home({
                 type="button"
                 onClick={() => setQuickIsRefund(false)}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${!quickIsRefund
-                  ? 'bg-[#6C47FF] text-white shadow-xs'
+                  ? 'bg-[#2563EB] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                   }`}
               >
@@ -689,7 +689,7 @@ export default function Home({
                 placeholder="0"
                 value={quickAmount}
                 onChange={(e) => setQuickAmount(e.target.value)}
-                className="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#6C47FF] transition-all"
+                className="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all"
               />
             </div>
 
@@ -717,7 +717,7 @@ export default function Home({
                   required
                   value={quickDate}
                   onChange={(e) => setQuickDate(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#6C47FF]"
+                  className="w-full pl-8 pr-3 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                 />
               </div>
             </div>
@@ -730,7 +730,7 @@ export default function Home({
                 placeholder="Add description (optional)"
                 value={quickDesc}
                 onChange={(e) => setQuickDesc(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-medium text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6C47FF] transition-all"
+                className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl text-xs font-medium text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all"
               />
             </div>
 
@@ -738,7 +738,7 @@ export default function Home({
             <button
               type="submit"
               disabled={quickSaving}
-              className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-[#5B27DC] to-[#7B42F6] hover:from-[#4E1FC5] hover:to-[#6E32E9] text-white font-bold text-xs shadow-md shadow-purple-600/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-[#132242] to-[#2563EB] hover:from-[#1E3A8A] hover:to-[#1D4ED8] text-white font-bold text-xs shadow-md shadow-blue-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
             >
               <Plus size={16} strokeWidth={2.5} />
               <span>{quickSaving ? 'Saving...' : quickSuccess ? '✓ Expense Added!' : 'Add Expense'}</span>

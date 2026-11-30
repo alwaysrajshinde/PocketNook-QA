@@ -47,12 +47,12 @@ export default function WindowsSidebar({
     .slice(0, 2) || 'RS';
 
   return (
-    <aside className="w-[260px] h-screen bg-white dark:bg-[#131024] border-r border-slate-200/80 dark:border-white/10 flex flex-col justify-between select-none relative sticky top-0 transition-colors">
+    <aside className="w-[260px] h-screen bg-white dark:bg-[#0F172A] border-r border-slate-200/80 dark:border-white/10 flex flex-col justify-between select-none relative sticky top-0 transition-colors">
       {/* Top Brand & Navigation */}
       <div>
         {/* Brand Header */}
         <div className="p-6 pb-4 flex items-center gap-3">
-          <div className={`relative w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-md ${IS_QA ? 'bg-gradient-to-tr from-amber-700 to-amber-500 shadow-amber-900/25' : 'bg-gradient-to-tr from-[#371485] to-[#763cf8] shadow-purple-900/20'}`}>
+          <div className={`relative w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm ${IS_QA ? 'bg-gradient-to-tr from-blue-700 to-blue-500' : 'bg-[#132242] dark:bg-blue-600'}`}>
             <Wallet size={18} />
             {IS_QA && (
               <span className="absolute -bottom-1 -right-1 px-1 py-0.2 bg-slate-900 text-amber-300 border border-amber-300 text-[8px] font-black rounded leading-tight">
@@ -64,7 +64,7 @@ export default function WindowsSidebar({
             <span className="text-sm font-black text-slate-900 dark:text-white tracking-tight block">
               {APP_DISPLAY_NAME}
             </span>
-            <span className={`text-[10px] font-semibold tracking-wider uppercase block ${IS_QA ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}`}>
+            <span className={`text-[10px] font-semibold tracking-wider uppercase block ${IS_QA ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`}>
               {IS_QA ? 'QA Environment' : 'Personal Vault'}
             </span>
           </div>
@@ -81,13 +81,13 @@ export default function WindowsSidebar({
                 <button
                   key={item.id}
                   onClick={() => handleClick(item)}
-                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors cursor-pointer group"
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-white/5 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center gap-3">
-                    <Icon size={17} className="text-[#6C47FF] dark:text-[#A78BFA]" />
+                    <Icon size={17} className="text-blue-600 dark:text-blue-400" />
                     <span>{item.label}</span>
                   </div>
-                  <span className="w-5 h-5 rounded-md bg-[#6C47FF] text-white flex items-center justify-center text-[10px] font-bold group-hover:scale-105 transition-transform">
+                  <span className="w-5 h-5 rounded-md bg-[#132242] dark:bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold group-hover:scale-105 transition-transform">
                     +
                   </span>
                 </button>
@@ -99,11 +99,11 @@ export default function WindowsSidebar({
                 key={item.id}
                 onClick={() => handleClick(item)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${isActive
-                  ? 'bg-[#F0EEFF] dark:bg-purple-900/40 text-[#6C47FF] dark:text-[#A78BFA] font-bold shadow-xs'
+                  ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                <Icon size={17} strokeWidth={isActive ? 2.5 : 2} />
+                <Icon size={17} strokeWidth={isActive ? 2.4 : 1.9} />
                 <span>{item.label}</span>
                 {item.id === 'settings' && (
                   <span className="text-[10px] text-slate-400 font-normal ml-auto">Settings</span>

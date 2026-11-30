@@ -11,12 +11,12 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
   ];
 
   const rightTabs = [
-    { id: 'reports', label: t('reports', 'Reports'), icon: BarChart2 },
+    { id: 'reports', label: t('reports', 'Analytics'), icon: BarChart2 },
     { id: 'settings', label: t('more', 'More'), icon: MoreHorizontal }
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#16132A]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 max-w-lg mx-auto shadow-xl shadow-purple-950/10 lg:hidden transition-colors pb-safe">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111B2E]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-white/10 max-w-lg mx-auto shadow-[0_-4px_20px_-4px_rgba(15,23,42,0.06)] lg:hidden transition-colors pb-safe">
       <div className="flex items-center justify-between py-2 px-3 relative">
         {/* Left Tabs */}
         <div className="flex items-center justify-around flex-1">
@@ -27,19 +27,17 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex flex-col items-center justify-center flex-1 py-1 transition-all group min-h-[46px] ${
+                className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors group min-h-[46px] cursor-pointer ${
                   isActive
-                    ? 'text-[#6C47FF] dark:text-[#A78BFA]'
+                    ? 'text-blue-600 dark:text-blue-400'
                     : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
                 }`}
               >
-                <div className={`relative p-1 rounded-xl transition-all ${
-                  isActive ? 'scale-110' : 'group-hover:scale-105'
-                }`}>
-                  <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                <div className="relative p-1 rounded-xl transition-transform">
+                  <Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} />
                 </div>
-                <span className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight transition-all truncate max-w-full px-0.5 ${
-                  isActive ? 'font-bold text-[#6C47FF] dark:text-[#A78BFA]' : 'font-medium text-slate-500 dark:text-slate-400'
+                <span className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight truncate max-w-full px-0.5 ${
+                  isActive ? 'font-bold text-blue-600 dark:text-blue-400' : 'font-medium text-slate-500 dark:text-slate-400'
                 }`}>
                   {tab.label}
                 </span>
@@ -48,13 +46,13 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
           })}
         </div>
 
-        {/* Center Elevated Floating Add Button (FAB) */}
-        <div className="flex-shrink-0 px-1 sm:px-2 -mt-5">
+        {/* Center Elevated Deep Navy Floating Add Button (FAB) */}
+        <div className="flex-shrink-0 px-1 sm:px-2 -mt-6">
           <button
             type="button"
             onClick={onOpenAddExpense}
             aria-label="Quick Add Expense"
-            className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-tr from-[#5824dc] via-[#6C47FF] to-[#8B5CF6] text-white flex items-center justify-center shadow-lg shadow-purple-600/40 ring-4 ring-white dark:ring-[#16132A] active:scale-90 hover:scale-105 transition-all cursor-pointer"
+            className="w-13 h-13 rounded-full bg-[#132242] hover:bg-[#1E3A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-slate-900/25 ring-4 ring-white dark:ring-[#111B2E] active:scale-90 transition-all cursor-pointer"
           >
             <Plus size={24} strokeWidth={2.5} />
           </button>
@@ -69,19 +67,17 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`flex flex-col items-center justify-center flex-1 py-1 transition-all group min-h-[46px] ${
+                className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors group min-h-[46px] cursor-pointer ${
                   isActive
-                    ? 'text-[#6C47FF] dark:text-[#A78BFA]'
+                    ? 'text-blue-600 dark:text-blue-400'
                     : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
                 }`}
               >
-                <div className={`relative p-1 rounded-xl transition-all ${
-                  isActive ? 'scale-110' : 'group-hover:scale-105'
-                }`}>
-                  <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                <div className="relative p-1 rounded-xl transition-transform">
+                  <Icon size={20} strokeWidth={isActive ? 2.4 : 1.8} />
                 </div>
-                <span className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight transition-all truncate max-w-full px-0.5 ${
-                  isActive ? 'font-bold text-[#6C47FF] dark:text-[#A78BFA]' : 'font-medium text-slate-500 dark:text-slate-400'
+                <span className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight truncate max-w-full px-0.5 ${
+                  isActive ? 'font-bold text-blue-600 dark:text-blue-400' : 'font-medium text-slate-500 dark:text-slate-400'
                 }`}>
                   {tab.label}
                 </span>

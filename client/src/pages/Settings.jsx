@@ -1619,81 +1619,104 @@ export default function Settings({
             renderSearchResults()
           ) : (
             <>
-          {/* 2. User Profile Section (Issue 13: Cleanly integrates Profile & Notifications) */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] dark:text-[#93C5FD] uppercase tracking-wider px-1">
-              <User size={14} />
-              <span>{t('profile', 'Profile')}</span>
-            </div>
-
-            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+          {/* 2. Finora-Style Profile Hero + Two Dark Matte Stat Cards */}
+          <div className="space-y-3">
+            <div className="rounded-3xl bg-gradient-to-b from-[#DCEBFB]/75 via-white to-white dark:from-[#13223d] dark:via-[#111B2E] dark:to-[#111B2E] border border-slate-200/80 dark:border-white/10 p-5 text-center space-y-3 shadow-xs">
               <div
                 onClick={() => setActiveModal('profile')}
                 role="button"
                 tabIndex={0}
                 data-testid="mobile-profile-card"
-                className="p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-all active:scale-[0.99] group"
+                className="cursor-pointer group space-y-2"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#2563EB] to-[#2563EB] text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-blue-600/30 flex-shrink-0">
-                    {userInitial}
-                  </div>
-
-                  <div className="space-y-0.5">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors">
-                      {userNameVal || 'Raj Kumar'}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      {user?.email || 'raj@example.com'}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                      {isEmailVerified ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                          <Check size={11} strokeWidth={3} />
-                          <span>{t('verified', 'Verified')}</span>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCheckVerification();
-                          }}
-                          disabled={checkingVerification}
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 active:scale-95 transition-all cursor-pointer"
-                        >
-                          {checkingVerification ? <RefreshCw size={10} className="animate-spin" /> : <ShieldCheck size={10} />}
-                          <span>{t('unverified', 'Unverified')} · {t('tapToCheck', 'Tap to check')}</span>
-                        </button>
-                      )}
-
-                      {/* Mobile Live Sync Status Pill */}
-                      {syncState.status === 'syncing' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
-                          <RefreshCw size={10} className="animate-spin" />
-                          <span>Syncing</span>
-                        </span>
-                      ) : !syncState.isOnline ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                          <WifiOff size={10} />
-                          <span>Offline</span>
-                        </span>
-                      ) : syncState.pendingCount > 0 ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30">
-                          <span>{syncState.pendingCount} pending</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Synced</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                <div className="w-16 h-16 mx-auto rounded-full bg-[#1D72B8] text-white font-extrabold text-2xl flex items-center justify-center shadow-md shadow-blue-900/20 ring-4 ring-white dark:ring-[#111B2E]">
+                  {userInitial}
                 </div>
-
-                <ChevronRight size={19} className="text-slate-400 dark:text-slate-500 group-hover:translate-x-0.5 transition-transform" />
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] transition-colors">
+                    {userNameVal || 'Raj Kumar'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                    {user?.email || 'raj@example.com'}
+                  </p>
+                </div>
               </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {isEmailVerified ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <Check size={11} strokeWidth={3} />
+                    <span>{t('verified', 'Verified')}</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleCheckVerification();
+                    }}
+                    disabled={checkingVerification}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 active:scale-95 transition-all cursor-pointer"
+                  >
+                    {checkingVerification ? <RefreshCw size={10} className="animate-spin" /> : <ShieldCheck size={10} />}
+                    <span>{t('unverified', 'Unverified')} · {t('tapToCheck', 'Tap to check')}</span>
+                  </button>
+                )}
+
+                {syncState.status === 'syncing' ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                    <RefreshCw size={10} className="animate-spin" />
+                    <span>Syncing</span>
+                  </span>
+                ) : !syncState.isOnline ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                    <WifiOff size={10} />
+                    <span>Offline</span>
+                  </span>
+                ) : syncState.pendingCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#2563EB] dark:text-[#93C5FD] border border-blue-500/30">
+                    <span>{syncState.pendingCount} pending</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Synced</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Two Side-by-Side Dark Matte Stat Cards (Finora 00:50 Style) */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1 text-left">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('budget')}
+                  className="dark-matte-card rounded-2xl p-3 text-white cursor-pointer hover:opacity-95 transition-opacity"
+                >
+                  <span className="text-[10px] text-slate-300 flex items-center justify-between">
+                    <span>Monthly Budget</span>
+                    <ChevronRight size={12} className="text-slate-400" />
+                  </span>
+                  <span className="text-sm font-extrabold tabular-nums mt-1 block truncate">
+                    {formatCurrency(parseFloat(budgetVal) || 0)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal('categories')}
+                  className="dark-matte-card rounded-2xl p-3 text-white cursor-pointer hover:opacity-95 transition-opacity"
+                >
+                  <span className="text-[10px] text-slate-300 flex items-center justify-between">
+                    <span>Categories</span>
+                    <ChevronRight size={12} className="text-slate-400" />
+                  </span>
+                  <span className="text-sm font-extrabold tabular-nums mt-1 block truncate">
+                    {(categories || []).filter(c => !c.archived).length} Active
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-3xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
 
               {/* Notifications Row Cleanly inside Profile & Account section */}
               <button

@@ -65,159 +65,165 @@ export default function Header({
 
   return (
     <header className={`px-4 sm:px-5 pt-3.5 pb-2 relative transition-colors ${activeTab === 'home' ? 'bg-transparent' : ''}`}>
-      {/* HOME HEADER: Reference-inspired Top Bar (Circular Settings/Profile | Centered Date/Month | Circular Notification Bell) */}
+      {/* HOME HEADER: Finora Video Top Bar (Brand + Month Pill on Left | Circular Glass Controls on Right) */}
       {activeTab === 'home' ? (
         <div className="flex items-center justify-between gap-2">
-          {/* Left: Circular White Settings / Profile Button */}
-          <div className="relative flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setProfileOpen(!profileOpen)}
-              aria-label="Account & Quick Preferences"
-              className="w-10 h-10 rounded-full bg-white/95 dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-xs hover:bg-white transition-colors cursor-pointer"
-            >
-              <SettingsIcon size={18} strokeWidth={1.8} />
-            </button>
+          {/* Left: Brand Mark + Month Selector Pill */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[#0B1220] text-white flex items-center justify-center shadow-xs flex-shrink-0">
+              <span className="text-xs font-black tracking-tighter">PN</span>
+            </div>
+            <div className="relative min-w-0">
+              <button
+                type="button"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center gap-1 text-left cursor-pointer group"
+              >
+                <span className="text-base font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
+                  PocketNook
+                </span>
+                {IS_QA && (
+                  <span
+                    data-testid="qa-env-badge"
+                    className="px-1.5 py-0.5 rounded-full bg-[#0B1220]/10 dark:bg-amber-500/20 text-[#0B1220] dark:text-amber-300 text-[9px] font-bold uppercase tracking-wider"
+                  >
+                    QA
+                  </span>
+                )}
+                {availableMonths && availableMonths.length > 0 && (
+                  <ChevronDown size={14} className="text-slate-600 dark:text-slate-300 flex-shrink-0" />
+                )}
+              </button>
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 block leading-none">
+                {isCurrentMonthSelected ? getTodayShortString() : formatMonthName(selectedMonth)}
+              </span>
 
-            {profileOpen && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
-                <div className="absolute left-0 mt-2 w-60 bg-white dark:bg-[#111B2E] rounded-2xl shadow-xl border border-slate-200/90 dark:border-white/10 p-2 z-40 space-y-1 animate-slide-up">
-                  <div className="px-3 py-2.5 border-b border-slate-100 dark:border-white/10">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
-                      {userName}
-                    </span>
-                    <span className="text-[11px] text-slate-400 block truncate">
-                      {userEmail}
-                    </span>
-                    {authProvider === 'google.com' ? (
-                      <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
-                        <CheckCircle2 size={11} />
-                        <span>Google Account</span>
-                      </span>
-                    ) : emailVerified ? (
-                      <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
-                        <CheckCircle2 size={11} />
-                        <span>Email Verified</span>
-                      </span>
-                    ) : (
-                      <div className="mt-1.5 flex items-center justify-between gap-1">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">
-                          <span>Pending Verification</span>
-                        </span>
-                        {onResendVerification && (
-                          <button
-                            type="button"
-                            onClick={onResendVerification}
-                            className="text-[10px] text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer"
-                          >
-                            Resend
-                          </button>
-                        )}
-                      </div>
-                    )}
+              {dropdownOpen && availableMonths && availableMonths.length > 0 && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setDropdownOpen(false)} />
+                  <div className="absolute left-0 top-full mt-2 w-44 bg-white dark:bg-[#111B2E] rounded-2xl shadow-xl border border-slate-200/90 dark:border-white/10 p-1.5 z-40 max-h-60 overflow-y-auto animate-dropdown">
+                    {availableMonths.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          if (onSelectMonth) onSelectMonth(m);
+                          setDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                          selectedMonth === m
+                            ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 font-bold'
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
+                        }`}
+                      >
+                        {formatMonthName(m)}
+                      </button>
+                    ))}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleTheme();
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      {isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-slate-500" />}
-                      <span>{isDark ? 'Light Appearance' : 'Dark Appearance'}</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      if (onOpenProfile) onOpenProfile();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
-                  >
-                    <User size={14} className="text-slate-400" />
-                    <span>{t('accountSettings', 'Account Settings')}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      if (onLogout) onLogout();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors text-left cursor-pointer"
-                  >
-                    <LogOut size={14} />
-                    <span>{t('logOut', 'Log Out')}</span>
-                  </button>
-                </div>
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Center: Clean Date & Month Selector Pill */}
-          <div className="relative flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/60 hover:bg-white/90 dark:bg-white/10 dark:hover:bg-white/15 border border-white/60 dark:border-white/10 text-slate-800 dark:text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <Calendar size={13} className="text-slate-600 dark:text-blue-300" />
-              <span>{isCurrentMonthSelected ? getTodayShortString() : formatMonthName(selectedMonth)}</span>
-              {availableMonths && availableMonths.length > 1 && (
-                <ChevronDown size={13} className="text-slate-400" />
-              )}
-            </button>
+          {/* Right: Circular Translucent Settings/Account & Notification Bell */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen(!profileOpen)}
+                aria-label="Account & Quick Preferences"
+                className="w-9 h-9 rounded-full bg-white/75 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/60 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <SettingsIcon size={17} strokeWidth={1.9} />
+              </button>
 
-            {dropdownOpen && availableMonths && availableMonths.length > 0 && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setDropdownOpen(false)} />
-                <div className="absolute top-full mt-2 w-44 bg-white dark:bg-[#111B2E] rounded-2xl shadow-xl border border-slate-200/90 dark:border-white/10 p-1.5 z-40 max-h-60 overflow-y-auto animate-dropdown">
-                  {availableMonths.map((m) => (
+              {profileOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setProfileOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-60 bg-white dark:bg-[#111B2E] rounded-2xl shadow-xl border border-slate-200/90 dark:border-white/10 p-2 z-40 space-y-1 animate-slide-up">
+                    <div className="px-3 py-2.5 border-b border-slate-100 dark:border-white/10">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
+                        {userName}
+                      </span>
+                      <span className="text-[11px] text-slate-400 block truncate">
+                        {userEmail}
+                      </span>
+                      {authProvider === 'google.com' ? (
+                        <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
+                          <CheckCircle2 size={11} />
+                          <span>Google Account</span>
+                        </span>
+                      ) : emailVerified ? (
+                        <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
+                          <CheckCircle2 size={11} />
+                          <span>Email Verified</span>
+                        </span>
+                      ) : (
+                        <div className="mt-1.5 flex items-center justify-between gap-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">
+                            <span>Pending Verification</span>
+                          </span>
+                          {onResendVerification && (
+                            <button
+                              type="button"
+                              onClick={onResendVerification}
+                              className="text-[10px] text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer"
+                            >
+                              Resend
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     <button
-                      key={m}
+                      type="button"
+                      onClick={() => toggleTheme()}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        {isDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-slate-500" />}
+                        <span>{isDark ? 'Light Appearance' : 'Dark Appearance'}</span>
+                      </div>
+                    </button>
+
+                    <button
                       type="button"
                       onClick={() => {
-                        if (onSelectMonth) onSelectMonth(m);
-                        setDropdownOpen(false);
+                        setProfileOpen(false);
+                        if (onOpenProfile) onOpenProfile();
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                        selectedMonth === m
-                          ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 font-bold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
-                      }`}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors text-left cursor-pointer"
                     >
-                      {formatMonthName(m)}
+                      <User size={14} className="text-slate-400" />
+                      <span>{t('accountSettings', 'Account Settings')}</span>
                     </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
 
-          {/* Right: QA Badge + Circular White Notification Bell */}
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {IS_QA && (
-              <span
-                data-testid="qa-env-badge"
-                className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold tracking-wider uppercase"
-              >
-                QA
-              </span>
-            )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        if (onLogout) onLogout();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors text-left cursor-pointer"
+                    >
+                      <LogOut size={14} />
+                      <span>{t('logOut', 'Log Out')}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={onOpenNotifications}
               aria-label="Notifications"
-              className="relative w-10 h-10 rounded-full bg-white/95 dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-xs hover:bg-white transition-colors cursor-pointer"
+              className="relative w-9 h-9 rounded-full bg-white/75 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/60 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
             >
-              <Bell size={18} strokeWidth={1.8} />
+              <Bell size={17} strokeWidth={1.9} />
               {hasUnreadNotifications && (
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-[#111B2E]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1D72B8] ring-2 ring-white dark:ring-[#111B2E]" />
               )}
             </button>
           </div>

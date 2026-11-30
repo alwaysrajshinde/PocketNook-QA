@@ -30,6 +30,7 @@ export default function Transactions({
   const [monthFilter, setMonthFilter] = useState(selectedMonth || 'all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'expense' | 'income'
   const [page, setPage] = useState(1);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -229,10 +230,68 @@ export default function Transactions({
         </div>
       </div>
 
-      {/* Mobile Stats Summary Strip */}
-      <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400 lg:hidden">
-        <span>{transactionsData?.total_count || 0} {t('entriesFound', 'entries found')}</span>
-        <span>{t('totalNetSpend', 'Total Net')}: <strong className="text-slate-900 dark:text-white font-bold tabular-nums">{formatCurrency(transactionsData?.total_amount || 0)}</strong></span>
+      {/* Dark Matte Cash Flow Summary Card (Finora Video Style) */}
+      {(() => {
+        const txs = transactionsData?.transactions || [];
+        const totalExpense = txs.reduce((s, x) => (!x.is_refund && x.amount >= 0 ? s + (parseFloat(x.amount) || 0) : s), 0);
+        const totalCredit = txs.reduce((s, x) => (x.is_refund || x.amount < 0 ? s + Math.abs(parseFloat(x.amount) || 0) : s), 0);
+        return (
+          <div className="dark-matte-card rounded-3xl p-4 sm:p-5 text-white space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium text-slate-300">
+                {formatMonthName(monthFilter)} · {transactionsData?.total_count || 0} {t('entriesFound', 'entries')}
+              </span>
+              <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                Cash Flow
+              </span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
+              {formatCurrency(transactionsData?.total_amount || 0)}
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rounded-2xl bg-white/[0.07] border border-white/10 p-2.5">
+                <span className="text-[10px] text-slate-300 flex items-center gap-1">
+                  <ArrowDownLeft size={11} className="text-emerald-400" />
+                  Income / Refunds
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-emerald-300 tabular-nums mt-0.5 block">
+                  +{formatCurrency(totalCredit)}
+                </span>
+              </div>
+              <div className="rounded-2xl bg-white/[0.07] border border-white/10 p-2.5">
+                <span className="text-[10px] text-slate-300 flex items-center gap-1">
+                  <ArrowUpRight size={11} className="text-rose-400" />
+                  Expenses
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-white tabular-nums mt-0.5 block">
+                  {formatCurrency(totalExpense)}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Quick Type Filter Pills (Finora Video Style: All | Expense | Income) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+        {[
+          { id: 'all', label: 'All' },
+          { id: 'expense', label: 'Expense' },
+          { id: 'income', label: 'Income / Refund' }
+        ].map((pill) => (
+          <button
+            key={pill.id}
+            type="button"
+            onClick={() => setTypeFilter(pill.id)}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              typeFilter === pill.id
+                ? 'bg-[#1D72B8] text-white shadow-xs'
+                : 'bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-blue-300'
+            }`}
+          >
+            {pill.label}
+          </button>
+        ))}
       </div>
 
       {/* Filter Toolbar Card */}
@@ -362,11 +421,19 @@ export default function Transactions({
         </div>
       ) : (
         <div className="space-y-4">
-          {transactionsData?.grouped?.map((group) => (
+          {transactionsData?.grouped?.map((group) => {
+            const visibleTxs = (group.transactions || []).filter((tx) => {
+              const isCredit = Boolean(tx.amount < 0 || tx.is_refund);
+              if (typeFilter === 'expense') return !isCredit;
+              if (typeFilter === 'income') return isCredit;
+              return true;
+            });
+            if (visibleTxs.length === 0) return null;
+            return (
             <div key={group.date} className="space-y-2">
               {/* Clean Day Header with Daily Total */}
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {formatDateHeader(group.date)}
                 </span>
                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${group.total < 0
@@ -379,7 +446,7 @@ export default function Transactions({
 
               {/* Crisp White Transaction Cards */}
               <div className="bg-white dark:bg-[#111B2E] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                {group.transactions.map((tx) => {
+                {visibleTxs.map((tx) => {
                   const isRefund = Boolean(tx.amount < 0 || tx.is_refund);
                   const isIncome = Boolean(isRefund && (tx.category?.toLowerCase() === 'income' || /income|salary|freelance|cashback/i.test(tx.description || '')));
                   return (
@@ -455,7 +522,8 @@ export default function Transactions({
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
 
           {/* Pagination Controls */}
           {transactionsData?.total_pages > 1 && (

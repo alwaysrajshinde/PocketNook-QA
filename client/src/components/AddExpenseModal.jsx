@@ -257,13 +257,13 @@ export default function AddExpenseModal({
             </div>
           )}
 
-          {/* Type Toggle: Expense vs Income / Refund */}
-          <div className="grid grid-cols-2 gap-1 bg-white dark:bg-[#111B2E] p-1 rounded-xl border border-slate-200/80 dark:border-white/10">
+          {/* Type Toggle: Expense vs Income / Refund (Finora Pill Switcher) */}
+          <div className="grid grid-cols-2 gap-1 bg-white dark:bg-[#111B2E] p-1 rounded-full border border-slate-200/80 dark:border-white/10">
             <button
               type="button"
               onClick={() => setIsRefund(false)}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-semibold text-xs transition-all cursor-pointer ${!isRefund
-                ? 'bg-[#132242] dark:bg-blue-600 text-white shadow-xs'
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer ${!isRefund
+                ? 'bg-[#1D72B8] text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
             >
@@ -273,7 +273,7 @@ export default function AddExpenseModal({
             <button
               type="button"
               onClick={() => setIsRefund(true)}
-              className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg font-semibold text-xs transition-all cursor-pointer ${isRefund
+              className={`flex items-center justify-center gap-1.5 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer ${isRefund
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
@@ -283,25 +283,28 @@ export default function AddExpenseModal({
             </button>
           </div>
 
-          {/* Amount Hero Section with Quick Increment Chips */}
-          <div className="rounded-2xl p-3 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2">
+          {/* Centered Giant Amount Hero (Finora Video 00:31 Style) */}
+          <div className="rounded-2xl px-3 py-3 bg-gradient-to-b from-[#DCEBFB]/70 to-white dark:from-[#13223d] dark:to-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2 text-center">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {t('amount', 'Amount')} *
+              <span className="w-8" />
+              <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Enter {t('amount', 'amount')}
               </label>
-              {parseFloat(amount) > 0 && (
+              {parseFloat(amount) > 0 ? (
                 <button
                   type="button"
                   onClick={() => setAmount('')}
-                  className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline cursor-pointer w-8 text-right"
                 >
                   Clear
                 </button>
+              ) : (
+                <span className="w-8" />
               )}
             </div>
 
-            <div className="relative flex items-center">
-              <span className="absolute left-3.5 text-xl font-bold text-blue-600 dark:text-blue-400">
+            <div className="flex items-center justify-center gap-1">
+              <span className="text-2xl font-bold text-slate-400">
                 {currency}
               </span>
               <input
@@ -314,46 +317,42 @@ export default function AddExpenseModal({
                 placeholder="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50/80 dark:bg-[#0B1220] border border-slate-200 dark:border-white/15 rounded-xl text-2xl font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all tabular-nums"
+                className="w-40 bg-transparent text-center text-3xl sm:text-4xl font-extrabold text-[#0B1220] dark:text-white focus:outline-none tabular-nums placeholder:text-slate-300 dark:placeholder:text-slate-600"
               />
             </div>
 
             {/* Quick Amount Increment Pills */}
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <span className="text-[10px] font-semibold text-slate-400 shrink-0">Quick:</span>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full">
-                {[100, 500, 1000, 2000].map((quickVal) => (
-                  <button
-                    key={quickVal}
-                    type="button"
-                    onClick={() => handleQuickAddAmount(quickVal)}
-                    className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-50 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:border-blue-400 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
-                  >
-                    +{currency}{quickVal}
-                  </button>
-                ))}
-              </div>
+            <div className="flex items-center justify-center gap-1.5 pt-0.5 flex-wrap">
+              {[100, 500, 1000, 2000].map((quickVal) => (
+                <button
+                  key={quickVal}
+                  type="button"
+                  onClick={() => handleQuickAddAmount(quickVal)}
+                  className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
+                >
+                  +{currency}{quickVal}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Category Selection: Reference Screen 2 4-Col Grid */}
+          {/* Category Selection: Finora 4-Col Grid (Selected turns Solid Blue #1D72B8) */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-0.5">
               <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                {t('category', 'Category')} * <span className="text-blue-600 dark:text-blue-400">({category})</span>
+                {t('category', 'Category')}
               </label>
               <button
                 type="button"
                 onClick={() => setShowAllCategories(!showAllCategories)}
-                className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
               >
                 <span>{showAllCategories ? 'Less' : t('moreCategories', 'All Categories')}</span>
                 {showAllCategories ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
               </button>
             </div>
 
-            {/* Tactile 4-Col Category Grid */}
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-4 gap-2">
               {quickCategories.slice(0, 8).map((cat) => {
                 const isSelected = category === cat.name;
                 return (
@@ -361,18 +360,20 @@ export default function AddExpenseModal({
                     key={cat.name}
                     type="button"
                     onClick={() => setCategory(cat.name)}
-                    className={`flex flex-col items-center justify-center p-2 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 ${isSelected
-                      ? 'border-blue-600 bg-blue-50/90 dark:bg-blue-900/40 shadow-xs ring-1 ring-blue-600'
+                    className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 ${isSelected
+                      ? 'border-[#1D72B8] bg-[#1D72B8] text-white shadow-sm'
                       : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111B2E] hover:border-blue-300 text-slate-700 dark:text-slate-300'
                       }`}
                   >
                     <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center mb-1"
-                      style={{ backgroundColor: `${cat.color || '#2563EB'}18` }}
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1 ${
+                        isSelected ? 'bg-white/20 text-white' : ''
+                      }`}
+                      style={isSelected ? undefined : { backgroundColor: `${cat.color || '#1D72B8'}15` }}
                     >
-                      <CategoryIcon name={cat.name} icon={cat.icon} color={cat.color || '#2563EB'} size={15} />
+                      <CategoryIcon name={cat.name} icon={cat.icon} color={isSelected ? '#FFFFFF' : (cat.color || '#1D72B8')} size={15} />
                     </div>
-                    <span className="text-[10px] font-semibold truncate max-w-full">
+                    <span className={`text-[10px] font-semibold truncate max-w-full ${isSelected ? 'text-white' : ''}`}>
                       {cat.name}
                     </span>
                   </button>
@@ -503,7 +504,7 @@ export default function AddExpenseModal({
                 type="button"
                 disabled={saving}
                 onClick={(e) => handleSubmit(e, true)}
-                className="flex-1 py-2.5 bg-white hover:bg-slate-50 dark:bg-[#111B2E] dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200/80 dark:border-white/10 cursor-pointer active:scale-98"
+                className="flex-1 py-2.5 bg-white hover:bg-slate-50 dark:bg-[#111B2E] dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200/80 dark:border-white/10 cursor-pointer active:scale-98"
               >
                 <Plus size={14} strokeWidth={2.5} />
                 <span>{t('addAnother', 'Add Another')}</span>
@@ -513,7 +514,7 @@ export default function AddExpenseModal({
             <button
               type="submit"
               disabled={saving}
-              className={`w-full py-2.5 bg-[#132242] hover:bg-[#1E3A8A] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
+              className={`w-full py-2.5 bg-[#1D72B8] hover:bg-[#19629E] text-white rounded-full font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
                 editingTransaction ? 'w-full' : 'flex-1'
               }`}
             >
@@ -523,7 +524,7 @@ export default function AddExpenseModal({
                   ? 'Saving...'
                   : editingTransaction
                     ? (isRefund ? t('saveIncome', 'Update Income') : t('saveExpense', 'Update Expense'))
-                    : (isRefund ? t('saveIncome', 'Save Income') : t('saveExpense', 'Save Expense'))}
+                    : (isRefund ? t('saveIncome', 'Save Transaction') : t('saveExpense', 'Save Transaction'))}
               </span>
             </button>
           </div>

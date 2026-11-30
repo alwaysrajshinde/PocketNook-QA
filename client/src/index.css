@@ -177,9 +177,9 @@ html.dark ::-webkit-scrollbar-thumb {
   background: #94a3b8;
 }
 
-/* Soft Blue Atmospheric Header Wash (Reference UI) */
+/* Soft Blue Atmospheric Header Wash (Finora Video Reference) */
 .soft-blue-atmosphere {
-  background: linear-gradient(180deg, #dce8fc 0%, #eaf2fe 52%, #f3f6fb 100%);
+  background: linear-gradient(180deg, #9ec8f5 0%, #d9ebfc 26%, #f5f8fd 58%, #ffffff 100%);
 }
 
 html.dark .soft-blue-atmosphere,
@@ -191,10 +191,31 @@ html.theme-rose .soft-blue-atmosphere {
   background: linear-gradient(180deg, var(--bg-atmosphere-top, #13223d) 0%, var(--bg-atmosphere-mid, #0f1a2e) 55%, var(--bg-app, #0b1220) 100%);
 }
 
+/* Signature Dark Matte Obsidian Card (Finora Video Hero) */
+.dark-matte-card {
+  background: linear-gradient(145deg, #0b111d 0%, #152136 55%, #0e1726 100%);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 38px -12px rgba(11, 18, 32, 0.45);
+}
+
+.dark-matte-card::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -15%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(29, 114, 184, 0.22) 0%, rgba(29, 114, 184, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 /* Primary Navy/Blue Hero Card (Used where high-contrast card is needed) */
 .purple-hero-gradient,
 .navy-hero-card {
-  background: linear-gradient(135deg, #0f1f3d 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #0b1324 0%, #1d72b8 100%);
   position: relative;
   overflow: hidden;
 }

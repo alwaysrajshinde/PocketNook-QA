@@ -572,83 +572,89 @@ export default function Reports({
                 });
               }
 
-              const maxTrendSpend = Math.max(...sixMonthsTrend.map(m => m.total || 0), budget || 0, 1000);
-              const yAxisMax = Math.max(5000, Math.ceil(maxTrendSpend / 5000) * 5000);
-              const formatTick = (val) => (val >= 1000 ? `${Math.round(val / 1000)}K` : String(val));
-              const ticks = [yAxisMax, yAxisMax * 0.75, yAxisMax * 0.5, yAxisMax * 0.25, 0];
+              const maxTrendSpend = Math.max(...sixMonthsTrend.map(m => m.total || 0), 1000);
+              const w = 320;
+              const h = 110;
+              const padX = 14;
+              const padY = 12;
+              const pts = sixMonthsTrend.map((m, idx) => {
+                const x = padX + (idx * (w - padX * 2)) / Math.max(1, sixMonthsTrend.length - 1);
+                const y = h - padY - ((m.total / maxTrendSpend) * (h - padY * 2));
+                return { x, y, ...m };
+              });
+              const linePath = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+              const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${h} L ${pts[0].x.toFixed(1)} ${h} Z`;
 
               return (
-                <div className="flex gap-4 pt-4 pb-1">
-                  {/* Y Axis ticks */}
-                  <div className="flex flex-col justify-between text-[10px] font-semibold text-slate-400 dark:text-slate-500 pr-1 h-44">
-                    {ticks.map((t, idx) => (
-                      <span key={idx}>{formatTick(t)}</span>
-                    ))}
+                <div className="space-y-3 pt-1">
+                  {/* Smooth SVG Area Trend Chart (Finora Insights Style) */}
+                  <div className="w-full overflow-hidden">
+                    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-36 overflow-visible">
+                      <defs>
+                        <linearGradient id="finoraAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#1D72B8" stopOpacity="0.28" />
+                          <stop offset="100%" stopColor="#1D72B8" stopOpacity="0.02" />
+                        </linearGradient>
+                      </defs>
+                      {[0.25, 0.5, 0.75].map((ratio, i) => (
+                        <line
+                          key={i}
+                          x1={padX}
+                          x2={w - padX}
+                          y1={padY + ratio * (h - padY * 2)}
+                          y2={padY + ratio * (h - padY * 2)}
+                          stroke="currentColor"
+                          strokeDasharray="3 3"
+                          className="text-slate-200 dark:text-white/10"
+                        />
+                      ))}
+                      <path d={areaPath} fill="url(#finoraAreaGrad)" />
+                      <path
+                        d={linePath}
+                        fill="none"
+                        stroke="#1D72B8"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {pts.map((p) => (
+                        <g key={p.month_key}>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={p.is_current ? 5 : 3.5}
+                            fill={p.is_current ? '#1D72B8' : '#FFFFFF'}
+                            stroke="#1D72B8"
+                            strokeWidth="2"
+                          />
+                        </g>
+                      ))}
+                    </svg>
                   </div>
 
-                  {/* Bars */}
-                  <div className="flex-1 flex items-end justify-between gap-2 sm:gap-3 h-44 border-b border-slate-100 dark:border-white/10 pb-1">
-                    {sixMonthsTrend.map((m) => {
-                      const hasSpend = m.total > 0;
-                      const heightPercent = hasSpend
-                        ? Math.min(100, Math.max(12, (m.total / yAxisMax) * 100))
-                        : 3;
-                      const isCurrent = m.is_current;
-
+                  {/* Interactive Month Selector Strip */}
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {pts.map((m) => {
+                      const clickable = availableMonths.includes(m.month_key);
                       return (
-                        <div
+                        <button
                           key={m.month_key}
-                          onClick={() => {
-                            if (availableMonths.includes(m.month_key)) {
-                              onSelectMonth(m.month_key);
-                            }
-                          }}
-                          className={`flex-1 flex flex-col items-center gap-2 group ${
-                            availableMonths.includes(m.month_key) ? 'cursor-pointer' : 'cursor-default'
+                          type="button"
+                          disabled={!clickable}
+                          onClick={() => clickable && onSelectMonth(m.month_key)}
+                          className={`py-1.5 px-1 rounded-xl text-center transition-all ${
+                            m.is_current
+                              ? 'bg-[#1D72B8] text-white shadow-xs'
+                              : clickable
+                              ? 'bg-slate-50 dark:bg-white/5 hover:bg-blue-50 text-slate-600 dark:text-slate-300 cursor-pointer'
+                              : 'text-slate-400 dark:text-slate-600 cursor-default'
                           }`}
                         >
-                          {/* Tooltip / Highlight pill for active */}
-                          <div className="h-6 flex items-center justify-center">
-                            {isCurrent ? (
-                              <span className="text-[10px] font-black bg-[#2563EB] dark:bg-[#3B82F6] text-white px-2 py-0.5 rounded shadow-sm whitespace-nowrap">
-                                {formatCurrency(m.total)}
-                              </span>
-                            ) : hasSpend ? (
-                              <span className="text-[10px] font-semibold text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                                {formatCurrency(m.total)}
-                              </span>
-                            ) : (
-                              <span className="text-[9px] font-medium text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                                ₹0
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Bar */}
-                          <div className="w-full max-w-[34px] h-32 flex items-end">
-                            <div
-                              className={`w-full rounded-t-xl transition-all duration-500 ${
-                                isCurrent
-                                  ? 'bg-gradient-to-t from-[#132242] to-[#2563EB] dark:from-[#1D4ED8] dark:to-[#60A5FA] shadow-md shadow-blue-500/20'
-                                  : hasSpend
-                                  ? 'bg-blue-100 dark:bg-white/10 hover:bg-blue-200 dark:hover:bg-white/20'
-                                  : 'bg-slate-100 dark:bg-white/5 hover:bg-slate-200'
-                              }`}
-                              style={{ height: `${heightPercent}%` }}
-                            />
-                          </div>
-
-                          {/* Month label */}
-                          <span
-                            className={`text-[11px] sm:text-xs transition-colors ${
-                              isCurrent
-                                ? 'font-bold text-[#2563EB] dark:text-[#60A5FA]'
-                                : 'font-medium text-slate-500 dark:text-slate-400'
-                            }`}
-                          >
-                            {m.label}
+                          <span className="text-[10px] font-bold block">{m.label}</span>
+                          <span className={`text-[9px] tabular-nums block truncate ${m.is_current ? 'text-blue-100' : 'text-slate-400'}`}>
+                            {m.total > 0 ? formatCurrency(m.total) : '—'}
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>

@@ -20,8 +20,7 @@ export default function Home({
   dashboardData,
   categories = [],
   onQuickAddExpense,
-  onEditTransaction,
-  onViewAllTransactions,
+  onViewAllCategories,
   onSetBudget,
   formatCurrency
 }) {
@@ -119,7 +118,7 @@ export default function Home({
     percent_spent = 0,
     today_spent = 0,
     week_spent = 0,
-    recent_transactions = []
+    top_categories = []
   } = dashboardData;
 
   const percentSpentVal = Math.round(percent_spent * 10) / 10;
@@ -269,63 +268,62 @@ export default function Home({
             </div>
           </div>
 
-          {/* 4. Recent Transactions */}
+          {/* 4. Where Your Money Went (Top Spending Categories Insight) */}
           <section className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-sm font-bold text-[#0B1220] dark:text-white">
-                {t('recentTransactions', 'Recent Transactions')}
+                {t('topCategories', 'Where Your Money Went')}
               </h2>
               <button
                 type="button"
-                onClick={onViewAllTransactions}
+                onClick={onViewAllCategories}
                 className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#1D72B8] dark:hover:text-blue-400 transition-colors cursor-pointer"
               >
-                {t('seeAll', 'See All')}
+                {t('manage', 'Manage')}
               </button>
             </div>
 
-            {recent_transactions && recent_transactions.length > 0 ? (
+            {top_categories && top_categories.length > 0 ? (
               <div className="space-y-2">
-                {recent_transactions.slice(0, 4).map((tx) => {
-                  const isCredit = tx.is_refund || tx.amount < 0;
-                  return (
-                    <button
-                      key={tx.id}
-                      type="button"
-                      onClick={() => onEditTransaction && onEditTransaction(tx)}
-                      className="w-full text-left bg-white dark:bg-[#111B2E] rounded-2xl p-3.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3 hover:border-blue-300/80 transition-all cursor-pointer"
-                    >
+                {top_categories.slice(0, 4).map((cat) => (
+                  <div
+                    key={cat.name}
+                    className="bg-white dark:bg-[#111B2E] rounded-2xl p-3.5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                          style={{ backgroundColor: `${tx.color || '#1D72B8'}15` }}
+                          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                          style={{ backgroundColor: `${cat.color || '#1D72B8'}15` }}
                         >
-                          <CategoryIcon name={tx.category} icon={tx.icon} color={tx.color || '#1D72B8'} size={18} />
+                          <CategoryIcon name={cat.name} icon={cat.icon} color={cat.color || '#1D72B8'} size={17} />
                         </div>
                         <div className="min-w-0">
                           <span className="text-sm font-semibold text-[#0B1220] dark:text-white block truncate">
-                            {tx.description || tx.category}
+                            {cat.name}
                           </span>
-                          <span className="text-[11px] text-slate-400 block truncate">
-                            {tx.date ? new Date(tx.date).toLocaleDateString('default', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Today'} · {tx.category}
+                          <span className="text-[11px] text-slate-400 block">
+                            {cat.percentage}% of spending
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <span className={`text-sm font-bold tabular-nums ${
-                          isCredit ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
-                        }`}>
-                          {isCredit ? `+${maskAmount(Math.abs(tx.amount))}` : `-${maskAmount(tx.amount)}`}
-                        </span>
-                        <ChevronRight size={14} className="text-slate-300 dark:text-slate-600" />
-                      </div>
-                    </button>
-                  );
-                })}
+                      <span className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums flex-shrink-0">
+                        {maskAmount(cat.amount)}
+                      </span>
+                    </div>
+
+                    <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#1D72B8] transition-all duration-500"
+                        style={{ width: `${Math.min(cat.percentage, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-8 border border-slate-200/80 dark:border-white/10 text-center text-xs text-slate-400">
-                No transactions recorded for this month yet.
+                No spending recorded for this month yet.
               </div>
             )}
           </section>

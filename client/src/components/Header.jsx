@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Calendar, ChevronDown, Bell, CheckCircle2, Sun, Moon, LogOut, User,
-  Search, X, Settings as SettingsIcon
+  Search, X, Settings as SettingsIcon, ArrowLeft
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -16,6 +16,7 @@ export default function Header({
   onOpenNotifications,
   onOpenProfile,
   onOpenAppSettings,
+  onBackHome,
   settingsSection = 'account',
   onLogout,
   hasUnreadNotifications = false,
@@ -228,9 +229,25 @@ export default function Header({
                 <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
                   {t('reports', 'Insights')}
                 </h1>
+              ) : settingsSection === 'app-settings' ? (
+                <div className="flex items-center gap-2">
+                  {onBackHome && (
+                    <button
+                      type="button"
+                      onClick={onBackHome}
+                      aria-label="Back to Overview"
+                      className="w-8 h-8 rounded-full bg-white/80 dark:bg-[#111B2E] border border-white/60 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs cursor-pointer"
+                    >
+                      <ArrowLeft size={15} strokeWidth={2.2} />
+                    </button>
+                  )}
+                  <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
+                    {t('settings', 'Settings')}
+                  </h1>
+                </div>
               ) : (
                 <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
-                  {settingsSection === 'app-settings' ? t('settings', 'Settings') : t('account', 'Account')}
+                  {t('account', 'Account')}
                 </h1>
               )}
             </div>
@@ -294,7 +311,7 @@ export default function Header({
             </div>
           )}
 
-          {activeTab === 'settings' && (
+          {activeTab === 'settings' && settingsSection === 'app-settings' && (
             <div className="mt-3 flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/80 dark:bg-[#111B2E]/90 backdrop-blur-md border border-white/90 dark:border-white/10 shadow-[0_4px_16px_rgba(15,23,42,0.05)] focus-within:bg-white dark:focus-within:bg-[#111B2E] focus-within:border-[#1D72B8]/40 focus-within:ring-4 focus-within:ring-[#1D72B8]/10 transition-all">
               <span className="w-7 h-7 rounded-xl bg-[#1D72B8]/10 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
                 <Search size={14} strokeWidth={2.4} />

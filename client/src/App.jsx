@@ -771,7 +771,12 @@ function MainApp() {
               handleNavigate({ tab: 'settings', section: 'account' });
             }}
             onOpenAppSettings={() => {
+              setSettingsSearch('');
               handleNavigate({ tab: 'settings', section: 'app-settings' });
+            }}
+            onBackHome={() => {
+              setSettingsSearch('');
+              handleNavigate({ tab: 'home', section: null });
             }}
             settingsSection={settingsSection}
             onLogout={handleLogout}
@@ -944,9 +949,10 @@ function MainApp() {
 
           {/* Android Mobile Bottom Navigation Bar with Center FAB */}
           <Navbar
-            activeTab={activeTab === 'not_found' ? 'home' : activeTab}
+            activeTab={activeTab === 'not_found' ? 'home' : (activeTab === 'settings' && settingsSection === 'app-settings' ? 'app-settings' : activeTab)}
             onTabChange={(tab) => {
-              handleNavigate({ tab, section: null });
+              setSettingsSearch('');
+              handleNavigate({ tab, section: tab === 'settings' ? 'account' : null });
             }}
             onOpenAddExpense={() => openAddModal(null)}
           />

@@ -379,7 +379,7 @@ export default function Settings({
   useEffect(() => {
     if (initialSection === 'app-settings') {
       setMoreTab('settings');
-    } else if (['account', 'profile', 'budget', 'categories', 'security'].includes(initialSection)) {
+    } else {
       setMoreTab('account');
     }
   }, [initialSection]);

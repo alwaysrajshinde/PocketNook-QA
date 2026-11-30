@@ -14,6 +14,7 @@ const DEFAULT_CHIPS = [
 
 export default function AndroidHome({
   dashboardData,
+  selectedMonth,
   onOpenAddExpense,
   onQuickAddExpense,
   onViewAllCategories,

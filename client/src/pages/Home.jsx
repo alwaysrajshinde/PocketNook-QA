@@ -19,6 +19,7 @@ const DEFAULT_CHIPS = [
 export default function Home({
   dashboardData,
   categories = [],
+  selectedMonth,
   onQuickAddExpense,
   onViewAllCategories,
   onSetBudget,

@@ -211,8 +211,8 @@ export default function Home({
           {/* 2. Money-Card Style Remaining Budget Card */}
           <button
             type="button"
-            onClick={onSetBudget}
-            className="relative overflow-hidden w-full rounded-[24px] p-5 sm:p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/15 dark:border-white/80 shadow-[0_14px_30px_-10px_rgba(15,27,51,0.45)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] hover:scale-[1.005] active:scale-[0.995] transition-all cursor-pointer text-left space-y-4"
+            onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
+            className="relative overflow-hidden w-full rounded-[24px] p-5 sm:p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/15 dark:border-white/80 shadow-[0_14px_30px_-10px_rgba(15,27,51,0.45)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] hover:scale-[1.005] active:scale-[0.98] transition-transform duration-150 cursor-pointer text-left space-y-4"
           >
             {/* Subtle metallic card sheen */}
             <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10 dark:bg-[#1D72B8]/15 blur-2xl" />

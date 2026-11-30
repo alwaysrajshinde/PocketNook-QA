@@ -211,6 +211,7 @@ function MainApp() {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
+  const [budgetCardRect, setBudgetCardRect] = useState(null);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [prefillAddDate, setPrefillAddDate] = useState(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -594,7 +595,10 @@ function MainApp() {
                       handleNavigate({ tab: 'settings', section: 'categories' });
                     }}
                     onViewAllTransactions={() => handleNavigate({ tab: 'transactions' })}
-                    onSetBudget={() => setIsBudgetModalOpen(true)}
+                    onSetBudget={(rect) => {
+                      setBudgetCardRect(rect || null);
+                      setIsBudgetModalOpen(true);
+                    }}
                     formatCurrency={formatCurrency}
                     onSelectMonth={setSelectedMonth}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -809,7 +813,10 @@ function MainApp() {
                     handleNavigate({ tab: 'settings', section: 'categories' });
                   }}
                   onViewAllTransactions={() => handleNavigate({ tab: 'transactions' })}
-                  onSetBudget={() => setIsBudgetModalOpen(true)}
+                  onSetBudget={(rect) => {
+                    setBudgetCardRect(rect || null);
+                    setIsBudgetModalOpen(true);
+                  }}
                   formatCurrency={formatCurrency}
                   categories={categories}
                   onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -976,6 +983,7 @@ function MainApp() {
       <BudgetModal
         isOpen={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
+        sourceRect={budgetCardRect}
         dashboardData={dashboardData}
         selectedMonth={selectedMonth}
         formatCurrency={formatCurrency}

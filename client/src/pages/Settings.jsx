@@ -374,6 +374,7 @@ export default function Settings({
   const [internalSettingsSearch, setInternalSettingsSearch] = useState('');
   const settingsSearch = externalSettingsSearch !== undefined ? externalSettingsSearch : internalSettingsSearch;
   const setSettingsSearch = externalSetSettingsSearch || setInternalSettingsSearch;
+  const [moreTab, setMoreTab] = useState('account');
 
   const handleCreateCategory = async (e) => {
     if (e) e.preventDefault();
@@ -745,11 +746,40 @@ export default function Settings({
             )}
           </div>
 
+          {/* Desktop Account / Settings Segmented Pill Switch */}
+          {filteredSettingsItems === null && (
+            <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs">
+              {[
+                { id: 'account', label: t('account', 'Account'), icon: User },
+                { id: 'settings', label: t('settings', 'Settings'), icon: Sliders }
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const isActive = moreTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setMoreTab(tab.id)}
+                    className={`px-5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1D72B8] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <TabIcon size={14} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {filteredSettingsItems !== null ? (
             renderSearchResults()
           ) : (
             <>
-          {/* 2. Finora-Style Dark Matte Profile Banner (Desktop) */}
+          {/* 2. Finora-Style Dark Matte Profile Banner (Desktop - Account Tab) */}
+          {moreTab === 'account' && (
           <div
             id="desktop-section-profile"
             className="dark-matte-card p-6 rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
@@ -848,16 +878,18 @@ export default function Settings({
               </div>
             </div>
           </div>
+          )}
 
           {/* 3. Main 2-Column Responsive Desktop Grid */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
 
             {/* ========================================================
-                COLUMN 1: FINANCES & DATA CENTER
+                COLUMN 1: FINANCES (Account) & DATA CENTER (Settings)
                ======================================================== */}
             <div className="space-y-6">
 
               {/* CARD 1: MANAGE FINANCES (Budget & Categories) */}
+              {moreTab === 'account' && (
               <div
                 id="desktop-section-budget"
                 className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-6"
@@ -1020,8 +1052,10 @@ export default function Settings({
                   </form>
                 </div>
               </div>
+              )}
 
-              {/* CARD 2: DATA MANAGEMENT & SOVEREIGNTY */}
+              {/* CARD 2: DATA MANAGEMENT & SOVEREIGNTY (Settings Tab) */}
+              {moreTab === 'settings' && (
               <div
                 id="desktop-section-data"
                 className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-5"
@@ -1271,14 +1305,16 @@ export default function Settings({
                   </div>
                 </div>
               </div>
+              )}
             </div>
 
             {/* ========================================================
-                COLUMN 2: PERSONALIZATION, SECURITY & PLATFORM
+                COLUMN 2: PERSONALIZATION (Settings) & SECURITY (Account)
                ======================================================== */}
             <div className="space-y-6">
 
-              {/* CARD 3: PERSONALIZATION & THEMES */}
+              {/* CARD 3: PERSONALIZATION & THEMES (Settings Tab) */}
+              {moreTab === 'settings' && (
               <div className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
@@ -1441,8 +1477,11 @@ export default function Settings({
                   </div>
                 </div>
               </div>
+              )}
 
-              {/* CARD 4: SECURITY & CREDENTIALS */}
+              {/* CARD 4: SECURITY & CREDENTIALS (Account Tab) */}
+              {moreTab === 'account' && (
+              <>
               <div
                 id="desktop-section-security"
                 className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-4"
@@ -1490,8 +1529,11 @@ export default function Settings({
                   )}
                 </div>
               </div>
+              </>
+              )}
 
-              {/* CARD 5: SUPPORT, DOCUMENTATION & LEGAL */}
+              {/* CARD 5: SUPPORT, DOCUMENTATION & LEGAL (Settings Tab) */}
+              {moreTab === 'settings' && (
               <div className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
                   <div className="flex items-center gap-2.5">
@@ -1551,8 +1593,10 @@ export default function Settings({
                   </button>
                 </div>
               </div>
+              )}
 
-              {/* CARD 6: ACCOUNT SIGN OUT ACTION */}
+              {/* CARD 6: ACCOUNT SIGN OUT ACTION (Account Tab) */}
+              {moreTab === 'account' && (
               <div className="p-4 rounded-3xl bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 flex items-center justify-between">
                 <div>
                   <div className="text-xs font-bold text-rose-800 dark:text-rose-300">
@@ -1572,6 +1616,7 @@ export default function Settings({
                   <span>Log Out</span>
                 </button>
               </div>
+              )}
 
             </div>
           </div>
@@ -1623,9 +1668,37 @@ export default function Settings({
             </div>
           )}
 
+          {/* Mobile Account / Settings Segmented Pill Switch */}
+          {filteredSettingsItems === null && (
+            <div className="w-full bg-white/90 dark:bg-[#111B2E] p-1 rounded-full border border-slate-200/80 dark:border-white/10 flex items-center gap-1 shadow-xs">
+              {[
+                { id: 'account', label: t('account', 'Account'), icon: User },
+                { id: 'settings', label: t('settings', 'Settings'), icon: Sliders }
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const isActive = moreTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setMoreTab(tab.id)}
+                    className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1D72B8] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <TabIcon size={14} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {filteredSettingsItems !== null ? (
             renderSearchResults()
-          ) : (
+          ) : moreTab === 'account' ? (
             <>
           {/* 2. Finora-Style Floating Atmospheric Profile Hero (NO outer box!) */}
           <div className="space-y-4">
@@ -1784,10 +1857,36 @@ export default function Settings({
                   <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
                 </div>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal('security')}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Shield size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('security', 'Security & Password')}</span>
+                </div>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
+              </button>
+            </div>
+
+            {/* Log Out Card */}
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
+              >
+                <LogOut size={17} className="flex-shrink-0" />
+                <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
+              </button>
             </div>
           </div>
-
-          {/* Group 2: Preferences & Data */}
+          </>
+          ) : (
+            <>
+          {/* Group 1 (Settings): Preferences */}
           <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
             <button
               type="button"
@@ -1840,7 +1939,10 @@ export default function Settings({
                 <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
               </div>
             </button>
+          </div>
 
+          {/* Group 2 (Settings): Data & Backup */}
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
             <button
               type="button"
               onClick={onOpenImport}
@@ -1901,20 +2003,8 @@ export default function Settings({
             </div>
           </div>
 
-          {/* Group 3: Security, Support & Log Out */}
+          {/* Group 3 (Settings): App & Support */}
           <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setActiveModal('security')}
-              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <Shield size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('security', 'Security & Password')}</span>
-              </div>
-              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-            </button>
-
             <button
               type="button"
               data-testid="mobile-install-pwa-btn"
@@ -1965,15 +2055,6 @@ export default function Settings({
                 <span className="text-xs text-slate-400 font-mono">{APP_VERSION}</span>
                 <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
               </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={onLogout}
-              className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
-            >
-              <LogOut size={17} className="flex-shrink-0" />
-              <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
             </button>
           </div>
           </>

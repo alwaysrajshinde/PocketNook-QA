@@ -9,6 +9,7 @@ import Transactions from './pages/Transactions';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import AddExpenseModal from './components/AddExpenseModal';
+import BudgetModal from './components/BudgetModal';
 import NotificationsModal from './components/NotificationsModal';
 import OnboardingTourModal from './components/OnboardingTourModal';
 import ReleaseNotesModal from './components/ReleaseNotesModal';
@@ -210,6 +211,7 @@ function MainApp() {
   }, [user]);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [prefillAddDate, setPrefillAddDate] = useState(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -593,9 +595,7 @@ function MainApp() {
                       handleNavigate({ tab: 'settings', section: 'categories' });
                     }}
                     onViewAllTransactions={() => handleNavigate({ tab: 'transactions' })}
-                    onSetBudget={() => {
-                      handleNavigate({ tab: 'settings', section: 'budget' });
-                    }}
+                    onSetBudget={() => setIsBudgetModalOpen(true)}
                     formatCurrency={formatCurrency}
                     onSelectMonth={setSelectedMonth}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -810,9 +810,7 @@ function MainApp() {
                     handleNavigate({ tab: 'settings', section: 'categories' });
                   }}
                   onViewAllTransactions={() => handleNavigate({ tab: 'transactions' })}
-                  onSetBudget={() => {
-                    handleNavigate({ tab: 'settings', section: 'budget' });
-                  }}
+                  onSetBudget={() => setIsBudgetModalOpen(true)}
                   formatCurrency={formatCurrency}
                   categories={categories}
                   onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -973,6 +971,21 @@ function MainApp() {
         initialDate={prefillAddDate || dashboardData?.today_date || new Date().toISOString().slice(0, 10)}
         onSaveAnotherSuccess={() => showToast('Expense saved! Ready for next.', 'success')}
         currency={settings?.currency || '₹'}
+      />
+
+      {/* Global Monthly Budget Popup (opened directly from Remaining Budget card) */}
+      <BudgetModal
+        isOpen={isBudgetModalOpen}
+        onClose={() => setIsBudgetModalOpen(false)}
+        currentBudget={dashboardData?.budget || settings?.monthly_budget || 0}
+        selectedMonth={selectedMonth}
+        currency={settings?.currency || '₹'}
+        formatCurrency={formatCurrency}
+        onSave={async (newBudgetAmt) => {
+          await api.updateBudget(selectedMonth, newBudgetAmt);
+          loadMonthData(selectedMonth);
+          showToast(`Monthly budget set to ${formatCurrency(newBudgetAmt)}`, 'success');
+        }}
       />
 
       {/* Global Notifications Modal */}

@@ -16,6 +16,7 @@ const DEFAULT_CHIPS = [
 export default function Home({
   dashboardData,
   selectedMonth,
+  animateNumbers = true,
   onQuickAddExpense,
   onViewAllCategories,
   onSetBudget,
@@ -24,8 +25,8 @@ export default function Home({
   const { showToast } = useToast();
   const { t } = useLanguage();
 
-  const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520);
-  const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560);
+  const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520, animateNumbers);
+  const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560, animateNumbers);
   const [loggingChipId, setLoggingChipId] = useState(null);
 
   const [hideAmounts, setHideAmounts] = useState(() => {

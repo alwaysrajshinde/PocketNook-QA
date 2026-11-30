@@ -2,11 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 
 /**
  * Smoothly animates a numeric value from its previous value to the new target
- * using ease-out cubic timing, respecting prefers-reduced-motion.
+ * using ease-out cubic timing, waiting until `enabled` is true (e.g. after
+ * any welcome overlay is dismissed) and respecting prefers-reduced-motion.
  */
-export default function useCountUp(targetValue, duration = 520) {
+export default function useCountUp(targetValue, duration = 520, enabled = true) {
   const numericTarget = Number(targetValue) || 0;
   const [displayValue, setDisplayValue] = useState(() => {
+    if (!enabled) return 0;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return numericTarget;
     }
@@ -16,6 +18,13 @@ export default function useCountUp(targetValue, duration = 520) {
   const rafRef = useRef(null);
 
   useEffect(() => {
+    if (!enabled) {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      currentRef.current = 0;
+      setDisplayValue(0);
+      return undefined;
+    }
+
     const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) {
       currentRef.current = numericTarget;
@@ -50,7 +59,7 @@ export default function useCountUp(targetValue, duration = 520) {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [numericTarget, duration]);
+  }, [numericTarget, duration, enabled]);
 
   return displayValue;
 }

@@ -669,6 +669,7 @@ function MainApp() {
                     reportsData={reportsData}
                     categories={categories}
                     selectedMonth={selectedMonth}
+                    animateNumbers={!showWelcomeOverlay}
                     availableMonths={availableMonths}
                     onOpenAddExpense={() => openAddModal(null)}
                     onOpenAddForDate={(dateStr) => openAddModal(null, dateStr)}
@@ -909,6 +910,7 @@ function MainApp() {
                   onEditTransaction={(tx) => openAddModal(tx)}
                   onDeleteTransaction={handleDeleteTransaction}
                   selectedMonth={selectedMonth}
+                  animateNumbers={!showWelcomeOverlay}
                   onViewAllCategories={() => {
                     handleNavigate({ tab: 'settings', section: 'categories' });
                   }}

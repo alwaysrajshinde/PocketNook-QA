@@ -16,6 +16,7 @@ const DEFAULT_CHIPS = [
 export default function AndroidHome({
   dashboardData,
   selectedMonth,
+  animateNumbers = true,
   onOpenAddExpense,
   onQuickAddExpense,
   onViewAllCategories,
@@ -94,8 +95,8 @@ export default function AndroidHome({
     return formatCurrency(val);
   };
 
-  const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520);
-  const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560);
+  const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520, animateNumbers);
+  const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560, animateNumbers);
 
   if (!dashboardData) {
     return (

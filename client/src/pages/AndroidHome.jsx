@@ -165,71 +165,85 @@ export default function AndroidHome({
         </div>
       </section>
 
-      {/* 2. IMPROVED REMAINING BUDGET CARD */}
+      {/* 2. MONEY-CARD STYLE REMAINING BUDGET CARD */}
       <button
         type="button"
         onClick={onSetBudget}
-        className="w-full bg-white dark:bg-[#111B2E] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-blue-300/80 transition-all cursor-pointer text-left space-y-3"
+        className="relative overflow-hidden w-full rounded-[22px] p-5 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/15 dark:border-white/80 shadow-[0_14px_30px_-10px_rgba(15,27,51,0.45)] dark:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer text-left space-y-4"
       >
-        <div className="flex items-center justify-between gap-2">
+        {/* Subtle metallic card sheen */}
+        <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/10 dark:bg-[#1D72B8]/15 blur-2xl" />
+
+        {/* Card Top Row: EMV Chip + Brand + Status */}
+        <div className="relative flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-blue-400 flex items-center justify-center flex-shrink-0">
-              <Wallet size={16} strokeWidth={1.9} />
+            {/* EMV Chip */}
+            <div className="w-8 h-6 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500/90 border border-white/30 shadow-inner flex items-center justify-center flex-shrink-0">
+              <div className="w-4 h-3 border border-amber-700/35 rounded-[2px]" />
             </div>
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
+            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-white/75 dark:text-[#0B1220]/65 truncate">
               {budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('monthlyBudget', 'Monthly Budget')}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {budget > 0 && (
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-xs ${
                 isOverBudget
-                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
+                  ? 'bg-rose-500/25 text-rose-200 dark:bg-rose-500/15 dark:text-rose-700'
                   : percentSpentVal >= 80
-                  ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
-                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-amber-400/25 text-amber-100 dark:bg-amber-500/15 dark:text-amber-700'
+                  : 'bg-emerald-400/20 text-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-700'
               }`}>
                 {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
               </span>
             )}
-            <ChevronRight size={15} className="text-slate-400" />
+            <ChevronRight size={15} className="text-white/60 dark:text-[#0B1220]/50" />
           </div>
         </div>
 
-        <div className="flex items-baseline justify-between gap-2">
-          <span className={`text-2xl font-extrabold tracking-tight tabular-nums ${
-            isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-[#0B1220] dark:text-white'
+        {/* Card Middle Row: Balance */}
+        <div className="relative flex items-baseline justify-between gap-2">
+          <span className={`text-3xl font-extrabold tracking-tight tabular-nums ${
+            isOverBudget ? 'text-rose-300 dark:text-rose-600' : 'text-white dark:text-[#0B1220]'
           }`}>
             {budget > 0
               ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
               : 'Set Budget'}
           </span>
           {budget > 0 && (
-            <span className="text-xs font-medium text-slate-400 tabular-nums">
-              of {maskAmount(budget)}
+            <span className="text-xs font-semibold text-white/65 dark:text-[#0B1220]/60 tabular-nums">
+              / {maskAmount(budget)}
             </span>
           )}
         </div>
 
-        {budget > 0 && (
-          <div className="space-y-1.5">
-            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+        {/* Card Bottom Row: Progress + Card Footer */}
+        {budget > 0 ? (
+          <div className="relative space-y-2 pt-0.5">
+            <div className="w-full h-1.5 rounded-full bg-white/15 dark:bg-[#0B1220]/12 overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   percentSpentVal >= 100
-                    ? 'bg-rose-500'
+                    ? 'bg-rose-400 dark:bg-rose-500'
                     : percentSpentVal >= 80
-                    ? 'bg-amber-500'
-                    : 'bg-[#1D72B8]'
+                    ? 'bg-amber-300 dark:bg-amber-500'
+                    : 'bg-sky-300 dark:bg-[#1D72B8]'
                 }`}
                 style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
-              <span>{percentSpentVal}% used</span>
-              <span>{Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10)}% left</span>
+            <div className="flex items-center justify-between text-[10px] font-semibold text-white/70 dark:text-[#0B1220]/60">
+              <span className="font-mono tracking-wider">•••• {selectedMonth || 'BUDGET'}</span>
+              <span className="tabular-nums">
+                {percentSpentVal}% used · {Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10)}% left
+              </span>
             </div>
+          </div>
+        ) : (
+          <div className="relative flex items-center justify-between text-[11px] font-semibold text-white/75 dark:text-[#0B1220]/65">
+            <span className="font-mono tracking-wider">•••• POCKETNOOK</span>
+            <span>Tap to configure limit</span>
           </div>
         )}
       </button>

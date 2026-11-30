@@ -177,7 +177,7 @@ export default function Transactions({
   };
 
   return (
-    <div className="space-y-4 px-1 sm:px-6 lg:px-8 py-2 pb-28 lg:pb-8 max-w-7xl mx-auto">
+    <div className="space-y-4 pb-4">
       {/* Header & Quick Action Banner (Shown on desktop; on mobile, header is handled by Header.jsx) */}
       <div className="hidden lg:flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

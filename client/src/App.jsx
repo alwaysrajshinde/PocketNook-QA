@@ -786,7 +786,7 @@ function MainApp() {
           />
 
           {/* Android Mobile Main Tabs */}
-          <main className="flex-1 pb-28">
+          <main className="flex-1 pb-24">
             <div key={activeTab} className="page-enter">
               {activeTab === 'home' && (
                 <AndroidHome
@@ -814,7 +814,7 @@ function MainApp() {
               )}
 
               {activeTab === 'transactions' && (
-                <div className="px-3">
+                <div className="px-4">
                   <Transactions
                     selectedMonth={selectedMonth}
                     categories={categories}
@@ -830,7 +830,7 @@ function MainApp() {
               )}
 
               {activeTab === 'reports' && (
-                <div className="px-3">
+                <div className="px-4">
                   <Reports
                     reportsData={reportsData}
                     selectedMonth={selectedMonth}
@@ -845,7 +845,7 @@ function MainApp() {
               )}
 
               {activeTab === 'settings' && (
-                <div className="px-3">
+                <div className="px-4">
                   <Settings
                     settings={settings}
                     categories={categories}

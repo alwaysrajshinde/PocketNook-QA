@@ -1972,7 +1972,7 @@ export default function Settings({
           )}
 
           {/* Mobile Footer with Inked Version & Release Date (pb-32 ensures no overlapping by bottom navigation) */}
-          <div className="pt-4 pb-32 text-center space-y-1.5 px-4">
+          <div className="pt-4 pb-6 text-center space-y-1.5 px-4">
             <div className="text-[11px] font-mono text-slate-500 dark:text-[#60A5FA]/80 flex items-center justify-center gap-1.5 flex-wrap">
               <Calendar size={11} className="text-[#1D72B8] dark:text-[#93C5FD] shrink-0" />
               <span>PocketNook · {APP_INKED_VERSION}</span>

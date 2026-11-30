@@ -64,7 +64,7 @@ export default function Header({
   const isCurrentMonthSelected = !selectedMonth || selectedMonth === currentCalendarMonth;
 
   return (
-    <header className="px-4 sm:px-5 pt-3.5 pb-2 relative transition-colors bg-transparent">
+    <header className="px-4 pt-3.5 pb-2 relative transition-colors bg-transparent">
       {/* HOME HEADER: Finora Video Top Bar (Brand + Month Pill on Left | Circular Glass Controls on Right) */}
       {activeTab === 'home' ? (
         <div className="flex items-center justify-between gap-2">

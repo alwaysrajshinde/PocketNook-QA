@@ -149,7 +149,7 @@ export default function Home({
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-8">
+    <div className="space-y-5 pb-6">
       {/* Clean 2-Column Finora + Reference Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (7 cols): Dark Matte Hero + Weekly Spending + Recent Transactions */}

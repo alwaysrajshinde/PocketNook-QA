@@ -141,7 +141,7 @@ export default function AndroidHome({
   const isOverBudget = budget > 0 && remaining_budget < 0;
 
   return (
-    <div className="space-y-4 px-4 pb-28 pt-1">
+    <div className="space-y-4 px-4 pb-4 pt-1">
       {/* ========================================================
           1. DARK MATTE HERO CARD (Finora Video Signature Card)
          ======================================================== */}

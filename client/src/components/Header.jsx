@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Calendar, ChevronDown, Bell, CheckCircle2, Sun, Moon, LogOut, User,
-  Upload, FileSpreadsheet, Download, Search, X, Settings as SettingsIcon
+  Search, X, Settings as SettingsIcon
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';

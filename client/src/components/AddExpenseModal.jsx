@@ -18,7 +18,6 @@ export default function AddExpenseModal({
   onSaveAnotherSuccess
 }) {
   const { t } = useLanguage();
-  if (!isOpen) return null;
 
   const [isRefund, setIsRefund] = useState(editingTransaction ? Boolean(editingTransaction.is_refund) : false);
   const [amount, setAmount] = useState(editingTransaction ? String(Math.abs(editingTransaction.amount)) : '');
@@ -101,6 +100,8 @@ export default function AddExpenseModal({
       (c.name || '').toLowerCase().includes(searchCat.toLowerCase())
     );
   }, [activeCategories, searchCat]);
+
+  if (!isOpen) return null;
 
   const handleQuickAddAmount = (addVal) => {
     const current = parseFloat(amount) || 0;

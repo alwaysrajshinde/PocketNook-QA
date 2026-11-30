@@ -754,34 +754,6 @@ export default function Settings({
             )}
           </div>
 
-          {/* Desktop Account / Settings Segmented Pill Switch */}
-          {filteredSettingsItems === null && (
-            <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs">
-              {[
-                { id: 'account', label: t('account', 'Account'), icon: User },
-                { id: 'settings', label: t('settings', 'Settings'), icon: Sliders }
-              ].map((tab) => {
-                const TabIcon = tab.icon;
-                const isActive = moreTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setMoreTab(tab.id)}
-                    className={`px-5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#1D72B8] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <TabIcon size={14} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           {filteredSettingsItems !== null ? (
             renderSearchResults()
           ) : (

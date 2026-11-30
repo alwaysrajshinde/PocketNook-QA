@@ -447,16 +447,11 @@ function MainApp() {
   };
 
   const handleSidebarTabChange = (tabId) => {
-    if (tabId === 'categories') {
-      handleNavigate({ tab: 'settings', section: 'categories' });
-    } else if (tabId === 'budget') {
-      handleNavigate({ tab: 'settings', section: 'budget' });
-    } else if (tabId === 'import_export') {
-      setIsImportModalOpen(true);
-    } else if (tabId === 'backup_restore') {
-      handleNavigate({ tab: 'settings', section: 'data' });
-    } else if (tabId === 'settings') {
-      handleNavigate({ tab: 'settings', section: null });
+    setSettingsSearch('');
+    if (tabId === 'account') {
+      handleNavigate({ tab: 'settings', section: 'account' });
+    } else if (tabId === 'app-settings' || tabId === 'settings') {
+      handleNavigate({ tab: 'settings', section: 'app-settings' });
     } else {
       handleNavigate({ tab: tabId, section: null });
     }
@@ -606,7 +601,7 @@ function MainApp() {
           {/* Left Windows Sidebar with 9 navigation items and Raj Shinde profile footer */}
           <div className="flex-shrink-0">
             <WindowsSidebar
-              activeTab={activeTab === 'settings' ? settingsSection : activeTab}
+              activeTab={activeTab === 'settings' ? (settingsSection === 'app-settings' ? 'app-settings' : 'account') : activeTab}
               onTabChange={handleSidebarTabChange}
               onOpenAddExpense={() => openAddModal(null)}
               userName={settings.user_name || user?.name || 'User'}
@@ -651,30 +646,22 @@ function MainApp() {
               </div>
             )}
 
-            {/* Windows Header Bar (Matching Purple Expense Tracker Dashboard.png) */}
-            <div className="px-5 sm:px-7 pt-5">
+            {/* Minimal Web Header Bar */}
+            <div className="px-6 pt-5 max-w-6xl mx-auto w-full">
               <WindowsHeader
                 userName={settings.user_name || user?.name || 'User'}
-                userEmail={settings.user_email || user?.email || ''}
                 selectedMonth={selectedMonth}
                 availableMonths={availableMonths}
                 onSelectMonth={setSelectedMonth}
                 onOpenNotifications={openNotificationsModal}
-                onOpenProfile={() => {
-                  handleNavigate({ tab: 'settings', section: 'profile' });
-                }}
-                onLogout={handleLogout}
                 hasUnreadNotifications={hasUnreadNotifs}
-                onRefresh={handleRefreshAll}
                 activeTab={activeTab}
-                authProvider={user?.providerId || 'password'}
-                emailVerified={Boolean(user?.emailVerified || user?.isGoogleUser)}
-                onResendVerification={handleResendVerification}
+                settingsSection={settingsSection}
               />
             </div>
 
             {/* Main Desktop Views */}
-            <main className="flex-1 px-5 sm:px-7 py-4 pb-8">
+            <main className="flex-1 px-6 py-4 pb-10 max-w-6xl mx-auto w-full">
               <div key={activeTab} className="page-enter">
                 {activeTab === 'home' && (
                   <Home

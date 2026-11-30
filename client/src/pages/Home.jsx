@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Calendar, Plus, ChevronRight, Receipt, RotateCcw,
-  FileText, Eye, EyeOff, Wallet, Zap
-} from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Zap } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
-import CustomDropdown from '../components/CustomDropdown';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import useCountUp from '../hooks/useCountUp';
@@ -19,7 +15,6 @@ const DEFAULT_CHIPS = [
 
 export default function Home({
   dashboardData,
-  categories = [],
   selectedMonth,
   onQuickAddExpense,
   onViewAllCategories,
@@ -28,14 +23,6 @@ export default function Home({
 }) {
   const { showToast } = useToast();
   const { t } = useLanguage();
-
-  const [quickAmount, setQuickAmount] = useState('');
-  const [quickCategory, setQuickCategory] = useState(categories[0]?.name || 'Food & Dining');
-  const [quickDate, setQuickDate] = useState(dashboardData?.today_date || new Date().toISOString().slice(0, 10));
-  const [quickDesc, setQuickDesc] = useState('');
-  const [quickIsRefund, setQuickIsRefund] = useState(false);
-  const [quickSaving, setQuickSaving] = useState(false);
-  const [quickSuccess, setQuickSuccess] = useState(false);
 
   const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520);
   const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560);
@@ -134,40 +121,11 @@ export default function Home({
   const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
   const dailySafePace = budget > 0 && remaining_budget > 0 ? Math.round(remaining_budget / daysLeft) : 0;
 
-  const handleQuickSubmit = async (e) => {
-    e.preventDefault();
-    if (!quickAmount || isNaN(parseFloat(quickAmount)) || parseFloat(quickAmount) <= 0) {
-      showToast('Please enter a valid amount', 'warning');
-      return;
-    }
-
-    try {
-      setQuickSaving(true);
-      await onQuickAddExpense({
-        amount: parseFloat(quickAmount),
-        category: quickCategory,
-        payment_mode: 'UPI',
-        date: quickDate,
-        description: quickDesc,
-        is_refund: quickIsRefund
-      });
-      setQuickAmount('');
-      setQuickDesc('');
-      setQuickSuccess(true);
-      showToast('Transaction added successfully', 'success');
-      setTimeout(() => setQuickSuccess(false), 2000);
-    } catch (err) {
-      showToast(err.message || 'Failed to add transaction', 'error');
-    } finally {
-      setQuickSaving(false);
-    }
-  };
-
   return (
     <div className="space-y-5 pb-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN (7 cols): Reference Clean Stack + PocketNook Touch */}
-        <div className="lg:col-span-7 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (6 cols): Atmospheric Hero + Money-Card + Today/Week */}
+        <div className="lg:col-span-6 space-y-4">
           {/* 1. Open Atmospheric Hero + Daily Safe-Pace Pill */}
           <section className="soft-blue-atmosphere rounded-3xl p-6 border border-slate-200/70 dark:border-white/10 text-center space-y-2">
             <div className="inline-flex items-center justify-center gap-1.5">
@@ -305,9 +263,34 @@ export default function Home({
               <span className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums">{maskAmount(week_spent)}</span>
             </div>
           </div>
+        </div>
 
-          {/* 4. Where Your Money Went (Top Spending Categories Insight) */}
-          <section className="space-y-2.5 pt-1">
+        {/* RIGHT COLUMN (6 cols): Slim 1-Tap Speed Chips + Where Your Money Went */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* Slim 1-Tap Speed Chips Strip */}
+          <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
+            <div className="w-7 h-7 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-blue-400 shadow-xs" title="1-Tap Quick Log">
+              <Zap size={12} strokeWidth={2.4} />
+            </div>
+            {speedChips.slice(0, 5).map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                disabled={Boolean(loggingChipId)}
+                onClick={() => handleQuickChip(chip)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-xs font-semibold text-[#0B1220] dark:text-white shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all"
+              >
+                <span className="text-xs">{chip.icon}</span>
+                <span>{chip.label}</span>
+                <span className="text-[11px] font-bold text-[#1D72B8] dark:text-blue-400 tabular-nums">
+                  {loggingChipId === chip.id ? '...' : formatCurrency(chip.amount)}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Where Your Money Went (Top Spending Categories Insight) */}
+          <section className="space-y-2.5">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-sm font-bold text-[#0B1220] dark:text-white">
                 {t('topCategories', 'Where Your Money Went')}
@@ -365,121 +348,6 @@ export default function Home({
               </div>
             )}
           </section>
-        </div>
-
-        {/* RIGHT COLUMN (5 cols): Slim Speed Chips + Quick Add */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* Slim 1-Tap Speed Chips Strip */}
-          <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
-            <div className="w-7 h-7 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-blue-400 shadow-xs" title="1-Tap Quick Log">
-              <Zap size={12} strokeWidth={2.4} />
-            </div>
-            {speedChips.slice(0, 5).map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                disabled={Boolean(loggingChipId)}
-                onClick={() => handleQuickChip(chip)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-xs font-semibold text-[#0B1220] dark:text-white shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all"
-              >
-                <span className="text-xs">{chip.icon}</span>
-                <span>{chip.label}</span>
-                <span className="text-[11px] font-bold text-[#1D72B8] dark:text-blue-400 tabular-nums">
-                  {loggingChipId === chip.id ? '...' : formatCurrency(chip.amount)}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/* Quick Add */}
-          <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0B1220] dark:text-white">Quick Add</h3>
-              <div className="flex bg-slate-100 dark:bg-white/10 p-0.5 rounded-full text-[11px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setQuickIsRefund(false)}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    !quickIsRefund ? 'bg-[#1D72B8] text-white' : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  <Receipt size={12} />
-                  <span>Expense</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setQuickIsRefund(true)}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    quickIsRefund ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  <RotateCcw size={12} />
-                  <span>Income</span>
-                </button>
-              </div>
-            </div>
-
-            <form onSubmit={handleQuickSubmit} className="space-y-3">
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400">₹</span>
-                <input
-                  type="number"
-                  step="any"
-                  min="0.01"
-                  required
-                  placeholder="0"
-                  value={quickAmount}
-                  onChange={(e) => setQuickAmount(e.target.value)}
-                  className="w-full pl-8 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40 tabular-nums"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <CustomDropdown
-                  value={quickCategory}
-                  onChange={(val) => setQuickCategory(val)}
-                  options={categories.map((c) => ({
-                    value: c.name,
-                    label: c.name,
-                    color: c.color
-                  }))}
-                  searchable={true}
-                  placeholder="Category"
-                  className="w-full"
-                />
-                <div className="relative">
-                  <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <input
-                    type="date"
-                    required
-                    value={quickDate}
-                    onChange={(e) => setQuickDate(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
-                  />
-                </div>
-              </div>
-
-              <div className="relative">
-                <FileText size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Note (optional)"
-                  value={quickDesc}
-                  onChange={(e) => setQuickDesc(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={quickSaving}
-                className="w-full py-2.5 px-6 rounded-full bg-[#1D72B8] hover:bg-[#19629E] text-white font-semibold text-xs shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Plus size={15} strokeWidth={2.5} />
-                <span>{quickSaving ? 'Saving...' : quickSuccess ? '✓ Saved' : 'Save Transaction'}</span>
-              </button>
-            </form>
-          </div>
         </div>
       </div>
     </div>

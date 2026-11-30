@@ -1,137 +1,147 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
-import { Target, X, RefreshCw } from 'lucide-react';
+import { X } from 'lucide-react';
 
 /**
- * Direct Monthly Target Budget popup opened from the Remaining Budget card.
+ * Expanded Money-Card popup displayed over a blurred backdrop when tapping
+ * the Remaining Budget card on Overview.
  */
 export default function BudgetModal({
   isOpen,
   onClose,
-  currentBudget = 0,
+  dashboardData,
   selectedMonth,
-  currency = '₹',
-  formatCurrency,
-  onSave
+  formatCurrency
 }) {
-  const [budgetVal, setBudgetVal] = useState(currentBudget ? String(currentBudget) : '');
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setBudgetVal(currentBudget ? String(currentBudget) : '');
-    }
-  }, [isOpen, currentBudget]);
-
   if (!isOpen) return null;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const numeric = parseFloat(budgetVal);
-    if (Number.isNaN(numeric) || numeric < 0) return;
-    setSaving(true);
-    try {
-      await onSave(numeric);
-      onClose();
-    } finally {
-      setSaving(false);
-    }
-  };
+  const budget = Number(dashboardData?.budget || 0);
+  const spent = Number(dashboardData?.total_spent || 0);
+  const remaining = budget - spent;
+  const isOverBudget = budget > 0 && remaining < 0;
+  const percentSpentVal = budget > 0 ? Math.round((spent / budget) * 1000) / 10 : 0;
+  const percentLeftVal = Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10);
+
+  // Daily safe pace for remaining days in the current month
+  const now = new Date();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+  const safePerDay = budget > 0 ? Math.max(0, remaining / daysLeft) : 0;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/55 backdrop-blur-md animate-fade-in"
       style={{ touchAction: 'none' }}
+      onClick={onClose}
     >
-      <div className="fixed inset-0" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Monthly Target Budget"
-        className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto"
-        style={{ overscrollBehavior: 'contain' }}
+        aria-label="Budget Card Details"
+        onClick={(e) => e.stopPropagation()}
+        className="relative overflow-hidden w-full max-w-sm rounded-[26px] p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/20 dark:border-white/90 shadow-[0_24px_60px_-12px_rgba(11,18,32,0.7)] space-y-5 animate-scale-in"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-              <Target size={18} />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Monthly Target Budget
-              </h3>
-              <p className="text-xs text-slate-400">
-                Set your spending ceiling for {selectedMonth || 'this month'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        </div>
+        {/* Subtle metallic sheen */}
+        <div className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-white/15 dark:bg-[#1D72B8]/15 blur-2xl" />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-              Monthly Budget Amount ({currency})
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#1D72B8] dark:text-[#93C5FD]">
-                {currency}
+        {/* Top Row: EMV Chip + Brand + Status + Close */}
+        <div className="relative flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-6 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500/90 border border-white/30 shadow-inner flex items-center justify-center flex-shrink-0">
+              <div className="w-4 h-3 border border-amber-700/35 rounded-[2px]" />
+            </div>
+            <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-white/75 dark:text-[#0B1220]/65 truncate">
+              {budget > 0 ? 'Remaining Budget' : 'Monthly Budget'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            {budget > 0 && (
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                isOverBudget
+                  ? 'bg-rose-500/25 text-rose-200 dark:bg-rose-500/15 dark:text-rose-700'
+                  : percentSpentVal >= 80
+                  ? 'bg-amber-400/25 text-amber-100 dark:bg-amber-500/15 dark:text-amber-700'
+                  : 'bg-emerald-400/20 text-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-700'
+              }`}>
+                {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
               </span>
-              <input
-                type="number"
-                min="0"
-                step="500"
-                value={budgetVal}
-                onChange={(e) => setBudgetVal(e.target.value)}
-                placeholder="12000"
-                autoFocus
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 pt-1">
-            {[10000, 15000, 20000, 25000, 30000].map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                onClick={() => setBudgetVal(String(amt))}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                  parseFloat(budgetVal) === amt
-                    ? 'bg-[#1D72B8] text-white border-[#1D72B8]'
-                    : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#1D72B8] hover:text-white hover:border-[#1D72B8]'
-                }`}
-              >
-                {formatCurrency ? formatCurrency(amt) : `${currency}${amt}`}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-3">
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
+              aria-label="Close dialog"
+              className="w-7 h-7 rounded-full bg-white/15 dark:bg-[#0B1220]/10 hover:bg-white/25 dark:hover:bg-[#0B1220]/20 flex items-center justify-center text-white dark:text-[#0B1220] transition-colors cursor-pointer"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#19629E] text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              {saving && <RefreshCw size={12} className="animate-spin" />}
-              <span>Save Budget</span>
+              <X size={14} />
             </button>
           </div>
-        </form>
+        </div>
+
+        {/* Balance Hero */}
+        <div className="relative space-y-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className={`text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums ${
+              isOverBudget ? 'text-rose-300 dark:text-rose-600' : 'text-white dark:text-[#0B1220]'
+            }`}>
+              {budget > 0
+                ? (isOverBudget ? `-${formatCurrency(Math.abs(remaining))}` : formatCurrency(remaining))
+                : 'No Limit Set'}
+            </span>
+            {budget > 0 && (
+              <span className="text-xs font-semibold text-white/70 dark:text-[#0B1220]/60 tabular-nums">
+                / {formatCurrency(budget)}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] font-mono tracking-wider text-white/60 dark:text-[#0B1220]/55">
+            •••• {selectedMonth || 'BUDGET'}
+          </p>
+        </div>
+
+        {/* Progress Bar */}
+        {budget > 0 && (
+          <div className="relative space-y-1.5">
+            <div className="w-full h-2 rounded-full bg-white/15 dark:bg-[#0B1220]/12 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  percentSpentVal >= 100
+                    ? 'bg-rose-400 dark:bg-rose-500'
+                    : percentSpentVal >= 80
+                    ? 'bg-amber-300 dark:bg-amber-500'
+                    : 'bg-sky-300 dark:bg-[#1D72B8]'
+                }`}
+                style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-semibold text-white/75 dark:text-[#0B1220]/65 tabular-nums">
+              <span>{percentSpentVal}% used</span>
+              <span>{percentLeftVal}% left</span>
+            </div>
+          </div>
+        )}
+
+        {/* Card Breakdown Strip */}
+        <div className="relative grid grid-cols-3 gap-2 rounded-2xl bg-white/10 dark:bg-[#0B1220]/8 border border-white/10 dark:border-[#0B1220]/10 p-3">
+          <div>
+            <span className="text-[10px] text-white/65 dark:text-[#0B1220]/60 block">Spent</span>
+            <span className="text-xs font-bold tabular-nums mt-0.5 block truncate">
+              {formatCurrency(spent)}
+            </span>
+          </div>
+          <div>
+            <span className="text-[10px] text-white/65 dark:text-[#0B1220]/60 block">Limit</span>
+            <span className="text-xs font-bold tabular-nums mt-0.5 block truncate">
+              {budget > 0 ? formatCurrency(budget) : '—'}
+            </span>
+          </div>
+          <div>
+            <span className="text-[10px] text-white/65 dark:text-[#0B1220]/60 block">Safe / Day</span>
+            <span className="text-xs font-bold tabular-nums mt-0.5 block truncate">
+              {budget > 0 ? formatCurrency(Math.round(safePerDay)) : '—'}
+            </span>
+          </div>
+        </div>
       </div>
     </div>,
     document.body

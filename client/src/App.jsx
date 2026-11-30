@@ -973,19 +973,13 @@ function MainApp() {
         currency={settings?.currency || '₹'}
       />
 
-      {/* Global Monthly Budget Popup (opened directly from Remaining Budget card) */}
+      {/* Expanded Money-Card Popup (opened over blurred backdrop from Remaining Budget card) */}
       <BudgetModal
         isOpen={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
-        currentBudget={dashboardData?.budget || settings?.monthly_budget || 0}
+        dashboardData={dashboardData}
         selectedMonth={selectedMonth}
-        currency={settings?.currency || '₹'}
         formatCurrency={formatCurrency}
-        onSave={async (newBudgetAmt) => {
-          await api.updateBudget(selectedMonth, newBudgetAmt);
-          loadMonthData(selectedMonth);
-          showToast(`Monthly budget set to ${formatCurrency(newBudgetAmt)}`, 'success');
-        }}
       />
 
       {/* Global Notifications Modal */}

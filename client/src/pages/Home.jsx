@@ -7,6 +7,7 @@ import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
+import useCountUp from '../hooks/useCountUp';
 
 const DEFAULT_CHIPS = [
   { id: 'sc_chai', label: 'Chai', icon: '☕', amount: 20, category: 'Food & Dining', paymentMode: 'UPI' },
@@ -35,6 +36,9 @@ export default function Home({
   const [quickIsRefund, setQuickIsRefund] = useState(false);
   const [quickSaving, setQuickSaving] = useState(false);
   const [quickSuccess, setQuickSuccess] = useState(false);
+
+  const animatedTotalSpent = useCountUp(dashboardData?.total_spent || 0, 520);
+  const animatedRemainingBudget = useCountUp(Math.abs(dashboardData?.remaining_budget || 0), 560);
   const [loggingChipId, setLoggingChipId] = useState(null);
 
   const [hideAmounts, setHideAmounts] = useState(() => {
@@ -182,7 +186,7 @@ export default function Home({
             </div>
 
             <div className="text-4xl sm:text-5xl font-extrabold text-[#0B1220] dark:text-white tracking-tight tabular-nums">
-              {maskAmount(total_spent)}
+              {maskAmount(animatedTotalSpent)}
             </div>
 
             <div>
@@ -250,7 +254,7 @@ export default function Home({
                 isOverBudget ? 'text-rose-300 dark:text-rose-600' : 'text-white dark:text-[#0B1220]'
               }`}>
                 {budget > 0
-                  ? (isOverBudget ? `-${maskAmount(Math.abs(remaining_budget))}` : maskAmount(remaining_budget))
+                  ? (isOverBudget ? `-${maskAmount(animatedRemainingBudget)}` : maskAmount(animatedRemainingBudget))
                   : 'Set Budget'}
               </span>
               {budget > 0 && (

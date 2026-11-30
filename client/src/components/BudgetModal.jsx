@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
 
 /**
- * Expanded Money-Card popup displayed over a blurred backdrop when tapping
- * the Remaining Budget card on Overview.
+ * Expanded Money-Card popup displayed over a blurred backdrop with smooth
+ * open/close transitions when tapping the Remaining Budget card on Overview.
  */
 export default function BudgetModal({
   isOpen,
@@ -13,7 +12,44 @@ export default function BudgetModal({
   selectedMonth,
   formatCurrency
 }) {
-  if (!isOpen) return null;
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isVisible, setIsVisible] = useState(false);
+
+  const handleDismiss = useCallback(() => {
+    setIsVisible(false);
+    setTimeout(() => {
+      onClose();
+    }, 220);
+  }, [onClose]);
+
+  useEffect(() => {
+    let rafId;
+    let timerId;
+    if (isOpen) {
+      setShouldRender(true);
+      rafId = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setIsVisible(true));
+      });
+    } else {
+      setIsVisible(false);
+      timerId = setTimeout(() => setShouldRender(false), 220);
+    }
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!shouldRender) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleDismiss();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [shouldRender, handleDismiss]);
+
+  if (!shouldRender) return null;
 
   const budget = Number(dashboardData?.budget || 0);
   const spent = Number(dashboardData?.total_spent || 0);
@@ -30,21 +66,31 @@ export default function BudgetModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/55 backdrop-blur-md animate-fade-in"
+      data-testid="budget-card-backdrop"
+      onClick={handleDismiss}
       style={{ touchAction: 'none' }}
-      onClick={onClose}
+      className={`fixed inset-0 z-50 flex items-center justify-center p-5 transition-all duration-200 ease-out ${
+        isVisible
+          ? 'bg-slate-950/55 backdrop-blur-md opacity-100'
+          : 'bg-slate-950/0 backdrop-blur-none opacity-0'
+      }`}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Budget Card Details"
         onClick={(e) => e.stopPropagation()}
-        className="relative overflow-hidden w-full max-w-sm rounded-[26px] p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/20 dark:border-white/90 shadow-[0_24px_60px_-12px_rgba(11,18,32,0.7)] space-y-5 animate-scale-in"
+        style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+        className={`relative overflow-hidden w-full max-w-sm rounded-[26px] p-6 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D5E9E] dark:from-[#F2F6FC] dark:via-[#E3ECF8] dark:to-[#CFE0F5] text-white dark:text-[#0B1220] border border-white/20 dark:border-white/90 shadow-[0_24px_60px_-12px_rgba(11,18,32,0.7)] space-y-5 transition-all duration-250 ${
+          isVisible
+            ? 'opacity-100 scale-100 translate-y-0'
+            : 'opacity-0 scale-95 translate-y-3'
+        }`}
       >
         {/* Subtle metallic sheen */}
         <div className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-white/15 dark:bg-[#1D72B8]/15 blur-2xl" />
 
-        {/* Top Row: EMV Chip + Brand + Status + Close */}
+        {/* Top Row: EMV Chip + Brand + Status */}
         <div className="relative flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-6 rounded-md bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500/90 border border-white/30 shadow-inner flex items-center justify-center flex-shrink-0">
@@ -55,27 +101,17 @@ export default function BudgetModal({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {budget > 0 && (
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                isOverBudget
-                  ? 'bg-rose-500/25 text-rose-200 dark:bg-rose-500/15 dark:text-rose-700'
-                  : percentSpentVal >= 80
-                  ? 'bg-amber-400/25 text-amber-100 dark:bg-amber-500/15 dark:text-amber-700'
-                  : 'bg-emerald-400/20 text-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-700'
-              }`}>
-                {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close dialog"
-              className="w-7 h-7 rounded-full bg-white/15 dark:bg-[#0B1220]/10 hover:bg-white/25 dark:hover:bg-[#0B1220]/20 flex items-center justify-center text-white dark:text-[#0B1220] transition-colors cursor-pointer"
-            >
-              <X size={14} />
-            </button>
-          </div>
+          {budget > 0 && (
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0 ${
+              isOverBudget
+                ? 'bg-rose-500/25 text-rose-200 dark:bg-rose-500/15 dark:text-rose-700'
+                : percentSpentVal >= 80
+                ? 'bg-amber-400/25 text-amber-100 dark:bg-amber-500/15 dark:text-amber-700'
+                : 'bg-emerald-400/20 text-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-700'
+            }`}>
+              {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
+            </span>
+          )}
         </div>
 
         {/* Balance Hero */}

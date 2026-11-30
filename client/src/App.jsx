@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import WindowsSidebar from './components/WindowsSidebar';
 import WindowsHeader from './components/WindowsHeader';
 import Header from './components/Header';
@@ -212,6 +212,9 @@ function MainApp() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [budgetCardRect, setBudgetCardRect] = useState(null);
+  const [tabSlideDir, setTabSlideDir] = useState(null);
+  const [swipeDragX, setSwipeDragX] = useState(0);
+  const swipeStateRef = useRef({ active: false, locked: null, startX: 0, startY: 0, startTime: 0, dx: 0 });
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [prefillAddDate, setPrefillAddDate] = useState(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -495,6 +498,100 @@ function MainApp() {
     } catch (err) {
       console.warn('Delete transaction error:', err);
       throw err; // Allow caller (Transactions.jsx) to catch and rollback state
+    }
+  };
+
+  const MOBILE_TAB_ORDER = ['home', 'transactions', 'reports', 'settings'];
+
+  const isAnyOverlayOpen = Boolean(
+    isAddModalOpen || isBudgetModalOpen || isNotificationsOpen ||
+    isImportModalOpen || isImportHistoryOpen || isSmsParserOpen ||
+    isReceiptScannerOpen || isRecurringModalOpen || showWelcomeOverlay ||
+    isOnboardingTourOpen || isReleaseNotesOpen
+  );
+
+  const isHorizontallyScrollable = (target) => {
+    let el = target;
+    while (el && el !== document.body) {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return true;
+      if (el.getAttribute && el.getAttribute('role') === 'slider') return true;
+      if (el.scrollWidth > el.clientWidth + 4) {
+        const style = window.getComputedStyle(el);
+        if (style.overflowX === 'auto' || style.overflowX === 'scroll') return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const handleTabTouchStart = (e) => {
+    if (isAnyOverlayOpen || (activeTab === 'settings' && settingsSection === 'app-settings')) return;
+    if (e.touches.length !== 1 || isHorizontallyScrollable(e.target)) return;
+    const t = e.touches[0];
+    swipeStateRef.current = {
+      active: true,
+      locked: null,
+      startX: t.clientX,
+      startY: t.clientY,
+      startTime: Date.now(),
+      dx: 0
+    };
+  };
+
+  const handleTabTouchMove = (e) => {
+    const st = swipeStateRef.current;
+    if (!st.active || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - st.startX;
+    const dy = t.clientY - st.startY;
+
+    if (st.locked === null) {
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.35) {
+        st.locked = 'x';
+      } else {
+        st.locked = 'y';
+        st.active = false;
+        setSwipeDragX(0);
+        return;
+      }
+    }
+
+    if (st.locked === 'x') {
+      st.dx = dx;
+      const idx = MOBILE_TAB_ORDER.indexOf(activeTab);
+      const atLeftEdge = idx <= 0 && dx > 0;
+      const atRightEdge = idx >= MOBILE_TAB_ORDER.length - 1 && dx < 0;
+      const damped = (atLeftEdge || atRightEdge) ? dx * 0.12 : Math.max(-72, Math.min(72, dx * 0.32));
+      setSwipeDragX(damped);
+    }
+  };
+
+  const handleTabTouchEnd = () => {
+    const st = swipeStateRef.current;
+    setSwipeDragX(0);
+    if (!st.active || st.locked !== 'x') {
+      st.active = false;
+      return;
+    }
+    st.active = false;
+    const dt = Date.now() - st.startTime;
+    const idx = MOBILE_TAB_ORDER.indexOf(activeTab);
+    if (idx === -1) return;
+
+    const triggered = Math.abs(st.dx) >= 64 || (Math.abs(st.dx) >= 34 && dt < 240);
+    if (!triggered) return;
+
+    if (st.dx < 0 && idx < MOBILE_TAB_ORDER.length - 1) {
+      const nextTab = MOBILE_TAB_ORDER[idx + 1];
+      setTabSlideDir('left');
+      setSettingsSearch('');
+      handleNavigate({ tab: nextTab, section: nextTab === 'settings' ? 'account' : null });
+    } else if (st.dx > 0 && idx > 0) {
+      const prevTab = MOBILE_TAB_ORDER[idx - 1];
+      setTabSlideDir('right');
+      setSettingsSearch('');
+      handleNavigate({ tab: prevTab, section: prevTab === 'settings' ? 'account' : null });
     }
   };
 
@@ -797,9 +894,25 @@ function MainApp() {
             onSettingsSearchChange={setSettingsSearch}
           />
 
-          {/* Android Mobile Main Tabs */}
-          <main className="flex-1 pb-24">
-            <div key={activeTab} className="page-enter">
+          {/* Android Mobile Main Tabs (with Left/Right Swipe Navigation) */}
+          <main
+            className="flex-1 pb-24 overflow-x-hidden"
+            onTouchStart={handleTabTouchStart}
+            onTouchMove={handleTabTouchMove}
+            onTouchEnd={handleTabTouchEnd}
+            onTouchCancel={handleTabTouchEnd}
+          >
+            <div
+              key={activeTab}
+              style={swipeDragX !== 0 ? { transform: `translate3d(${swipeDragX.toFixed(1)}px, 0, 0)`, transition: 'none' } : undefined}
+              className={
+                tabSlideDir === 'left'
+                  ? 'page-slide-left'
+                  : tabSlideDir === 'right'
+                  ? 'page-slide-right'
+                  : 'page-enter'
+              }
+            >
               {activeTab === 'home' && (
                 <AndroidHome
                   dashboardData={dashboardData}
@@ -955,6 +1068,13 @@ function MainApp() {
           <Navbar
             activeTab={activeTab === 'not_found' ? 'home' : (activeTab === 'settings' && settingsSection === 'app-settings' ? 'app-settings' : activeTab)}
             onTabChange={(tab) => {
+              const curIdx = MOBILE_TAB_ORDER.indexOf(activeTab);
+              const nextIdx = MOBILE_TAB_ORDER.indexOf(tab);
+              if (curIdx !== -1 && nextIdx !== -1 && curIdx !== nextIdx) {
+                setTabSlideDir(nextIdx > curIdx ? 'left' : 'right');
+              } else {
+                setTabSlideDir(null);
+              }
               setSettingsSearch('');
               handleNavigate({ tab, section: tab === 'settings' ? 'account' : null });
             }}

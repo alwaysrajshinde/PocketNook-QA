@@ -293,6 +293,26 @@ html.theme-dark .dark-matte-card .bg-white\/10 {
   will-change: opacity;
 }
 
+@keyframes pageSlideFromRight {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pageSlideFromLeft {
+  from { opacity: 0; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.page-slide-left {
+  animation: pageSlideFromRight 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.page-slide-right {
+  animation: pageSlideFromLeft 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
 /* 2. Fade In & Fade Out (Overlays, Badges, Chips) */
 @keyframes fadeIn {
   from { opacity: 0; }

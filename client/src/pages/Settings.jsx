@@ -744,10 +744,10 @@ export default function Settings({
             renderSearchResults()
           ) : (
             <>
-          {/* 2. Full-Width Hero Profile & Account Banner */}
+          {/* 2. Finora-Style Dark Matte Profile Banner (Desktop) */}
           <div
             id="desktop-section-profile"
-            className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-blue-500/15 shadow-sm transition-all hover:border-blue-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            className="dark-matte-card p-6 rounded-3xl text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
           >
             <div className="flex items-center gap-4">
               {/* Vibrant Avatar Circle */}
@@ -762,7 +762,7 @@ export default function Settings({
                     value={userNameVal}
                     onChange={(e) => setUserNameVal(e.target.value)}
                     placeholder="Raj Kumar"
-                    className="font-extrabold text-lg text-slate-900 dark:text-white bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-white/20 focus:border-[#1D72B8] focus:outline-none transition-colors"
+                    className="font-extrabold text-lg text-white bg-transparent border-b border-transparent hover:border-white/30 focus:border-blue-400 focus:outline-none transition-colors"
                   />
                   <span className="text-xs text-slate-400 font-normal">✎</span>
                 </div>
@@ -1619,9 +1619,9 @@ export default function Settings({
             renderSearchResults()
           ) : (
             <>
-          {/* 2. Finora-Style Profile Hero + Two Dark Matte Stat Cards */}
-          <div className="space-y-3">
-            <div className="rounded-3xl bg-gradient-to-b from-[#DCEBFB]/75 via-white to-white dark:from-[#13223d] dark:via-[#111B2E] dark:to-[#111B2E] border border-slate-200/80 dark:border-white/10 p-5 text-center space-y-3 shadow-xs">
+          {/* 2. Finora-Style Floating Atmospheric Profile Hero (NO outer box!) */}
+          <div className="space-y-4">
+            <div className="pt-2 pb-1 text-center space-y-2.5">
               <div
                 onClick={() => setActiveModal('profile')}
                 role="button"
@@ -1629,14 +1629,14 @@ export default function Settings({
                 data-testid="mobile-profile-card"
                 className="cursor-pointer group space-y-2"
               >
-                <div className="w-16 h-16 mx-auto rounded-full bg-[#1D72B8] text-white font-extrabold text-2xl flex items-center justify-center shadow-md shadow-blue-900/20 ring-4 ring-white dark:ring-[#111B2E]">
+                <div className="w-16 h-16 mx-auto rounded-full bg-[#1D72B8] text-white font-extrabold text-2xl flex items-center justify-center shadow-md shadow-blue-900/20 ring-4 ring-white/80 dark:ring-[#0B1220]">
                   {userInitial}
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] transition-colors">
+                  <h2 className="text-lg font-extrabold text-[#0B1220] dark:text-white group-hover:text-[#1D72B8] transition-colors">
                     {userNameVal || 'Raj Kumar'}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {user?.email || 'raj@example.com'}
                   </p>
                 </div>
@@ -1644,8 +1644,8 @@ export default function Settings({
 
               <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {isEmailVerified ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    <Check size={11} strokeWidth={3} />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40">
+                    <Check size={10} strokeWidth={3} />
                     <span>{t('verified', 'Verified')}</span>
                   </span>
                 ) : (
@@ -1656,7 +1656,7 @@ export default function Settings({
                       handleCheckVerification();
                     }}
                     disabled={checkingVerification}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 active:scale-95 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
                   >
                     {checkingVerification ? <RefreshCw size={10} className="animate-spin" /> : <ShieldCheck size={10} />}
                     <span>{t('unverified', 'Unverified')} · {t('tapToCheck', 'Tap to check')}</span>
@@ -1664,52 +1664,52 @@ export default function Settings({
                 )}
 
                 {syncState.status === 'syncing' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-blue-950/50 text-[#1D72B8] dark:text-blue-300">
                     <RefreshCw size={10} className="animate-spin" />
                     <span>Syncing</span>
                   </span>
                 ) : !syncState.isOnline ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
                     <WifiOff size={10} />
                     <span>Offline</span>
                   </span>
                 ) : syncState.pendingCount > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-blue-950/50 text-[#1D72B8] dark:text-blue-300">
                     <span>{syncState.pendingCount} pending</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Synced</span>
                   </span>
                 )}
               </div>
 
               {/* Two Side-by-Side Dark Matte Stat Cards (Finora 00:50 Style) */}
-              <div className="grid grid-cols-2 gap-2.5 pt-1 text-left">
+              <div className="grid grid-cols-2 gap-2.5 pt-2 text-left">
                 <button
                   type="button"
                   onClick={() => setActiveModal('budget')}
-                  className="dark-matte-card rounded-2xl p-3 text-white cursor-pointer hover:opacity-95 transition-opacity"
+                  className="dark-matte-card rounded-2xl p-3.5 text-white cursor-pointer hover:opacity-95 transition-opacity"
                 >
-                  <span className="text-[10px] text-slate-300 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-300 flex items-center justify-between">
                     <span>Monthly Budget</span>
-                    <ChevronRight size={12} className="text-slate-400" />
+                    <ChevronRight size={13} className="text-slate-400" />
                   </span>
-                  <span className="text-sm font-extrabold tabular-nums mt-1 block truncate">
+                  <span className="text-base font-extrabold tabular-nums mt-1 block truncate">
                     {formatCurrency(parseFloat(budgetVal) || 0)}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal('categories')}
-                  className="dark-matte-card rounded-2xl p-3 text-white cursor-pointer hover:opacity-95 transition-opacity"
+                  className="dark-matte-card rounded-2xl p-3.5 text-white cursor-pointer hover:opacity-95 transition-opacity"
                 >
-                  <span className="text-[10px] text-slate-300 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-300 flex items-center justify-between">
                     <span>Categories</span>
-                    <ChevronRight size={12} className="text-slate-400" />
+                    <ChevronRight size={13} className="text-slate-400" />
                   </span>
-                  <span className="text-sm font-extrabold tabular-nums mt-1 block truncate">
+                  <span className="text-base font-extrabold tabular-nums mt-1 block truncate">
                     {(categories || []).filter(c => !c.archived).length} Active
                   </span>
                 </button>

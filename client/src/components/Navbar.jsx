@@ -10,7 +10,7 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
     { id: 'transactions', label: t('transactions', 'Transactions'), icon: ReceiptText },
     { id: 'add', label: t('add', 'Add'), icon: Plus, isAction: true },
     { id: 'reports', label: t('reports', 'Insights'), icon: BarChart2 },
-    { id: 'settings', label: t('more', 'More'), icon: User }
+    { id: 'settings', label: t('account', 'Account'), icon: User }
   ];
 
   return (

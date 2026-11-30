@@ -768,8 +768,12 @@ function MainApp() {
             onSelectMonth={setSelectedMonth}
             onOpenNotifications={openNotificationsModal}
             onOpenProfile={() => {
-              handleNavigate({ tab: 'settings', section: 'profile' });
+              handleNavigate({ tab: 'settings', section: 'account' });
             }}
+            onOpenAppSettings={() => {
+              handleNavigate({ tab: 'settings', section: 'app-settings' });
+            }}
+            settingsSection={settingsSection}
             onLogout={handleLogout}
             hasUnreadNotifications={hasUnreadNotifs}
             activeTab={activeTab}

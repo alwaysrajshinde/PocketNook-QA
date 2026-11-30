@@ -15,6 +15,8 @@ export default function Header({
   onSelectMonth,
   onOpenNotifications,
   onOpenProfile,
+  onOpenAppSettings,
+  settingsSection = 'account',
   onLogout,
   hasUnreadNotifications = false,
   activeTab = 'home',
@@ -72,8 +74,14 @@ export default function Header({
           <div className="relative flex-shrink-0">
             <button
               type="button"
-              onClick={() => setProfileOpen(!profileOpen)}
-              aria-label="Account & Settings"
+              onClick={() => {
+                if (onOpenAppSettings) {
+                  onOpenAppSettings();
+                } else {
+                  setProfileOpen(!profileOpen);
+                }
+              }}
+              aria-label="Settings"
               className="w-10 h-10 rounded-full bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/70 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
             >
               <SettingsIcon size={17} strokeWidth={1.8} />
@@ -222,7 +230,7 @@ export default function Header({
                 </h1>
               ) : (
                 <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
-                  {t('more', 'Profile & More')}
+                  {settingsSection === 'app-settings' ? t('settings', 'Settings') : t('account', 'Account')}
                 </h1>
               )}
             </div>

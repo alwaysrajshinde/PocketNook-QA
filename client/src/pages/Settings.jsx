@@ -374,7 +374,15 @@ export default function Settings({
   const [internalSettingsSearch, setInternalSettingsSearch] = useState('');
   const settingsSearch = externalSettingsSearch !== undefined ? externalSettingsSearch : internalSettingsSearch;
   const setSettingsSearch = externalSetSettingsSearch || setInternalSettingsSearch;
-  const [moreTab, setMoreTab] = useState('account');
+  const [moreTab, setMoreTab] = useState(initialSection === 'app-settings' ? 'settings' : 'account');
+
+  useEffect(() => {
+    if (initialSection === 'app-settings') {
+      setMoreTab('settings');
+    } else if (['account', 'profile', 'budget', 'categories', 'security'].includes(initialSection)) {
+      setMoreTab('account');
+    }
+  }, [initialSection]);
 
   const handleCreateCategory = async (e) => {
     if (e) e.preventDefault();
@@ -1665,34 +1673,6 @@ export default function Settings({
                   </button>
                 )}
               </div>
-            </div>
-          )}
-
-          {/* Mobile Account / Settings Segmented Pill Switch */}
-          {filteredSettingsItems === null && (
-            <div className="w-full bg-white/90 dark:bg-[#111B2E] p-1 rounded-full border border-slate-200/80 dark:border-white/10 flex items-center gap-1 shadow-xs">
-              {[
-                { id: 'account', label: t('account', 'Account'), icon: User },
-                { id: 'settings', label: t('settings', 'Settings'), icon: Sliders }
-              ].map((tab) => {
-                const TabIcon = tab.icon;
-                const isActive = moreTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setMoreTab(tab.id)}
-                    className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#1D72B8] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <TabIcon size={14} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
             </div>
           )}
 

@@ -1,17 +1,31 @@
-const CACHE_NAME = 'pocketnook-cache-v50';
+const CACHE_NAME = 'pocketnook-cache-v51';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon.svg',
   './icon.svg',
+  './icon-qa.svg',
   './icon-192.png',
   './icon-512.png',
   './firebase-config.js'
 ];
 
+// Resiliency helper: never let a single missing asset abort SW installation
+async function safeCacheAdd(cache, url) {
+  try {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (res && res.ok) {
+      await cache.put(url, res);
+    }
+  } catch (err) {
+    console.warn('[SW] Failed to precache:', url, err);
+  }
+}
+
 // Discover hashed Vite JS/CSS bundles from index.html so offline works on first visit
 async function precacheAppShellAndBundles(cache) {
-  await cache.addAll(STATIC_ASSETS);
+  await Promise.allSettled(STATIC_ASSETS.map((u) => safeCacheAdd(cache, u)));
   try {
     const res = await fetch('./index.html', { cache: 'no-cache' });
     if (!res || !res.ok) return;
@@ -22,7 +36,7 @@ async function precacheAppShellAndBundles(cache) {
       return raw.startsWith('./') ? raw : `./${raw.replace(/^\/+/, '')}`;
     }))];
     if (bundleUrls.length > 0) {
-      await cache.addAll(bundleUrls);
+      await Promise.allSettled(bundleUrls.map((u) => safeCacheAdd(cache, u)));
     }
   } catch (err) {
     console.warn('[SW] Bundle precache skipped:', err);
@@ -48,9 +62,8 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 // Fetch event listener: Offline-First App Shell & Assets

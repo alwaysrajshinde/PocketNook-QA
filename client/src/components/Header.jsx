@@ -48,11 +48,15 @@ export default function Header({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [profileOpen]);
 
-  const getTodayShortString = () => {
+  const getTodayLockup = () => {
     const today = new Date();
     const locale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : language === 'es' ? 'es-ES' : 'en-US';
-    return today.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    return {
+      weekday: today.toLocaleDateString(locale, { weekday: 'long' }),
+      dayMonth: today.toLocaleDateString(locale, { month: 'long', day: 'numeric' })
+    };
   };
+  const todayLockup = getTodayLockup();
 
   return (
     <header className="px-4 pt-3.5 pb-2 relative transition-colors bg-transparent">
@@ -154,13 +158,16 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Clean Open Typographic Today's Date (No Background) */}
+          {/* Center: Two-Line Editorial Date Lockup (No Background) */}
           <div
             data-testid="mobile-today-date"
-            className="inline-flex items-center justify-center px-2"
+            className="flex flex-col items-center justify-center text-center leading-none select-none"
           >
-            <span className="text-[15px] font-bold text-[#0B1220] dark:text-white tracking-tight whitespace-nowrap">
-              {getTodayShortString()}
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D72B8] dark:text-[#60A5FA]">
+              {todayLockup.weekday}
+            </span>
+            <span className="text-[17px] font-extrabold text-[#0B1220] dark:text-white tracking-tight mt-0.5 whitespace-nowrap">
+              {todayLockup.dayMonth}
             </span>
           </div>
 

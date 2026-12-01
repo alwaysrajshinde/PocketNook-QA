@@ -611,7 +611,7 @@ export default function Settings({
   const isEmailVerified = Boolean(user?.emailVerified || user?.isGoogleUser);
 
   return (
-    <div className={`transition-colors ${isDesktopScreen ? 'max-w-6xl mx-auto px-4 sm:px-6 py-4 pb-16 space-y-6' : 'space-y-6 px-3 sm:px-6 lg:px-8 py-3 pb-6 lg:pb-8 max-w-xl mx-auto'}`}>
+    <div className={`transition-colors ${isDesktopScreen ? 'max-w-6xl mx-auto px-4 sm:px-6 py-4 pb-16 space-y-6' : 'space-y-4 py-2 pb-6 w-full'}`}>
 
       {/* Global Status Banner */}
       {statusMsg && (
@@ -1687,34 +1687,50 @@ export default function Settings({
                 )}
               </div>
 
-              {/* Two Side-by-Side Dark Matte Stat Cards (Finora 00:50 Style) */}
-              <div className="grid grid-cols-2 gap-2.5 pt-2 text-left">
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('budget')}
-                  className="dark-matte-card rounded-2xl p-3.5 text-white cursor-pointer hover:opacity-95 transition-opacity"
-                >
-                  <span className="text-[11px] text-slate-300 flex items-center justify-between">
-                    <span>Monthly Budget</span>
-                    <ChevronRight size={13} className="text-slate-400" />
-                  </span>
-                  <span className="text-base font-extrabold tabular-nums mt-1 block truncate">
-                    {formatCurrency(parseFloat(budgetVal) || 0)}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('categories')}
-                  className="dark-matte-card rounded-2xl p-3.5 text-white cursor-pointer hover:opacity-95 transition-opacity"
-                >
-                  <span className="text-[11px] text-slate-300 flex items-center justify-between">
-                    <span>Categories</span>
-                    <ChevronRight size={13} className="text-slate-400" />
-                  </span>
-                  <span className="text-base font-extrabold tabular-nums mt-1 block truncate">
-                    {(categories || []).filter(c => !c.archived).length} Active
-                  </span>
-                </button>
+              {/* Vault & Sync Health Card (Meaningful Account Status + 1-Tap Sync) */}
+              <div className="dark-matte-card rounded-2xl p-4 text-white text-left space-y-3 mt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">
+                      Offline-First Vault
+                    </span>
+                    <span className="text-sm font-bold block mt-0.5 truncate">
+                      {!syncState.isOnline
+                        ? 'Working Offline · Changes Saved Locally'
+                        : syncState.pendingCount > 0
+                        ? `${syncState.pendingCount} Pending Sync`
+                        : 'All Records Synced'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!syncState.isOnline || syncState.status === 'syncing'}
+                    onClick={() => syncService.triggerSync && syncService.triggerSync()}
+                    className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
+                  >
+                    <RefreshCw size={12} className={syncState.status === 'syncing' ? 'animate-spin' : ''} />
+                    <span>{syncState.status === 'syncing' ? 'Syncing' : 'Sync Now'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-[11px]">
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Auth</span>
+                    <span className="font-semibold truncate block">
+                      {user?.isGoogleUser ? 'Google' : 'Email'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Currency</span>
+                    <span className="font-semibold truncate block">{currencyVal}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Categories</span>
+                    <span className="font-semibold tabular-nums truncate block">
+                      {(categories || []).filter((c) => !c.archived).length} Active
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 

@@ -19,7 +19,8 @@ export default function Transactions({
   formatCurrency,
   onSelectMonth,
   onOpenImport,
-  isMobileScreen = false
+  isMobileScreen = false,
+  hideHeader = false
 }) {
   const { showToast } = useToast();
   const { t } = useLanguage();
@@ -306,17 +307,19 @@ export default function Transactions({
 
   return (
     <div className="space-y-4 pb-4">
-      {/* Header (Shown on desktop; on mobile, header is handled by Header.jsx) */}
-      <div className="hidden lg:flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-            {t('transactions', 'Transactions')}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            {transactionsData?.total_count || 0} {t('entriesFound', 'entries found')} · {t('totalNetSpend', 'Total Net Spend')}: <strong className="text-slate-900 dark:text-white">{formatCurrency(transactionsData?.total_amount || 0)}</strong>
-          </p>
+      {/* Header (Shown on standalone desktop; hidden when embedded or on mobile) */}
+      {!hideHeader && (
+        <div className="hidden lg:flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+              {t('transactions', 'Transactions')}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {transactionsData?.total_count || 0} {t('entriesFound', 'entries found')} · {t('totalNetSpend', 'Total Net Spend')}: <strong className="text-slate-900 dark:text-white">{formatCurrency(transactionsData?.total_amount || 0)}</strong>
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Compact Summary + Type Filter Strip */}
       <div className="flex items-center justify-between gap-2 flex-wrap">

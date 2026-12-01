@@ -1716,52 +1716,6 @@ export default function Settings({
                   </span>
                 )}
               </div>
-
-              {/* Vault & Sync Health Card (Meaningful Account Status + 1-Tap Sync) */}
-              <div className="dark-matte-card rounded-2xl p-4 text-white text-left space-y-3 mt-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">
-                      Offline-First Vault
-                    </span>
-                    <span className="text-sm font-bold block mt-0.5 truncate">
-                      {!syncState.isOnline
-                        ? 'Working Offline · Changes Saved Locally'
-                        : syncState.pendingCount > 0
-                        ? `${syncState.pendingCount} Pending Sync`
-                        : 'All Records Synced'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!syncState.isOnline || syncState.status === 'syncing'}
-                    onClick={() => syncService.triggerSync && syncService.triggerSync()}
-                    className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-40 text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
-                  >
-                    <RefreshCw size={12} className={syncState.status === 'syncing' ? 'animate-spin' : ''} />
-                    <span>{syncState.status === 'syncing' ? 'Syncing' : 'Sync Now'}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-[11px]">
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Auth</span>
-                    <span className="font-semibold truncate block">
-                      {user?.isGoogleUser ? 'Google' : 'Email'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Currency</span>
-                    <span className="font-semibold truncate block">{currencyVal}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Categories</span>
-                    <span className="font-semibold tabular-nums truncate block">
-                      {(categories || []).filter((c) => !c.archived).length} Active
-                    </span>
-                  </div>
-                </div>
-              </div>
             </div>
 
             {/* Clean Finora-Style Single-Line Menu List: Finance & Account */}

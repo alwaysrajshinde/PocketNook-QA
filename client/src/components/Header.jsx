@@ -3,7 +3,6 @@ import {
   Bell, CheckCircle2, Sun, Moon, LogOut, User,
   Search, X, Settings as SettingsIcon, ArrowLeft
 } from 'lucide-react';
-import MonthSelectorPill from './MonthSelectorPill';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
@@ -155,14 +154,15 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Frosted-Glass Month Selector Pill (Matches Gear & Bell) */}
-          <MonthSelectorPill
-            selectedMonth={selectedMonth}
-            availableMonths={availableMonths}
-            onSelectMonth={onSelectMonth}
-            variant="mobile"
-            dropdownAlign="center"
-          />
+          {/* Center: Clean Today's Date */}
+          <div
+            data-testid="mobile-today-date"
+            className="h-10 px-4 rounded-full bg-white/90 dark:bg-white/10 backdrop-blur-md border border-white/70 dark:border-white/10 shadow-xs inline-flex items-center justify-center"
+          >
+            <span className="text-[13px] font-semibold text-[#0B1220] dark:text-white tracking-tight whitespace-nowrap">
+              {getTodayShortString()}
+            </span>
+          </div>
 
           {/* Right: Circular White Notification Bell */}
           <button

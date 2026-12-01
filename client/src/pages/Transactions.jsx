@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  Search, Filter, Calendar, Edit2, Trash2, ArrowDownLeft, ArrowUpRight,
-  ChevronLeft, ChevronRight, ChevronDown, X, AlertCircle, FileSpreadsheet, Download, Upload
+  Search, Filter, Calendar, Edit2, Trash2,
+  ChevronLeft, ChevronRight, ChevronDown, X, AlertCircle, Check, CheckSquare
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
-import { getTransactions, getCurrentUserEmail } from '../services/api';
-import { exportTransactionsToExcel, exportDataToJson } from '../services/exportService';
+import { getTransactions } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -36,6 +36,10 @@ export default function Transactions({
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [detailTx, setDetailTx] = useState(null);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   useEffect(() => {
     if (selectedMonth && selectedMonth !== monthFilter) {
@@ -155,6 +159,95 @@ export default function Transactions({
     }
   };
 
+  const toggleSelectId = (id) => {
+    const key = String(id);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const getVisibleIds = () => {
+    const ids = [];
+    (transactionsData?.grouped || []).forEach((group) => {
+      (group.transactions || []).forEach((tx) => {
+        const isCredit = Boolean(tx.amount < 0 || tx.is_refund);
+        if (typeFilter === 'expense' && isCredit) return;
+        if (typeFilter === 'income' && !isCredit) return;
+        ids.push(String(tx.id));
+      });
+    });
+    return ids;
+  };
+
+  const toggleSelectAllVisible = () => {
+    const visibleIds = getVisibleIds();
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.has(id));
+    if (allSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(visibleIds));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (bulkDeleting || selectedIds.size === 0) return;
+    const idsToDelete = [...selectedIds];
+    const idSet = new Set(idsToDelete);
+    const prevData = transactionsData;
+
+    idsToDelete.forEach((id) => recentlyDeletedRef.current.add(id));
+
+    if (transactionsData && transactionsData.transactions) {
+      let removedAmount = 0;
+      const updatedTxs = transactionsData.transactions.filter((t) => {
+        if (idSet.has(String(t.id))) {
+          removedAmount += parseFloat(t.amount) || 0;
+          return false;
+        }
+        return true;
+      });
+
+      const updatedGrouped = (transactionsData.grouped || []).map((group) => {
+        const filteredGroupTxs = group.transactions.filter((t) => !idSet.has(String(t.id)));
+        const groupTotal = filteredGroupTxs.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+        return {
+          ...group,
+          total: groupTotal,
+          transactions: filteredGroupTxs
+        };
+      }).filter((group) => group.transactions.length > 0);
+
+      setTransactionsData({
+        ...transactionsData,
+        transactions: updatedTxs,
+        grouped: updatedGrouped,
+        total_count: Math.max(0, (transactionsData.total_count || idsToDelete.length) - idsToDelete.length),
+        total_amount: Math.max(0, (transactionsData.total_amount || 0) - removedAmount)
+      });
+    }
+
+    setBulkDeleting(true);
+    setBulkDeleteConfirm(false);
+
+    try {
+      for (const id of idsToDelete) {
+        await onDeleteTransaction(id);
+      }
+      showToast(`Deleted ${idsToDelete.length} transaction${idsToDelete.length > 1 ? 's' : ''}`, 'success');
+      setSelectedIds(new Set());
+      setSelectionMode(false);
+    } catch (err) {
+      idsToDelete.forEach((id) => recentlyDeletedRef.current.delete(id));
+      setTransactionsData(prevData);
+      showToast(err.message || 'Failed to delete selected transactions', 'error');
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   const formatDateHeader = (dateStr) => {
     if (!dateStr) return '';
     const [y, m, d] = dateStr.split('-');
@@ -213,9 +306,29 @@ export default function Transactions({
           ))}
         </div>
 
-        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-          {transactionsData?.total_count || 0} {t('entriesFound', 'entries')} · {formatCurrency(transactionsData?.total_amount || 0)}
-        </span>
+        <div className="flex items-center gap-2.5 ml-auto">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            {transactionsData?.total_count || 0} {t('entriesFound', 'entries')} · {formatCurrency(transactionsData?.total_amount || 0)}
+          </span>
+          {(transactionsData?.transactions?.length || 0) > 0 && (
+            <button
+              type="button"
+              data-testid="tx-select-mode-btn"
+              onClick={() => {
+                setSelectionMode((prev) => !prev);
+                setSelectedIds(new Set());
+              }}
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                selectionMode
+                  ? 'bg-[#0B1220] text-white dark:bg-white dark:text-[#0B1220]'
+                  : 'bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]'
+              }`}
+            >
+              <CheckSquare size={12} />
+              <span>{selectionMode ? 'Done' : 'Select'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Clean Search Pill + Collapsible Filters (Mobile-First, Inline on Desktop) */}
@@ -383,14 +496,30 @@ export default function Transactions({
                 {visibleTxs.map((tx) => {
                   const isRefund = Boolean(tx.amount < 0 || tx.is_refund);
                   const isIncome = Boolean(isRefund && (tx.category?.toLowerCase() === 'income' || /income|salary|freelance|cashback/i.test(tx.description || '')));
+                  const isSelected = selectedIds.has(String(tx.id));
                   return (
                     <div
                       key={tx.id}
-                      onClick={() => setDetailTx(tx)}
-                      className="flex items-center justify-between group hover:bg-slate-50/70 dark:hover:bg-white/5 px-3.5 py-3 transition-colors cursor-pointer"
+                      onClick={() => (selectionMode ? toggleSelectId(tx.id) : setDetailTx(tx))}
+                      className={`flex items-center justify-between group px-3.5 py-3 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-blue-50/70 dark:bg-blue-950/35'
+                          : 'hover:bg-slate-50/70 dark:hover:bg-white/5'
+                      }`}
                     >
-                      {/* Left: Icon & Details */}
+                      {/* Left: Optional Checkbox + Icon & Details */}
                       <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
+                        {selectionMode && (
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center border flex-shrink-0 transition-colors ${
+                              isSelected
+                                ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
+                                : 'border-slate-300 dark:border-white/25 bg-white dark:bg-transparent'
+                            }`}
+                          >
+                            {isSelected && <Check size={11} strokeWidth={3} />}
+                          </span>
+                        )}
                         <div
                           className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                           style={{ backgroundColor: `${tx.color || '#2563EB'}15` }}
@@ -495,13 +624,18 @@ export default function Transactions({
         </div>
       )}
 
-      {/* Finora-Style Transaction Details Modal */}
+      {/* Transaction Details Sheet (Portaled to body for exact viewport alignment) */}
       {detailTx && (() => {
         const isCredit = Boolean(detailTx.amount < 0 || detailTx.is_refund);
-        return (
+        return createPortal(
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
             <div className="fixed inset-0" onClick={() => setDetailTx(null)} />
-            <div className="relative z-10 w-full max-w-md bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-white/10 animate-slide-up">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Transaction Details"
+              className="relative z-10 w-full max-w-md bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 dark:border-white/10 animate-slide-up max-h-[90vh] overflow-y-auto"
+            >
               {/* Soft Blue Top Header */}
               <div className="soft-blue-atmosphere px-5 pt-4 pb-6 text-center space-y-2.5 relative">
                 <div className="flex items-center justify-between">
@@ -509,12 +643,12 @@ export default function Transactions({
                     type="button"
                     onClick={() => setDetailTx(null)}
                     aria-label="Close Details"
-                    className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-white cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-white cursor-pointer"
                   >
                     <X size={15} />
                   </button>
                   <span className="text-xs font-bold text-slate-800 dark:text-white">Details</span>
-                  <div className="w-8" />
+                  <div className="w-8 h-8" />
                 </div>
 
                 <div
@@ -523,8 +657,8 @@ export default function Transactions({
                   <CategoryIcon name={detailTx.category} icon={detailTx.icon} color={detailTx.color || '#1D72B8'} size={24} />
                 </div>
 
-                <div>
-                  <h3 className="text-base font-bold text-[#0B1220] dark:text-white">
+                <div className="px-2">
+                  <h3 className="text-base font-bold text-[#0B1220] dark:text-white break-words">
                     {detailTx.description || detailTx.category}
                   </h3>
                   <div className={`text-3xl font-extrabold tracking-tight tabular-nums mt-1 ${
@@ -539,24 +673,24 @@ export default function Transactions({
               </div>
 
               {/* Clean Key-Value Details */}
-              <div className="p-5 space-y-4">
+              <div className="p-5 pb-7 sm:pb-5 space-y-4">
                 <div className="rounded-2xl bg-slate-50/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-slate-500 dark:text-slate-400">Category</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{detailTx.category}</span>
+                  <div className="flex items-center justify-between px-4 py-3 gap-4">
+                    <span className="text-slate-500 dark:text-slate-400 flex-shrink-0">Category</span>
+                    <span className="font-semibold text-slate-900 dark:text-white text-right">{detailTx.category}</span>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-slate-500 dark:text-slate-400">Date</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{formatDateHeader(detailTx.date)}</span>
+                  <div className="flex items-center justify-between px-4 py-3 gap-4">
+                    <span className="text-slate-500 dark:text-slate-400 flex-shrink-0">Date</span>
+                    <span className="font-semibold text-slate-900 dark:text-white text-right">{formatDateHeader(detailTx.date)}</span>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-3">
-                    <span className="text-slate-500 dark:text-slate-400">Payment</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">{detailTx.payment_mode || 'UPI'}</span>
+                  <div className="flex items-center justify-between px-4 py-3 gap-4">
+                    <span className="text-slate-500 dark:text-slate-400 flex-shrink-0">Payment</span>
+                    <span className="font-semibold text-slate-900 dark:text-white text-right">{detailTx.payment_mode || 'UPI'}</span>
                   </div>
                   {detailTx.description && (
-                    <div className="flex items-center justify-between px-4 py-3 gap-4">
+                    <div className="flex items-start justify-between px-4 py-3 gap-4">
                       <span className="text-slate-500 dark:text-slate-400 flex-shrink-0">Note</span>
-                      <span className="font-semibold text-slate-900 dark:text-white text-right truncate">{detailTx.description}</span>
+                      <span className="font-semibold text-slate-900 dark:text-white text-right break-words max-w-[65%]">{detailTx.description}</span>
                     </div>
                   )}
                 </div>
@@ -590,15 +724,61 @@ export default function Transactions({
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 
-      {/* Delete Confirmation Modal */}
-      {deleteConfirmId && (
+      {/* Floating Multi-Select Bulk Action Bar */}
+      {selectionMode && createPortal(
+        <div
+          data-testid="tx-bulk-bar"
+          className="fixed bottom-20 lg:bottom-6 left-4 right-4 max-w-lg mx-auto z-50 bg-[#0B1220]/95 dark:bg-white/95 text-white dark:text-[#0B1220] backdrop-blur-xl rounded-full px-4 py-2.5 shadow-2xl border border-white/15 dark:border-slate-200 flex items-center justify-between gap-2 animate-slide-up"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs font-bold tabular-nums pl-1">
+              {selectedIds.size} selected
+            </span>
+            <button
+              type="button"
+              onClick={toggleSelectAllVisible}
+              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 dark:bg-slate-200/80 hover:bg-white/25 transition-colors cursor-pointer"
+            >
+              All
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              disabled={selectedIds.size === 0 || bulkDeleting}
+              onClick={() => setBulkDeleteConfirm(true)}
+              className="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Trash2 size={13} />
+              <span>Delete</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectionMode(false);
+                setSelectedIds(new Set());
+              }}
+              aria-label="Cancel Selection"
+              className="w-8 h-8 rounded-full bg-white/10 dark:bg-slate-200/70 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Single Delete Confirmation Modal */}
+      {deleteConfirmId && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
           <div className="fixed inset-0" onClick={() => setDeleteConfirmId(null)} />
-          <div className="relative z-10 bg-white dark:bg-[#1A172B] rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl border border-slate-100 dark:border-white/10 animate-scale-in">
+          <div className="relative z-10 bg-white dark:bg-[#111B2E] rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl border border-slate-200/80 dark:border-white/10 animate-scale-in">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               Delete Transaction?
             </h3>
@@ -608,7 +788,7 @@ export default function Transactions({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -621,7 +801,41 @@ export default function Transactions({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Bulk Delete Confirmation Modal */}
+      {bulkDeleteConfirm && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0" onClick={() => setBulkDeleteConfirm(false)} />
+          <div className="relative z-10 bg-white dark:bg-[#111B2E] rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl border border-slate-200/80 dark:border-white/10 animate-scale-in">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Delete {selectedIds.size} Transaction{selectedIds.size > 1 ? 's' : ''}?
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Are you sure you want to permanently delete the {selectedIds.size} selected record{selectedIds.size > 1 ? 's' : ''}? This action cannot be undone.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setBulkDeleteConfirm(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleBulkDelete}
+                disabled={bulkDeleting}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+              >
+                {bulkDeleting ? 'Deleting...' : `Delete (${selectedIds.size})`}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

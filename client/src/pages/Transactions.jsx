@@ -40,6 +40,41 @@ export default function Transactions({
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const longPressRef = useRef({ timer: null, startX: 0, startY: 0, fired: false });
+
+  const startLongPress = (id, e) => {
+    if (selectionMode) return;
+    if (longPressRef.current.timer) clearTimeout(longPressRef.current.timer);
+    longPressRef.current = {
+      timer: setTimeout(() => {
+        longPressRef.current.fired = true;
+        setSelectionMode(true);
+        setSelectedIds(new Set([String(id)]));
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          try { navigator.vibrate(14); } catch {}
+        }
+      }, 450),
+      startX: e.clientX || 0,
+      startY: e.clientY || 0,
+      fired: false
+    };
+  };
+
+  const moveLongPress = (e) => {
+    const lp = longPressRef.current;
+    if (!lp.timer) return;
+    if (Math.abs((e.clientX || 0) - lp.startX) > 10 || Math.abs((e.clientY || 0) - lp.startY) > 10) {
+      clearTimeout(lp.timer);
+      lp.timer = null;
+    }
+  };
+
+  const cancelLongPress = () => {
+    if (longPressRef.current.timer) {
+      clearTimeout(longPressRef.current.timer);
+      longPressRef.current.timer = null;
+    }
+  };
 
   useEffect(() => {
     if (selectedMonth && selectedMonth !== monthFilter) {
@@ -500,8 +535,26 @@ export default function Transactions({
                   return (
                     <div
                       key={tx.id}
-                      onClick={() => (selectionMode ? toggleSelectId(tx.id) : setDetailTx(tx))}
-                      className={`flex items-center justify-between group px-3.5 py-3 transition-colors cursor-pointer ${
+                      onPointerDown={(e) => startLongPress(tx.id, e)}
+                      onPointerMove={moveLongPress}
+                      onPointerUp={cancelLongPress}
+                      onPointerCancel={cancelLongPress}
+                      onContextMenu={(e) => {
+                        if (!selectionMode) {
+                          e.preventDefault();
+                          setSelectionMode(true);
+                          setSelectedIds(new Set([String(tx.id)]));
+                        }
+                      }}
+                      onClick={() => {
+                        if (longPressRef.current.fired) {
+                          longPressRef.current.fired = false;
+                          return;
+                        }
+                        if (selectionMode) toggleSelectId(tx.id);
+                        else setDetailTx(tx);
+                      }}
+                      className={`flex items-center justify-between group px-3.5 py-3 transition-colors cursor-pointer select-none ${
                         isSelected
                           ? 'bg-blue-50/70 dark:bg-blue-950/35'
                           : 'hover:bg-slate-50/70 dark:hover:bg-white/5'

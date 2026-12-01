@@ -166,17 +166,17 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Crisp Visible Date / Month Pill */}
+          {/* Center: Clean Open Typographic Month Selector (Suits Soft-Blue Header) */}
           <div className="relative flex items-center justify-center">
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
               aria-label="Select Month"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#0B1220] dark:text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/45 dark:hover:bg-white/10 text-[#0B1220] dark:text-white text-[13px] font-bold tracking-tight transition-colors cursor-pointer"
             >
-              <Calendar size={13} className="text-[#1D72B8] dark:text-[#60A5FA]" />
-              <span className="tracking-tight">{isCurrentMonthSelected ? getTodayShortString() : formatMonthName(selectedMonth)}</span>
-              <ChevronDown size={13} className={`text-slate-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <Calendar size={14} strokeWidth={2.2} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+              <span>{formatMonthName(selectedMonth)}</span>
+              <ChevronDown size={13} strokeWidth={2.2} className={`text-slate-500 dark:text-slate-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {dropdownOpen && availableMonths && availableMonths.length > 0 && (

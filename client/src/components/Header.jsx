@@ -154,12 +154,12 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Clean Today's Date */}
+          {/* Center: Clean Open Typographic Today's Date (No Background) */}
           <div
             data-testid="mobile-today-date"
-            className="h-10 px-4 rounded-full bg-white/90 dark:bg-white/10 backdrop-blur-md border border-white/70 dark:border-white/10 shadow-xs inline-flex items-center justify-center"
+            className="inline-flex items-center justify-center px-2"
           >
-            <span className="text-[13px] font-semibold text-[#0B1220] dark:text-white tracking-tight whitespace-nowrap">
+            <span className="text-[15px] font-bold text-[#0B1220] dark:text-white tracking-tight whitespace-nowrap">
               {getTodayShortString()}
             </span>
           </div>

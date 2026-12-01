@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Calendar, ChevronDown, Bell, CheckCircle2, Sun, Moon, LogOut, User,
+  Bell, CheckCircle2, Sun, Moon, LogOut, User,
   Search, X, Settings as SettingsIcon, ArrowLeft
 } from 'lucide-react';
+import MonthSelectorPill from './MonthSelectorPill';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
@@ -34,37 +35,25 @@ export default function Header({
 }) {
   const { toggleTheme, isDark } = useTheme();
   const { t, language } = useLanguage();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         setProfileOpen(false);
-        setDropdownOpen(false);
       }
     }
-    if (profileOpen || dropdownOpen) {
+    if (profileOpen) {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [profileOpen, dropdownOpen]);
+  }, [profileOpen]);
 
   const getTodayShortString = () => {
     const today = new Date();
     const locale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : language === 'es' ? 'es-ES' : 'en-US';
     return today.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
   };
-
-  const formatMonthName = (monthKey) => {
-    if (!monthKey || monthKey === 'all') return 'All Time';
-    const [year, month] = monthKey.split('-');
-    const date = new Date(parseInt(year, 10), parseInt(month, 10) - 1, 1);
-    return date.toLocaleString('default', { month: 'short', year: 'numeric' });
-  };
-
-  const currentCalendarMonth = new Date().toISOString().slice(0, 7);
-  const isCurrentMonthSelected = !selectedMonth || selectedMonth === currentCalendarMonth;
 
   return (
     <header className="px-4 pt-3.5 pb-2 relative transition-colors bg-transparent">
@@ -166,44 +155,14 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Clean Open Typographic Month Selector (Suits Soft-Blue Header) */}
-          <div className="relative flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
-              aria-label="Select Month"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/45 dark:hover:bg-white/10 text-[#0B1220] dark:text-white text-[13px] font-bold tracking-tight transition-colors cursor-pointer"
-            >
-              <Calendar size={14} strokeWidth={2.2} className="text-[#1D72B8] dark:text-[#60A5FA]" />
-              <span>{formatMonthName(selectedMonth)}</span>
-              <ChevronDown size={13} strokeWidth={2.2} className={`text-slate-500 dark:text-slate-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {dropdownOpen && availableMonths && availableMonths.length > 0 && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setDropdownOpen(false)} />
-                <div className="absolute top-full mt-2 w-44 bg-white dark:bg-[#111B2E] rounded-2xl shadow-xl border border-slate-200/90 dark:border-white/10 p-1.5 z-40 max-h-60 overflow-y-auto animate-dropdown">
-                  {availableMonths.map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        if (onSelectMonth) onSelectMonth(m);
-                        setDropdownOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                        selectedMonth === m
-                          ? 'bg-[#1D72B8] text-white font-bold'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
-                      }`}
-                    >
-                      {formatMonthName(m)}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          {/* Center: Frosted-Glass Month Selector Pill (Matches Gear & Bell) */}
+          <MonthSelectorPill
+            selectedMonth={selectedMonth}
+            availableMonths={availableMonths}
+            onSelectMonth={onSelectMonth}
+            variant="mobile"
+            dropdownAlign="center"
+          />
 
           {/* Right: Circular White Notification Bell */}
           <button

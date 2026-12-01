@@ -166,15 +166,17 @@ export default function Header({
             )}
           </div>
 
-          {/* Center: Clean Date Pill */}
+          {/* Center: Crisp Visible Date / Month Pill */}
           <div className="relative flex items-center justify-center">
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[#0B1220] dark:text-white text-xs font-semibold hover:bg-white/50 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Select Month"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/75 dark:border-white/15 text-[#0B1220] dark:text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
             >
-              <Calendar size={14} className="text-slate-600 dark:text-slate-300" />
-              <span>{isCurrentMonthSelected ? getTodayShortString() : formatMonthName(selectedMonth)}</span>
+              <Calendar size={13} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+              <span className="tracking-tight">{isCurrentMonthSelected ? getTodayShortString() : formatMonthName(selectedMonth)}</span>
+              <ChevronDown size={13} className={`text-slate-400 transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {dropdownOpen && availableMonths && availableMonths.length > 0 && (
@@ -191,7 +193,7 @@ export default function Header({
                       }}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                         selectedMonth === m
-                          ? 'bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-blue-300 font-bold'
+                          ? 'bg-[#1D72B8] text-white font-bold'
                           : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'
                       }`}
                     >

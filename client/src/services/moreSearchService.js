@@ -3,7 +3,7 @@ import {
   User, ShieldCheck, Bell, Info, Shield, HelpCircle, Sparkles,
   Key, Database, History, Sun, Droplets, Heart, CheckCircle2,
   DollarSign, RefreshCw, LogOut, CheckSquare, Layers, Type, Sliders,
-  Camera, CalendarClock, Landmark, Lock, Smartphone, MessageCircle, MessageSquare
+  Camera, CalendarClock, Landmark, Lock, Smartphone, MessageCircle, MessageSquare, Zap
 } from 'lucide-react';
 import { APP_VERSION, APP_INKED_VERSION } from '../constants/version';
 
@@ -33,6 +33,7 @@ export function buildMoreSearchIndex(context = {}) {
     openReceiptScanner = () => {},
     openWhatsAppAssistant = () => {},
     openSmsParser = () => {},
+    openSpeedChips = () => {},
     openImport = () => {},
     openImportHistory = () => {},
     openTour = () => {},
@@ -56,6 +57,17 @@ export function buildMoreSearchIndex(context = {}) {
     // ==========================================
     // 1. PROFILE & ACCOUNT (Parent: Profile & Account)
     // ==========================================
+    {
+      id: 'speed_chips_manage',
+      title: 'Speed Chips (1-Tap Quick Log)',
+      subtitle: 'Customize 1-tap home chips or auto-detect from transaction history',
+      parentCategory: 'Preferences',
+      keywords: 'speed chip quick log chai auto snacks smart chips history customize edit',
+      aliases: ['Quick Chips', 'Smart Chips', '1-Tap Chips'],
+      icon: Zap,
+      color: '#1D72B8',
+      action: () => openSpeedChips()
+    },
     {
       id: 'profile_main',
       title: t('profile', 'User Profile'),

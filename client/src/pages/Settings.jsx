@@ -6,7 +6,7 @@ import {
   ExternalLink, LogOut, Bell, Info, Shield, HelpCircle, Palette, Key, CheckCircle2,
   History, ChevronRight, Sliders, Target, FileText, ArrowLeftRight, X, ArrowRight,
   Wifi, WifiOff, Laptop, CheckSquare, Edit2, Calendar, Droplets, Heart, Globe, Search, Type,
-  Camera, CalendarClock, Landmark, Lock, Smartphone
+  Camera, CalendarClock, Landmark, Lock, Smartphone, Zap
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
@@ -59,6 +59,7 @@ export default function Settings({
   onOpenNotifications,
   onOpenWhatsAppAssistant,
   onOpenSmsParser,
+  onOpenSpeedChips,
   hasUnreadNotifs = false,
   settingsSearch: externalSettingsSearch,
   setSettingsSearch: externalSetSettingsSearch
@@ -487,6 +488,7 @@ export default function Settings({
       openReceiptScanner: handleOpenReceiptScanner,
       openWhatsAppAssistant: onOpenWhatsAppAssistant || (() => {}),
       openSmsParser: onOpenSmsParser || (() => {}),
+      openSpeedChips: onOpenSpeedChips || (() => {}),
       openImport: onOpenImport || (() => handleOpenModal('import')),
       openImportHistory: onOpenImportHistory || (() => handleOpenModal('export')),
       openTour: onOpenTour || (() => {}),
@@ -1425,6 +1427,34 @@ export default function Settings({
                     </label>
                   </div>
                 </div>
+
+                {/* Sub-Section D: 1-Tap Speed Chips */}
+                {onOpenSpeedChips && (
+                  <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-white/5">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                      <Zap size={14} className="text-[#1D72B8] dark:text-[#93C5FD]" />
+                      <span>1-Tap Speed Chips</span>
+                    </label>
+                    <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          Customize Quick Log Chips
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Edit your 1-tap home chips or auto-generate them from your transaction history
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenSpeedChips}
+                        className="px-3.5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#165a92] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer flex-shrink-0 transition-colors"
+                      >
+                        <Zap size={13} />
+                        <span>Customize</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
               )}
 
@@ -1876,6 +1906,23 @@ export default function Settings({
                 <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
               </div>
             </button>
+
+            {onOpenSpeedChips && (
+              <button
+                type="button"
+                onClick={onOpenSpeedChips}
+                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Zap size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Speed Chips (1-Tap)</span>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="text-xs text-slate-400">Customize</span>
+                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                </div>
+              </button>
+            )}
           </div>
 
           {/* Group 2 (Settings): Data & Backup */}

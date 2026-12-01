@@ -4,14 +4,7 @@ import CategoryIcon from '../components/CategoryIcon';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import useCountUp from '../hooks/useCountUp';
-
-const DEFAULT_CHIPS = [
-  { id: 'sc_chai', label: 'Chai', icon: '☕', amount: 20, category: 'Food & Dining', paymentMode: 'UPI' },
-  { id: 'sc_lunch', label: 'Lunch', icon: '🍱', amount: 120, category: 'Food & Dining', paymentMode: 'UPI' },
-  { id: 'sc_auto', label: 'Auto', icon: '🛺', amount: 50, category: 'Transportation', paymentMode: 'Cash' },
-  { id: 'sc_milk', label: 'Milk', icon: '🥛', amount: 35, category: 'Groceries', paymentMode: 'UPI' },
-  { id: 'sc_snacks', label: 'Snacks', icon: '🥪', amount: 60, category: 'Food & Dining', paymentMode: 'UPI' }
-];
+import { loadSpeedChips, SPEED_CHIPS_EVENT } from '../services/speedChipsService';
 
 export default function AndroidHome({
   dashboardData,
@@ -21,6 +14,7 @@ export default function AndroidHome({
   onQuickAddExpense,
   onViewAllCategories,
   onSetBudget,
+  onManageSpeedChips,
   formatCurrency
 }) {
   const { t } = useLanguage();
@@ -36,16 +30,13 @@ export default function AndroidHome({
 
   const [loggingChipId, setLoggingChipId] = useState(null);
 
-  const speedChips = (() => {
-    try {
-      const stored = localStorage.getItem('expense_tracker_speed_chips');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return DEFAULT_CHIPS;
-  })();
+  const [speedChips, setSpeedChips] = useState(() => loadSpeedChips());
+
+  useEffect(() => {
+    const syncChips = () => setSpeedChips(loadSpeedChips());
+    window.addEventListener(SPEED_CHIPS_EVENT, syncChips);
+    return () => window.removeEventListener(SPEED_CHIPS_EVENT, syncChips);
+  }, []);
 
   const handleQuickChip = async (chip) => {
     if (loggingChipId || !onQuickAddExpense) return;
@@ -268,9 +259,15 @@ export default function AndroidHome({
 
       {/* 4. SLIM 1-TAP SPEED CHIPS STRIP (PocketNook Signature Touch) */}
       <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
-        <div className="w-7 h-7 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-blue-400 shadow-xs" title="1-Tap Quick Log">
+        <button
+          type="button"
+          onClick={onManageSpeedChips}
+          className="w-7 h-7 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-blue-400 shadow-xs cursor-pointer active:scale-95 transition-all"
+          title="Customize Speed Chips"
+          aria-label="Customize Speed Chips"
+        >
           <Zap size={12} strokeWidth={2.4} />
-        </div>
+        </button>
         {speedChips.slice(0, 6).map((chip) => (
           <button
             key={chip.id}
@@ -286,6 +283,16 @@ export default function AndroidHome({
             </span>
           </button>
         ))}
+        {onManageSpeedChips && (
+          <button
+            type="button"
+            onClick={onManageSpeedChips}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100/90 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/15 hover:border-[#1D72B8] text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex-shrink-0 cursor-pointer active:scale-95 transition-all"
+            title="Edit or auto-detect Speed Chips"
+          >
+            <span>Edit</span>
+          </button>
+        )}
       </div>
 
       {/* 5. WHERE YOUR MONEY WENT (Top Spending Categories Insight) */}

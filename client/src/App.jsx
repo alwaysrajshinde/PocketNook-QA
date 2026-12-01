@@ -10,6 +10,7 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import AddExpenseModal from './components/AddExpenseModal';
 import BudgetModal from './components/BudgetModal';
+import SpeedChipsModal from './components/SpeedChipsModal';
 import NotificationsModal from './components/NotificationsModal';
 import OnboardingTourModal from './components/OnboardingTourModal';
 import ReleaseNotesModal from './components/ReleaseNotesModal';
@@ -211,6 +212,7 @@ function MainApp() {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
+  const [isSpeedChipsOpen, setIsSpeedChipsOpen] = useState(false);
   const [budgetCardRect, setBudgetCardRect] = useState(null);
   const [tabSlideDir, setTabSlideDir] = useState(null);
   const [swipeDragX, setSwipeDragX] = useState(0);
@@ -499,7 +501,7 @@ function MainApp() {
   const MOBILE_TAB_ORDER = ['home', 'transactions', 'reports', 'settings'];
 
   const isAnyOverlayOpen = Boolean(
-    isAddModalOpen || isBudgetModalOpen || isNotificationsOpen ||
+    isAddModalOpen || isBudgetModalOpen || isSpeedChipsOpen || isNotificationsOpen ||
     isImportModalOpen || isImportHistoryOpen || isSmsParserOpen ||
     isReceiptScannerOpen || isRecurringModalOpen || showWelcomeOverlay ||
     isOnboardingTourOpen || isReleaseNotesOpen
@@ -684,6 +686,7 @@ function MainApp() {
                       setBudgetCardRect(rect || null);
                       setIsBudgetModalOpen(true);
                     }}
+                    onManageSpeedChips={() => setIsSpeedChipsOpen(true)}
                     formatCurrency={formatCurrency}
                     onSelectMonth={setSelectedMonth}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -732,6 +735,7 @@ function MainApp() {
                     onOpenReleaseNotes={openReleaseNotesModal}
                     onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
+                    onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
                     onSectionChange={(sec) => handleNavigate({ tab: 'settings', section: sec }, true)}
                     settingsSearch={settingsSearch}
                     setSettingsSearch={setSettingsSearch}
@@ -919,6 +923,7 @@ function MainApp() {
                     setBudgetCardRect(rect || null);
                     setIsBudgetModalOpen(true);
                   }}
+                  onManageSpeedChips={() => setIsSpeedChipsOpen(true)}
                   formatCurrency={formatCurrency}
                   categories={categories}
                   onOpenSmsParser={() => setIsSmsParserOpen(true)}
@@ -973,6 +978,7 @@ function MainApp() {
                     onOpenReleaseNotes={openReleaseNotesModal}
                     onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
+                    onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
                     onSectionChange={(sec) => handleNavigate({ tab: 'settings', section: sec }, true)}
                     settingsSearch={settingsSearch}
                     setSettingsSearch={setSettingsSearch}
@@ -1095,6 +1101,13 @@ function MainApp() {
         sourceRect={budgetCardRect}
         dashboardData={dashboardData}
         selectedMonth={selectedMonth}
+        formatCurrency={formatCurrency}
+      />
+
+      <SpeedChipsModal
+        isOpen={isSpeedChipsOpen}
+        onClose={() => setIsSpeedChipsOpen(false)}
+        categories={categories}
         formatCurrency={formatCurrency}
       />
 

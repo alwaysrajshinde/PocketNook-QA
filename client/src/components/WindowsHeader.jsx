@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Sun, Moon, Plus, Settings as SettingsIcon, Wallet } from 'lucide-react';
+import { Bell, Sun, Moon, Plus, Settings as SettingsIcon, Wallet, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA, APP_DISPLAY_NAME } from '../utils/appBrand';
@@ -11,6 +11,7 @@ export default function WindowsHeader({
   availableMonths = [],
   onSelectMonth,
   onOpenAddExpense,
+  onOpenWhatsAppAssistant,
   onOpenNotifications,
   onOpenSettings,
   hasUnreadNotifications = false
@@ -73,6 +74,19 @@ export default function WindowsHeader({
               variant="desktop"
               dropdownAlign="right"
             />
+          )}
+
+          {onOpenWhatsAppAssistant && (
+            <button
+              type="button"
+              onClick={onOpenWhatsAppAssistant}
+              data-testid="ai-assistant-btn"
+              aria-label="Open PocketNook AI Assistant"
+              className="h-9 px-3.5 rounded-full bg-[#0B1220] hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Sparkles size={13} className="text-sky-300" />
+              <span>Ask AI</span>
+            </button>
           )}
 
           {onOpenAddExpense && (

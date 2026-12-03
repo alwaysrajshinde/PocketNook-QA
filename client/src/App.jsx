@@ -16,6 +16,7 @@ import ReleaseNotesModal from './components/ReleaseNotesModal';
 import IntelligentImportModal from './components/import/IntelligentImportModal';
 import ImportHistoryModal from './components/import/ImportHistoryModal';
 import SmsParserModal from './components/SmsParserModal';
+import WhatsAppChatboxModal from './components/WhatsAppChatboxModal';
 import ReceiptScannerModal from './components/ReceiptScannerModal';
 import RecurringSubscriptionsModal from './components/RecurringSubscriptionsModal';
 import WelcomeGreetingOverlay from './components/WelcomeGreetingOverlay';
@@ -502,7 +503,7 @@ function MainApp() {
 
   const isAnyOverlayOpen = Boolean(
     isAddModalOpen || isBudgetModalOpen || isSpeedChipsOpen || isDesktopSettingsOpen || isNotificationsOpen ||
-    isImportModalOpen || isImportHistoryOpen || isSmsParserOpen ||
+    isImportModalOpen || isImportHistoryOpen || isSmsParserOpen || isWhatsAppChatOpen ||
     isReceiptScannerOpen || isRecurringModalOpen || showWelcomeOverlay ||
     isOnboardingTourOpen || isReleaseNotesOpen
   );
@@ -640,6 +641,7 @@ function MainApp() {
             availableMonths={availableMonths}
             onSelectMonth={setSelectedMonth}
             onOpenAddExpense={() => openAddModal(null)}
+            onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
             onOpenNotifications={openNotificationsModal}
             onOpenSettings={() => {
               setSettingsSection('account');
@@ -1225,6 +1227,26 @@ function MainApp() {
         formatCurrency={formatCurrency}
         categories={categories}
         onRefreshAll={handleRefreshAll}
+      />
+
+      {/* QA-Only: PocketNook AI Assistant Chatbox */}
+      <WhatsAppChatboxModal
+        isOpen={isWhatsAppChatOpen}
+        onClose={() => setIsWhatsAppChatOpen(false)}
+        onSaveExpense={handleSaveTransaction}
+        onDeleteExpense={handleDeleteTransaction}
+        onSetBudget={async (numericBudget) => {
+          await api.updateBudget(selectedMonth, numericBudget);
+          setSettings(prev => ({ ...prev, monthly_budget: String(numericBudget) }));
+          loadMonthData(selectedMonth);
+          showToast(`Monthly budget set to ${formatCurrency(numericBudget)}!`, 'success');
+        }}
+        dashboardData={dashboardData}
+        recentTransactions={dashboardData?.recent_transactions || []}
+        formatCurrency={formatCurrency}
+        categories={categories}
+        userId={user?.uid || user?.email || 'guest'}
+        userName={settings?.user_name || user?.name || ''}
       />
     </div>
   );

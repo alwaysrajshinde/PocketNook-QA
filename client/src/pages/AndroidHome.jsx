@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronRight, Eye, EyeOff, Wallet, Zap } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Wallet, Zap, Sparkles } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,6 +15,7 @@ export default function AndroidHome({
   onViewAllCategories,
   onSetBudget,
   onManageSpeedChips,
+  onOpenWhatsAppAssistant,
   formatCurrency
 }) {
   const { t } = useLanguage();
@@ -259,6 +260,18 @@ export default function AndroidHome({
 
       {/* 4. SLIM 1-TAP SPEED CHIPS STRIP (PocketNook Signature Touch) */}
       <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
+        {onOpenWhatsAppAssistant && (
+          <button
+            type="button"
+            onClick={onOpenWhatsAppAssistant}
+            data-testid="ai-assistant-btn"
+            aria-label="Open PocketNook AI Assistant"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1220] dark:bg-[#1D72B8] text-white text-xs font-bold shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all"
+          >
+            <Sparkles size={12} className="text-sky-300 dark:text-white" />
+            <span>Ask AI</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onManageSpeedChips}

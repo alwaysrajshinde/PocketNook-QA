@@ -1229,6 +1229,25 @@ function MainApp() {
         onRefreshAll={handleRefreshAll}
       />
 
+      {/* QA-Only: Always-visible Floating AI Chatbox Launcher */}
+      {!isAnyOverlayOpen && (
+        <button
+          type="button"
+          onClick={() => setIsWhatsAppChatOpen(true)}
+          data-testid="ai-assistant-fab"
+          aria-label="Open PocketNook AI Chatbox"
+          title="PocketNook AI Chatbox"
+          className={`fixed z-30 flex items-center gap-2 rounded-full bg-[#0B1220] hover:bg-slate-800 dark:bg-[#1D72B8] dark:hover:bg-[#165C96] text-white shadow-lg shadow-slate-900/25 border border-white/15 active:scale-95 transition-all cursor-pointer ${
+            isDesktopScreen
+              ? 'bottom-6 right-6 px-4 py-3 text-xs font-bold'
+              : 'bottom-24 right-4 px-3.5 py-2.5 text-xs font-bold'
+          }`}
+        >
+          <MessageCircle size={16} className="text-sky-300 dark:text-white" />
+          <span>AI Chat</span>
+        </button>
+      )}
+
       {/* QA-Only: PocketNook AI Assistant Chatbox */}
       <WhatsAppChatboxModal
         isOpen={isWhatsAppChatOpen}

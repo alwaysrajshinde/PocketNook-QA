@@ -384,6 +384,17 @@ function MainApp() {
         api.getSettings()
       ]);
       setCategories(cats);
+
+      // Auto-merge any duplicate categories for existing users in the background
+      if (api.findDuplicateCategoryGroups(cats).length > 0) {
+        api.deduplicateCategories()
+          .then((res) => {
+            if (res.removedCount > 0) {
+              setCategories(res.cleanedCategories);
+            }
+          })
+          .catch(() => {});
+      }
       const isRaj = user?.email?.toLowerCase() === 'raaajshinde@gmail.com';
       const rawBudget = sett.monthly_budget !== undefined && sett.monthly_budget !== null && sett.monthly_budget !== ''
         ? String(sett.monthly_budget)

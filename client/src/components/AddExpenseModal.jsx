@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  X, Check, Plus, Calendar, DollarSign, Send, Banknote, CreditCard, Landmark, 
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, Sparkles
+import { createPortal } from 'react-dom';
+import {
+  X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,7 +13,7 @@ export default function AddExpenseModal({
   onSave,
   categories = [],
   editingTransaction = null,
-  currency = "₹",
+  currency = '₹',
   initialDate = new Date().toISOString().slice(0, 10),
   onSaveAnotherSuccess
 }) {
@@ -26,6 +27,7 @@ export default function AddExpenseModal({
   const [date, setDate] = useState(editingTransaction ? editingTransaction.date : initialDate);
   const [description, setDescription] = useState(editingTransaction ? (editingTransaction.description || '') : '');
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [showCatSearch, setShowCatSearch] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
@@ -50,19 +52,27 @@ export default function AddExpenseModal({
     }
     setSearchCat('');
     setShowAllCategories(false);
+    setShowCatSearch(false);
     setError('');
   }, [isOpen, editingTransaction, initialDate]);
 
-  // Filter out archived categories
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   const activeCategories = useMemo(() => {
-    return (categories || []).filter(c => !c.archived);
+    return (categories || []).filter((c) => !c.archived);
   }, [categories]);
 
-  // Curated quick categories
   const quickCategories = useMemo(() => {
     if (!activeCategories || activeCategories.length === 0) {
       return [
-        { name: 'Food', icon: 'Utensils', color: '#6C47FF' },
+        { name: 'Food', icon: 'Utensils', color: '#1D72B8' },
         { name: 'Groceries', icon: 'ShoppingBasket', color: '#10B981' },
         { name: 'Transportation', icon: 'Car', color: '#F59E0B' },
         { name: 'Shopping', icon: 'ShoppingBag', color: '#EC4899' },
@@ -73,11 +83,15 @@ export default function AddExpenseModal({
       ];
     }
     const quick = activeCategories.filter((c) => Boolean(c.is_quick));
-    if (quick.length >= 4) return quick.slice(0, 8);
-    return activeCategories.slice(0, 8);
-  }, [activeCategories]);
+    const base = quick.length >= 4 ? quick : activeCategories;
+    const hasSelected = base.some((c) => c.name === category);
+    if (!hasSelected && category) {
+      const selectedObj = activeCategories.find((c) => c.name === category);
+      if (selectedObj) return [selectedObj, ...base.slice(0, 9)];
+    }
+    return base.slice(0, 10);
+  }, [activeCategories, category]);
 
-  // Filtered categories for full search
   const filteredCategories = useMemo(() => {
     return activeCategories.filter((c) =>
       (c.name || '').toLowerCase().includes(searchCat.toLowerCase())
@@ -85,6 +99,11 @@ export default function AddExpenseModal({
   }, [activeCategories, searchCat]);
 
   if (!isOpen) return null;
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterdayStr = yesterdayDate.toISOString().slice(0, 10);
 
   const handleQuickAddAmount = (addVal) => {
     const current = parseFloat(amount) || 0;
@@ -143,101 +162,92 @@ export default function AddExpenseModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/65 backdrop-blur-sm animate-fade-in">
+  const parsedAmt = parseFloat(amount);
+  const hasValidAmt = !isNaN(parsedAmt) && parsedAmt > 0;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in"
+      style={{ touchAction: 'none' }}
+    >
       {/* Backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      {/* Modal Card / Bottom Sheet */}
-      <div className="relative w-full max-w-lg bg-[#F3F6FB] dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl z-10 max-h-[95vh] flex flex-col overflow-hidden border border-slate-200/80 dark:border-white/10 animate-slide-up transition-colors">
-        
+      {/* Sheet matching PocketNook Soft-Blue Atmospheric Design */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
+        className="relative z-10 w-full max-w-md soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[94dvh] flex flex-col overflow-hidden border border-white/60 dark:border-white/10 animate-slide-up transition-colors"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         {/* Mobile drag handle */}
-        <div className="w-12 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mt-2.5 sm:hidden" />
+        <div className="w-10 h-1 bg-slate-400/40 dark:bg-white/20 rounded-full mx-auto mt-2.5 sm:hidden flex-shrink-0" />
 
-        {/* Soft Blue Atmospheric Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-[#111B2E]">
+        {/* Atmospheric Top Bar */}
+        <div className="flex items-center justify-between px-4 pt-3 pb-1 flex-shrink-0">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-full bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:bg-slate-50 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-white/70 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
           >
-            <X size={15} />
+            <X size={16} strokeWidth={2} />
           </button>
 
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight">
-              {editingTransaction
-                ? (isRefund ? t('editExpense', 'Edit Income') : t('editExpense', 'Edit Expense'))
-                : (isRefund ? t('addIncome', 'Add Income / Refund') : t('addExpense', 'Add Expense'))}
-            </h2>
-            {miniSuccess && (
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full animate-fade-in flex items-center gap-1">
-                <Check size={11} strokeWidth={3} />
-                <span>Saved</span>
-              </span>
-            )}
-          </div>
-
-          <div className="w-8" />
-        </div>
-
-        {/* Form Body - Ultra Compact Grid fitting completely inside 640px viewport */}
-        <form noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 py-2.5 space-y-2.5">
-          {error && (
-            <div className="p-2 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-red-600 dark:text-red-300 text-xs font-semibold">
-              {error}
-            </div>
-          )}
-
-          {/* Type Toggle: Expense vs Income / Refund (Finora Pill Switcher) */}
-          <div className="grid grid-cols-2 gap-1 bg-white dark:bg-[#111B2E] p-1 rounded-full border border-slate-200/80 dark:border-white/10">
+          {/* Compact Type Pill right in the header */}
+          <div className="inline-flex items-center bg-white/85 dark:bg-[#111B2E] p-0.5 rounded-full border border-white/80 dark:border-white/10 shadow-xs">
             <button
               type="button"
               onClick={() => setIsRefund(false)}
-              className={`flex items-center justify-center gap-1.5 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer ${!isRefund
-                ? 'bg-[#1D72B8] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
+              className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                !isRefund
+                  ? 'bg-[#1D72B8] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
             >
-              <Receipt size={13} />
+              <Receipt size={11} />
               <span>{t('expense', 'Expense')}</span>
             </button>
             <button
               type="button"
               onClick={() => setIsRefund(true)}
-              className={`flex items-center justify-center gap-1.5 py-2 rounded-full font-semibold text-xs transition-all cursor-pointer ${isRefund
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
+              className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                isRefund
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
             >
-              <RotateCcw size={13} />
-              <span>{t('incomeRefund', 'Income / Refund')}</span>
+              <RotateCcw size={11} />
+              <span>{t('incomeRefund', 'Income')}</span>
             </button>
           </div>
 
-          {/* Centered Giant Amount Hero (Finora Video 00:31 Style) */}
-          <div className="rounded-2xl px-3 py-3 bg-gradient-to-b from-[#DCEBFB]/70 to-white dark:from-[#13223d] dark:to-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2 text-center">
-            <div className="flex items-center justify-between">
-              <span className="w-8" />
-              <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Enter {t('amount', 'amount')}
-              </label>
-              {parseFloat(amount) > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setAmount('')}
-                  className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline cursor-pointer w-8 text-right"
-                >
-                  Clear
-                </button>
-              ) : (
-                <span className="w-8" />
-              )}
-            </div>
+          <div className="w-9 flex justify-end">
+            {miniSuccess && (
+              <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-fade-in" title="Saved">
+                <Check size={14} strokeWidth={3} />
+              </span>
+            )}
+          </div>
+        </div>
 
-            <div className="flex items-center justify-center gap-1">
-              <span className="text-2xl font-bold text-slate-400">
+        {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
+        <form id="add-expense-form" noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 pb-3 space-y-3">
+          {error && (
+            <div className="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-600 dark:text-rose-300 text-xs font-semibold">
+              {error}
+            </div>
+          )}
+
+          {/* STEP 1: HOW MUCH? */}
+          <div className="pt-1 pb-1 text-center space-y-2">
+            <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 block">
+              {editingTransaction ? 'Edit amount' : isRefund ? 'How much did you receive?' : 'How much did you spend?'}
+            </span>
+
+            <div className="flex items-baseline justify-center gap-1">
+              <span className={`text-2xl font-bold ${isRefund ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
                 {currency}
               </span>
               <input
@@ -249,219 +259,305 @@ export default function AddExpenseModal({
                 placeholder="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-40 bg-transparent text-center text-3xl sm:text-4xl font-extrabold text-[#0B1220] dark:text-white focus:outline-none tabular-nums placeholder:text-slate-300 dark:placeholder:text-slate-600"
+                className={`w-44 bg-transparent text-center text-4xl font-extrabold focus:outline-none tabular-nums placeholder:text-slate-400/50 dark:placeholder:text-slate-600 ${
+                  isRefund
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-[#0B1220] dark:text-white'
+                }`}
               />
             </div>
 
-            {/* Quick Amount Increment Pills */}
-            <div className="flex items-center justify-center gap-1.5 pt-0.5 flex-wrap">
-              {[100, 500, 1000, 2000].map((quickVal) => (
+            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+              {[50, 100, 500, 1000].map((quickVal) => (
                 <button
                   key={quickVal}
                   type="button"
                   onClick={() => handleQuickAddAmount(quickVal)}
-                  className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-slate-700 dark:text-slate-200 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
+                  className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-slate-200 shadow-xs transition-colors cursor-pointer active:scale-95 tabular-nums"
                 >
-                  +{currency}{quickVal}
+                  +{currency}{quickVal.toLocaleString('en-IN')}
                 </button>
               ))}
+              {hasValidAmt && (
+                <button
+                  type="button"
+                  onClick={() => setAmount('')}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#1D72B8] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Category Selection: Finora 4-Col Grid (Selected turns Solid Blue #1D72B8) */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-0.5">
-              <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                {t('category', 'Category')}
-              </label>
-              <button
-                type="button"
-                onClick={() => setShowAllCategories(!showAllCategories)}
-                className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
-              >
-                <span>{showAllCategories ? 'Less' : t('moreCategories', 'All Categories')}</span>
-                {showAllCategories ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2">
-              {quickCategories.slice(0, 8).map((cat) => {
-                const isSelected = category === cat.name;
-                return (
+          {/* STEP 2: WHAT FOR? (Category + Note) */}
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="px-3.5 py-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                    {t('category', 'What was it for?')}
+                  </span>
                   <button
-                    key={cat.name}
                     type="button"
-                    onClick={() => setCategory(cat.name)}
-                    className={`flex flex-col items-center justify-center py-2.5 px-1.5 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 ${isSelected
-                      ? 'border-[#1D72B8] bg-[#1D72B8] text-white shadow-sm'
-                      : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111B2E] hover:border-blue-300 text-slate-700 dark:text-slate-300'
-                      }`}
+                    data-testid="add-expense-category-search-toggle"
+                    onClick={() => {
+                      setShowCatSearch((prev) => {
+                        if (prev) setSearchCat('');
+                        return !prev;
+                      });
+                    }}
+                    aria-label="Search categories"
+                    title="Search categories"
+                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      showCatSearch
+                        ? 'bg-[#1D72B8] text-white'
+                        : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 hover:text-[#1D72B8]'
+                    }`}
                   >
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1 ${
-                        isSelected ? 'bg-white/20 text-white' : ''
-                      }`}
-                      style={isSelected ? undefined : { backgroundColor: `${cat.color || '#1D72B8'}15` }}
-                    >
-                      <CategoryIcon name={cat.name} icon={cat.icon} color={isSelected ? '#FFFFFF' : (cat.color || '#1D72B8')} size={15} />
-                    </div>
-                    <span className={`text-[10px] font-semibold truncate max-w-full ${isSelected ? 'text-white' : ''}`}>
-                      {cat.name}
-                    </span>
+                    <Search size={11} strokeWidth={2.3} />
                   </button>
-                );
-              })}
-            </div>
+                </div>
 
-            {/* Expandable Full Category Drawer */}
-            {showAllCategories && (
-              <div className="p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 space-y-2 animate-fade-in mt-1.5">
-                <div className="relative">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <button
+                  type="button"
+                  onClick={() => setShowAllCategories((v) => !v)}
+                  className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#1D72B8] dark:text-[#60A5FA] hover:underline cursor-pointer flex-shrink-0"
+                >
+                  <span>{showAllCategories ? 'Less' : t('moreCategories', 'All')}</span>
+                  {showAllCategories ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                </button>
+              </div>
+
+              {showCatSearch && (
+                <div className="relative animate-fade-in">
+                  <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search for Categories..."
+                    autoFocus
+                    data-testid="add-expense-category-search"
+                    placeholder={t('searchCategories', 'Type to filter categories...')}
                     value={searchCat}
                     onChange={(e) => setSearchCat(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/15 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-full h-7 pl-7 pr-7 bg-slate-50/90 dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/10 rounded-lg text-[11px] font-medium text-[#0B1220] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#1D72B8]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchCat('');
+                      setShowCatSearch(false);
+                    }}
+                    aria-label="Close category search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                  >
+                    <X size={12} />
+                  </button>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-1">
-                  {filteredCategories.map((c) => (
-                    <button
-                      key={c.id || c.name}
-                      type="button"
-                      onClick={() => {
-                        setCategory(c.name);
-                        setShowAllCategories(false);
-                      }}
-                      className={`px-2 py-1.5 rounded-lg text-[10px] font-semibold truncate text-left border cursor-pointer ${
-                        category === c.name
-                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
-                          : 'border-slate-200 dark:border-white/10 hover:border-slate-300 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      {c.name}
-                    </button>
-                  ))}
-                </div>
+              )}
+
+              {/* Category Pills (live-filtered when searching, otherwise quick strip) */}
+              <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+                {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
+                  (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
+                    const isSelected = category === cat.name;
+                    const catColor = cat.color || '#1D72B8';
+                    return (
+                      <button
+                        key={cat.id || cat.name}
+                        type="button"
+                        onClick={() => {
+                          setCategory(cat.name);
+                          if (searchCat) {
+                            setSearchCat('');
+                            setShowCatSearch(false);
+                          }
+                        }}
+                        className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
+                          isSelected
+                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                            : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
+                        }`}
+                      >
+                        <span
+                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                          style={{
+                            backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15`
+                          }}
+                        >
+                          <CategoryIcon
+                            name={cat.name}
+                            icon={cat.icon}
+                            color={isSelected ? '#FFFFFF' : catColor}
+                            size={13}
+                          />
+                        </span>
+                        <span>{cat.name}</span>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <span className="text-xs text-slate-400 py-1 px-1">
+                    No matching categories
+                  </span>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Payment Mode Selector */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block px-0.5">
-              {t('paymentMode', 'Payment Mode')} *
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {[
-                { id: 'UPI', label: 'UPI', icon: Send },
-                { id: 'Cash', label: 'Cash', icon: Banknote },
-                { id: 'Credit Card', label: 'Card', icon: CreditCard },
-                { id: 'Net Banking', label: 'Bank', icon: Landmark }
-              ].map((mode) => {
-                const Icon = mode.icon;
-                const isSelected = paymentMode === mode.id || (mode.id === 'Credit Card' && paymentMode === 'Debit Card');
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setPaymentMode(mode.id)}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${isSelected
-                      ? 'bg-[#132242] dark:bg-blue-600 border-[#132242] dark:border-blue-600 text-white shadow-xs'
-                      : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-blue-300'
-                      }`}
-                  >
-                    <Icon size={13} className={isSelected ? 'text-white' : 'text-slate-500'} />
-                    <span>{mode.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Date & Description Side-by-Side (Aligned) */}
-          <div className="grid grid-cols-2 gap-2.5 items-end">
-            <div className="min-w-0">
-              <div className="flex items-center justify-between mb-1 px-0.5 min-h-[18px]">
-                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                  {t('date', 'Date')} *
-                </label>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleSetQuickDate(0)}
-                    className="text-[10px] font-semibold text-[#1D72B8] dark:text-blue-400 hover:underline cursor-pointer"
-                  >
-                    {t('today', 'Today')}
-                  </button>
-                  <span className="text-[10px] text-slate-400">·</span>
-                  <button
-                    type="button"
-                    onClick={() => handleSetQuickDate(1)}
-                    className="text-[10px] font-semibold text-slate-500 hover:underline cursor-pointer"
-                  >
-                    {t('yesterday', 'Yest.')}
-                  </button>
+              {showAllCategories && !searchCat.trim() && (
+                <div className="pt-2 border-t border-slate-100 dark:border-white/5 animate-fade-in">
+                  <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-0.5">
+                    {filteredCategories.map((c) => {
+                      const isSelected = category === c.name;
+                      return (
+                        <button
+                          key={c.id || c.name}
+                          type="button"
+                          onClick={() => {
+                            setCategory(c.name);
+                            setShowAllCategories(false);
+                          }}
+                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold truncate text-left border cursor-pointer transition-colors ${
+                            isSelected
+                              ? 'border-[#1D72B8] bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
+                              : 'border-slate-200/80 dark:border-white/10 hover:border-slate-300 text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          <CategoryIcon name={c.name} icon={c.icon} color={c.color || '#1D72B8'} size={13} />
+                          <span className="truncate">{c.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-              <input
-                type="date"
-                required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full h-9 px-2.5 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
-              />
+              )}
             </div>
 
-            <div className="min-w-0">
-              <label className="flex items-center min-h-[18px] text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 px-0.5">
-                {t('description', 'Description')}
-              </label>
+            <div className="px-3.5 py-2.5 flex items-center gap-2.5">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex-shrink-0">
+                Note
+              </span>
               <input
                 type="text"
-                placeholder={t('notesPlaceholder', 'e.g. Coffee, Metro...')}
+                placeholder={t('notesPlaceholder', 'Add a short note (optional)...')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full h-9 px-3 bg-white dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#1D72B8]/40"
+                className="flex-1 min-w-0 bg-transparent text-xs font-medium text-[#0B1220] dark:text-white placeholder:text-slate-400 focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 flex items-center gap-2 pb-1">
-            {!editingTransaction && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={(e) => handleSubmit(e, true)}
-                className="flex-1 py-2.5 bg-white hover:bg-slate-50 dark:bg-[#111B2E] dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200/80 dark:border-white/10 cursor-pointer active:scale-98"
-              >
-                <Plus size={14} strokeWidth={2.5} />
-                <span>{t('addAnother', 'Add Another')}</span>
-              </button>
-            )}
-
-            <button
-              type="submit"
-              disabled={saving}
-              className={`w-full py-2.5 bg-[#1D72B8] hover:bg-[#19629E] text-white rounded-full font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
-                editingTransaction ? 'w-full' : 'flex-1'
-              }`}
-            >
-              <Check size={15} strokeWidth={2.5} />
-              <span>
-                {saving
-                  ? 'Saving...'
-                  : editingTransaction
-                    ? (isRefund ? t('saveIncome', 'Update Income') : t('saveExpense', 'Update Expense'))
-                    : (isRefund ? t('saveIncome', 'Save Transaction') : t('saveExpense', 'Save Transaction'))}
+          {/* STEP 3: HOW & WHEN? (Pre-filled defaults: UPI + Today) */}
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex-shrink-0">
+                Paid via
               </span>
-            </button>
+              <div className="flex items-center gap-1.5">
+                {[
+                  { id: 'UPI', label: 'UPI', icon: Send },
+                  { id: 'Cash', label: 'Cash', icon: Banknote },
+                  { id: 'Credit Card', label: 'Card', icon: CreditCard },
+                  { id: 'Net Banking', label: 'Bank', icon: Landmark }
+                ].map((mode) => {
+                  const Icon = mode.icon;
+                  const isSelected = paymentMode === mode.id || (mode.id === 'Credit Card' && paymentMode === 'Debit Card');
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setPaymentMode(mode.id)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                          : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]/50'
+                      }`}
+                    >
+                      <Icon size={11} className={isSelected ? 'text-white' : 'text-slate-400'} />
+                      <span>{mode.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Calendar size={13} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('date', 'When')}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleSetQuickDate(0)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    date === todayStr
+                      ? 'bg-[#1D72B8] text-white'
+                      : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('today', 'Today')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSetQuickDate(1)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                    date === yesterdayStr
+                      ? 'bg-[#1D72B8] text-white'
+                      : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t('yesterday', 'Yesterday')}
+                </button>
+                <input
+                  type="date"
+                  required
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="h-7 px-2 bg-slate-100 dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/10 rounded-full text-[11px] font-semibold text-[#0B1220] dark:text-slate-200 focus:outline-none cursor-pointer"
+                />
+              </div>
+            </div>
           </div>
         </form>
+
+        {/* Clean Action Footer */}
+        <div className="px-4 py-3 bg-white/95 dark:bg-[#0B1220]/95 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 flex-shrink-0">
+          {!editingTransaction && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={(e) => handleSubmit(e, true)}
+              className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-[#0B1220] dark:text-white rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] whitespace-nowrap"
+            >
+              <Plus size={14} strokeWidth={2.5} />
+              <span>{t('addAnother', 'Add Another')}</span>
+            </button>
+          )}
+
+          <button
+            type="submit"
+            form="add-expense-form"
+            disabled={saving}
+            className={`py-2.5 px-5 rounded-full font-bold text-xs text-white shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
+              isRefund
+                ? 'bg-emerald-600 hover:bg-emerald-500'
+                : 'bg-[#1D72B8] hover:bg-[#165C96]'
+            } flex-1`}
+          >
+            <Check size={15} strokeWidth={2.5} />
+            <span>
+              {saving
+                ? 'Saving...'
+                : editingTransaction
+                  ? (isRefund ? t('saveIncome', 'Update Income') : t('saveExpense', 'Update Expense'))
+                  : hasValidAmt
+                    ? `Save ${currency}${parsedAmt.toLocaleString('en-IN')}`
+                    : (isRefund ? t('saveIncome', 'Save Income') : t('saveExpense', 'Save Expense'))}
+            </span>
+          </button>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

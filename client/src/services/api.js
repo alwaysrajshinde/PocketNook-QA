@@ -528,6 +528,15 @@ export async function getCategories() {
 }
 
 export async function createCategory(data) {
+  const existingCats = await getCategories();
+  const normalizedTarget = (data?.name || '').trim().toLowerCase();
+  const duplicate = existingCats.find(
+    (c) => (c.name || '').trim().toLowerCase() === normalizedTarget
+  );
+  if (duplicate) {
+    return duplicate;
+  }
+
   if (isFirebaseConfigured) {
     try {
       return await firestoreService.addCategory(getCurrentUserId(), data);
@@ -551,6 +560,57 @@ export async function createCategory(data) {
   cats.push(newCat);
   localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(cats));
   return newCat;
+}
+
+/**
+ * Finds groups of categories sharing the same normalized (trimmed, case-insensitive) name.
+ */
+export function findDuplicateCategoryGroups(categories = []) {
+  const groups = new Map();
+  for (const cat of categories || []) {
+    const key = (cat?.name || '').trim().toLowerCase();
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(cat);
+  }
+  return Array.from(groups.values()).filter((list) => list.length > 1);
+}
+
+/**
+ * Merges duplicate categories (reassigning any differently-cased entries to the keeper)
+ * and deletes redundant duplicate category records.
+ */
+export async function deduplicateCategories() {
+  const cats = await getCategories();
+  const dupGroups = findDuplicateCategoryGroups(cats);
+  if (dupGroups.length === 0) {
+    return { removedCount: 0, cleanedCategories: cats };
+  }
+
+  let removedCount = 0;
+  for (const list of dupGroups) {
+    // Prefer active (non-archived), then system, then earliest entry
+    const sorted = [...list].sort((a, b) => {
+      if (Boolean(a.archived) !== Boolean(b.archived)) return a.archived ? 1 : -1;
+      if (Boolean(a.is_system) !== Boolean(b.is_system)) return a.is_system ? -1 : 1;
+      return 0;
+    });
+    const keeper = sorted[0];
+    const duplicates = sorted.slice(1);
+
+    for (const dup of duplicates) {
+      if ((dup.name || '').trim() !== (keeper.name || '').trim()) {
+        await reassignCategoryTransactions(dup.name, keeper.name);
+      }
+      if (dup.id !== undefined && dup.id !== null) {
+        await deleteCategory(dup.id);
+        removedCount += 1;
+      }
+    }
+  }
+
+  const cleanedCategories = await getCategories();
+  return { removedCount, cleanedCategories };
 }
 
 export async function updateCategory(id, data) {

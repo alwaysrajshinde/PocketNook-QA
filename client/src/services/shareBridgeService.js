@@ -1,0 +1,120 @@
+/**
+ * Share-to-Expense Native Bridge & Non-Overwriting FIFO Queue
+ *
+ * Handles both:
+ *  - Cold launch (pulling buffered shares via ShareTarget.getPendingShares)
+ *  - Warm launch (listening for live 'shareReceived' events)
+ *
+ * Guarantees that a newly shared item never overwrites or duplicates an
+ * unreviewed pending item.
+ */
+
+let pendingQueue = [];
+const listeners = new Set();
+let bridgeInitialized = false;
+
+function getNativeShareTarget() {
+  if (typeof window === 'undefined') return null;
+  const cap = window.Capacitor;
+  if (!cap) return null;
+  const isNative = typeof cap.isNativePlatform === 'function' ? cap.isNativePlatform() : false;
+  if (!isNative) return null;
+  return cap.Plugins?.ShareTarget || null;
+}
+
+function notify() {
+  const snapshot = [...pendingQueue];
+  listeners.forEach((fn) => {
+    try {
+      fn(snapshot);
+    } catch {
+      // Ignore subscriber errors
+    }
+  });
+}
+
+export function getPendingShareQueue() {
+  return [...pendingQueue];
+}
+
+export function subscribeShareQueue(listener) {
+  listeners.add(listener);
+  listener([...pendingQueue]);
+  return () => listeners.delete(listener);
+}
+
+export function enqueueSharePayload(payload) {
+  if (!payload || typeof payload !== 'object') return false;
+  const shareId = payload.shareId || `share_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+  // Prevent duplicating an already queued shareId
+  if (pendingQueue.some((item) => item.shareId === shareId)) {
+    return false;
+  }
+
+  pendingQueue = [
+    ...pendingQueue,
+    {
+      shareId,
+      type: payload.type === 'image' ? 'image' : 'text',
+      text: typeof payload.text === 'string' ? payload.text : '',
+      ocrText: typeof payload.ocrText === 'string' ? payload.ocrText : '',
+      previewDataUrl: typeof payload.previewDataUrl === 'string' ? payload.previewDataUrl : null,
+      mimeType: payload.mimeType || null,
+      receivedAt: payload.receivedAt || Date.now()
+    }
+  ];
+  notify();
+  return true;
+}
+
+export async function completeCurrentShare(shareId) {
+  if (!shareId && pendingQueue.length > 0) {
+    shareId = pendingQueue[0].shareId;
+  }
+  pendingQueue = pendingQueue.filter((item) => item.shareId !== shareId);
+  notify();
+
+  const native = getNativeShareTarget();
+  if (native && typeof native.acknowledgeShare === 'function' && shareId) {
+    try {
+      await native.acknowledgeShare({ shareId });
+    } catch {
+      // Non-fatal cleanup acknowledgement
+    }
+  }
+}
+
+export async function initializeShareBridge() {
+  const native = getNativeShareTarget();
+  if (!native) return;
+
+  if (!bridgeInitialized && typeof native.addListener === 'function') {
+    bridgeInitialized = true;
+    try {
+      await native.addListener('shareReceived', (payload) => {
+        enqueueSharePayload(payload);
+      });
+    } catch {
+      bridgeInitialized = false;
+    }
+  }
+
+  if (typeof native.getPendingShares === 'function') {
+    try {
+      const res = await native.getPendingShares();
+      const items = Array.isArray(res?.shares) ? res.shares : [];
+      items.forEach((item) => enqueueSharePayload(item));
+    } catch {
+      // Ignore if unavailable
+    }
+  }
+}
+
+export default {
+  getPendingShareQueue,
+  subscribeShareQueue,
+  enqueueSharePayload,
+  completeCurrentShare,
+  initializeShareBridge
+};

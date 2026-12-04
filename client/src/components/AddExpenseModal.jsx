@@ -70,33 +70,41 @@ export default function AddExpenseModal({
   }, [categories]);
 
   const quickCategories = useMemo(() => {
-    if (!activeCategories || activeCategories.length === 0) {
-      return [
-        { name: 'Food', icon: 'Utensils', color: '#1D72B8' },
-        { name: 'Groceries', icon: 'ShoppingBasket', color: '#10B981' },
-        { name: 'Transportation', icon: 'Car', color: '#F59E0B' },
-        { name: 'Shopping', icon: 'ShoppingBag', color: '#EC4899' },
-        { name: 'Bills', icon: 'Lightbulb', color: '#3B82F6' },
-        { name: 'Entertainment', icon: 'Film', color: '#8B5CF6' },
-        { name: 'Health', icon: 'HeartPulse', color: '#EF4444' },
-        { name: 'Other', icon: 'MoreHorizontal', color: '#64748B' }
-      ];
-    }
-    const quick = activeCategories.filter((c) => Boolean(c.is_quick));
-    const base = quick.length >= 4 ? quick : activeCategories;
-    const hasSelected = base.some((c) => c.name === category);
-    if (!hasSelected && category) {
-      const selectedObj = activeCategories.find((c) => c.name === category);
-      if (selectedObj) return [selectedObj, ...base.slice(0, 9)];
+    const fallback = [
+      { name: 'Food', icon: 'Utensils', color: '#1D72B8' },
+      { name: 'Groceries', icon: 'ShoppingBasket', color: '#10B981' },
+      { name: 'Transportation', icon: 'Car', color: '#F59E0B' },
+      { name: 'Shopping', icon: 'ShoppingBag', color: '#EC4899' },
+      { name: 'Bills', icon: 'Lightbulb', color: '#3B82F6' },
+      { name: 'Entertainment', icon: 'Film', color: '#8B5CF6' },
+      { name: 'Health', icon: 'HeartPulse', color: '#EF4444' },
+      { name: 'Other', icon: 'MoreHorizontal', color: '#64748B' }
+    ];
+    const source = activeCategories && activeCategories.length > 0 ? activeCategories : fallback;
+    const quick = source.filter((c) => Boolean(c.is_quick));
+    const base = quick.length >= 4 ? quick : source;
+    if (category) {
+      const selectedObj = source.find((c) => c.name === category);
+      if (selectedObj) {
+        const rest = base.filter((c) => c.name !== category);
+        return [selectedObj, ...rest].slice(0, 10);
+      }
     }
     return base.slice(0, 10);
   }, [activeCategories, category]);
 
   const filteredCategories = useMemo(() => {
-    return activeCategories.filter((c) =>
+    const matched = activeCategories.filter((c) =>
       (c.name || '').toLowerCase().includes(searchCat.toLowerCase())
     );
-  }, [activeCategories, searchCat]);
+    if (category && !searchCat.trim()) {
+      const selectedObj = matched.find((c) => c.name === category);
+      if (selectedObj) {
+        return [selectedObj, ...matched.filter((c) => c.name !== category)];
+      }
+    }
+    return matched;
+  }, [activeCategories, searchCat, category]);
 
   if (!isOpen) return null;
 
@@ -355,58 +363,13 @@ export default function AddExpenseModal({
                 </div>
               )}
 
-              {/* Category Pills (live-filtered when searching, otherwise quick strip) */}
-              <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
-                {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
-                  (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
-                    const isSelected = category === cat.name;
-                    const catColor = cat.color || '#1D72B8';
-                    return (
-                      <button
-                        key={cat.id || cat.name}
-                        type="button"
-                        onClick={() => {
-                          setCategory(cat.name);
-                          if (searchCat) {
-                            setSearchCat('');
-                            setShowCatSearch(false);
-                          }
-                        }}
-                        className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
-                          isSelected
-                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
-                            : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
-                        }`}
-                      >
-                        <span
-                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                          style={{
-                            backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15`
-                          }}
-                        >
-                          <CategoryIcon
-                            name={cat.name}
-                            icon={cat.icon}
-                            color={isSelected ? '#FFFFFF' : catColor}
-                            size={13}
-                          />
-                        </span>
-                        <span>{cat.name}</span>
-                      </button>
-                    );
-                  })
-                ) : (
-                  <span className="text-xs text-slate-400 py-1 px-1">
-                    No matching categories
-                  </span>
-                )}
-              </div>
-
-              {showAllCategories && !searchCat.trim() && (
-                <div className="pt-2 border-t border-slate-100 dark:border-white/5 animate-fade-in">
-                  <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-0.5">
+              {/* Category Picker: either complete grid (when More/All is open) or single horizontal slider */}
+              {showAllCategories && !searchCat.trim() ? (
+                <div className="pt-1 animate-fade-in">
+                  <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
                     {filteredCategories.map((c) => {
                       const isSelected = category === c.name;
+                      const catColor = c.color || '#1D72B8';
                       return (
                         <button
                           key={c.id || c.name}
@@ -415,18 +378,69 @@ export default function AddExpenseModal({
                             setCategory(c.name);
                             setShowAllCategories(false);
                           }}
-                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold truncate text-left border cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold truncate text-left border cursor-pointer transition-colors ${
                             isSelected
-                              ? 'border-[#1D72B8] bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
-                              : 'border-slate-200/80 dark:border-white/10 hover:border-slate-300 text-slate-700 dark:text-slate-300'
+                              ? 'border-[#1D72B8] bg-[#1D72B8] text-white shadow-xs'
+                              : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8]/50 text-slate-700 dark:text-slate-200'
                           }`}
                         >
-                          <CategoryIcon name={c.name} icon={c.icon} color={c.color || '#1D72B8'} size={13} />
+                          <span
+                            className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15` }}
+                          >
+                            <CategoryIcon name={c.name} icon={c.icon} color={isSelected ? '#FFFFFF' : catColor} size={12} />
+                          </span>
                           <span className="truncate">{c.name}</span>
                         </button>
                       );
                     })}
                   </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+                  {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
+                    (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
+                      const isSelected = category === cat.name;
+                      const catColor = cat.color || '#1D72B8';
+                      return (
+                        <button
+                          key={cat.id || cat.name}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat.name);
+                            if (searchCat) {
+                              setSearchCat('');
+                              setShowCatSearch(false);
+                            }
+                          }}
+                          className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
+                            isSelected
+                              ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                              : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
+                          }`}
+                        >
+                          <span
+                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{
+                              backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15`
+                            }}
+                          >
+                            <CategoryIcon
+                              name={cat.name}
+                              icon={cat.icon}
+                              color={isSelected ? '#FFFFFF' : catColor}
+                              size={13}
+                            />
+                          </span>
+                          <span>{cat.name}</span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <span className="text-xs text-slate-400 py-1 px-1">
+                      No matching categories
+                    </span>
+                  )}
                 </div>
               )}
             </div>

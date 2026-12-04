@@ -6,7 +6,7 @@ import {
   ExternalLink, LogOut, Bell, Info, Shield, HelpCircle, Palette, Key, CheckCircle2,
   History, ChevronRight, Sliders, Target, FileText, ArrowLeftRight, X, ArrowRight,
   Wifi, WifiOff, Laptop, CheckSquare, Edit2, Calendar, Droplets, Heart, Globe, Search, Type,
-  Camera, CalendarClock, Landmark, Lock, Smartphone, Zap
+  Camera, CalendarClock, Landmark, Lock, Smartphone, Zap, Clock
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
@@ -22,6 +22,7 @@ import { useToast } from '../context/ToastContext';
 import { useLanguage, SUPPORTED_LANGUAGES } from '../context/LanguageContext';
 import { exportTransactionsToExcel, exportDataToJson } from '../services/exportService';
 import syncService from '../services/syncService';
+import notificationService from '../services/notificationService';
 import { APP_VERSION, APP_RELEASE_DATE, APP_INKED_VERSION, APP_SHORT_DATE } from '../constants/version';
 import GoogleSheetsExportModal from '../components/export/GoogleSheetsExportModal';
 import RecurringSubscriptionsModal from '../components/RecurringSubscriptionsModal';
@@ -287,27 +288,305 @@ export default function Settings({
     if (settings.currency) setCurrencyVal(settings.currency);
   }, [settings.user_name, user?.displayName, settings.currency]);
 
-  // Notification Preferences
-  const [notify80, setNotify80] = useState(() => {
-    try {
-      const prefs = JSON.parse(localStorage.getItem('expense_tracker_notification_prefs') || '{}');
-      return prefs.notify80 !== false;
-    } catch (e) { return true; }
-  });
-  const [notify100, setNotify100] = useState(() => {
-    try {
-      const prefs = JSON.parse(localStorage.getItem('expense_tracker_notification_prefs') || '{}');
-      return prefs.notify100 !== false;
-    } catch (e) { return true; }
-  });
+  // Notification Preferences & System Permission State
+  const [notifPrefs, setNotifPrefs] = useState(() => notificationService.getPreferences());
+  const [notifPermStatus, setNotifPermStatus] = useState({ platform: 'none', state: 'prompt', canPrompt: true });
+  const [newReminderTitle, setNewReminderTitle] = useState('');
+  const [newReminderTime, setNewReminderTime] = useState('09:00');
+  const [newReminderFreq, setNewReminderFreq] = useState('daily');
 
-  const handleTogglePref = (key, val) => {
-    const nextPrefs = { notify80, notify100, [key]: val };
-    if (key === 'notify80') setNotify80(val);
-    if (key === 'notify100') setNotify100(val);
-    localStorage.setItem('expense_tracker_notification_prefs', JSON.stringify(nextPrefs));
+  useEffect(() => {
+    notificationService.getPermissionStatus().then(setNotifPermStatus).catch(() => {});
+  }, []);
+
+  const handleUpdateNotifPref = async (patch) => {
+    if (patch.systemEnabled === true && notifPermStatus.state === 'prompt') {
+      const res = await notificationService.requestSystemPermission();
+      setNotifPermStatus({ ...notifPermStatus, ...res, canPrompt: res.state !== 'denied' });
+    }
+    const updated = notificationService.savePreferences(patch);
+    setNotifPrefs(updated);
     showToast('Notification preference saved!', 'success');
   };
+
+  const handleRequestNotifPermission = async () => {
+    const res = await notificationService.requestSystemPermission();
+    setNotifPermStatus({ ...notifPermStatus, ...res, canPrompt: res.state !== 'denied' });
+    if (res.state === 'granted') {
+      showToast('System notifications enabled!', 'success');
+    } else if (res.state === 'denied') {
+      showToast('Permission denied. Enable it in Android Settings.', 'info');
+    }
+  };
+
+  const handleAddCustomReminder = () => {
+    const cleanTitle = newReminderTitle.trim();
+    if (!cleanTitle) return;
+    const nextList = [
+      ...(notifPrefs.customReminders || []),
+      {
+        id: `rem_${Date.now()}`,
+        title: cleanTitle,
+        body: 'PocketNook custom reminder',
+        time: newReminderTime || '09:00',
+        frequency: newReminderFreq || 'daily',
+        enabled: true
+      }
+    ];
+    const updated = notificationService.savePreferences({ customReminders: nextList });
+    setNotifPrefs(updated);
+    setNewReminderTitle('');
+    showToast('Custom reminder scheduled!', 'success');
+  };
+
+  const handleToggleCustomReminder = (id) => {
+    const nextList = (notifPrefs.customReminders || []).map((r) => (
+      r.id === id ? { ...r, enabled: r.enabled === false } : r
+    ));
+    const updated = notificationService.savePreferences({ customReminders: nextList });
+    setNotifPrefs(updated);
+  };
+
+  const handleDeleteCustomReminder = (id) => {
+    const nextList = (notifPrefs.customReminders || []).filter((r) => r.id !== id);
+    const updated = notificationService.savePreferences({ customReminders: nextList });
+    setNotifPrefs(updated);
+    showToast('Reminder removed', 'info');
+  };
+
+  const renderNotificationPreferences = () => (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+          <Bell size={14} className="text-[#1D72B8] dark:text-[#93C5FD]" />
+          <span>Notifications & Reminders</span>
+        </label>
+        <span
+          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+            notifPermStatus.state === 'granted'
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+              : notifPermStatus.state === 'denied'
+              ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+              : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+          }`}
+        >
+          {notifPermStatus.state === 'granted'
+            ? 'System Allowed'
+            : notifPermStatus.state === 'denied'
+            ? 'Permission Denied'
+            : 'Permission Needed'}
+        </span>
+      </div>
+
+      {notifPermStatus.state === 'denied' && (
+        <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-700/40 text-[11px] text-amber-800 dark:text-amber-200 space-y-1">
+          <div className="font-bold">System notifications are blocked</div>
+          <p>
+            To receive Android tray alerts, open <strong>Android Settings → Apps → PocketNook → Notifications</strong> and turn on <strong>Allow notifications</strong>.
+          </p>
+        </div>
+      )}
+
+      {notifPermStatus.state === 'prompt' && (
+        <button
+          type="button"
+          onClick={handleRequestNotifPermission}
+          className="w-full py-2 px-3 rounded-xl bg-[#1D72B8]/10 hover:bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] text-xs font-bold transition-colors cursor-pointer"
+        >
+          Allow System Notifications
+        </button>
+      )}
+
+      <div className="space-y-2">
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">System Notifications</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Show alerts in your device notification tray</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.systemEnabled)}
+            onChange={(e) => handleUpdateNotifPref({ systemEnabled: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <div className="p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
+          <label className="flex items-center justify-between cursor-pointer">
+            <div className="pr-3">
+              <div className="text-xs font-bold text-slate-900 dark:text-white">Daily Expense Reminder</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Daily nudge to log your expenses</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={Boolean(notifPrefs.dailyReminder)}
+              onChange={(e) => handleUpdateNotifPref({ dailyReminder: e.target.checked })}
+              className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+            />
+          </label>
+          {notifPrefs.dailyReminder && (
+            <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/50 dark:border-white/5">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                <Clock size={12} /> Reminder time
+              </span>
+              <input
+                type="time"
+                value={notifPrefs.dailyReminderTime || '20:00'}
+                onChange={(e) => handleUpdateNotifPref({ dailyReminderTime: e.target.value })}
+                className="px-2 py-1 rounded-lg bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200"
+              />
+            </div>
+          )}
+        </div>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">80% Spending Alert</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Warn when monthly expenses reach 80% of budget</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.notify80)}
+            onChange={(e) => handleUpdateNotifPref({ notify80: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">100% Budget Reached Alert</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Notify immediately when spending touches or exceeds budget</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.notify100)}
+            onChange={(e) => handleUpdateNotifPref({ notify100: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">Weekly Spending Summary</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Sunday evening recap of your weekly spending</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.weeklySummary)}
+            onChange={(e) => handleUpdateNotifPref({ weeklySummary: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">Pending Sync Alerts</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Alert when offline or Google Sheets items await sync</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.syncAlerts)}
+            onChange={(e) => handleUpdateNotifPref({ syncAlerts: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">Backup Reminders</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Periodic reminder to export a safe JSON/Excel backup</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.backupReminders)}
+            onChange={(e) => handleUpdateNotifPref({ backupReminders: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
+          <div className="pr-3">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">App Update Alerts</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Notify when new PocketNook features are released</div>
+          </div>
+          <input
+            type="checkbox"
+            checked={Boolean(notifPrefs.appUpdates)}
+            onChange={(e) => handleUpdateNotifPref({ appUpdates: e.target.checked })}
+            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
+          />
+        </label>
+
+        {/* Custom User Reminders */}
+        <div className="p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2.5">
+          <div className="text-xs font-bold text-slate-900 dark:text-white">Custom Reminders</div>
+          <div className="flex flex-wrap gap-1.5">
+            <input
+              type="text"
+              value={newReminderTitle}
+              onChange={(e) => setNewReminderTitle(e.target.value)}
+              placeholder="e.g., Pay rent or credit card"
+              className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white"
+            />
+            <input
+              type="time"
+              value={newReminderTime}
+              onChange={(e) => setNewReminderTime(e.target.value)}
+              className="px-2 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-200"
+            />
+            <select
+              value={newReminderFreq}
+              onChange={(e) => setNewReminderFreq(e.target.value)}
+              className="px-2 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-200"
+            >
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+            <button
+              type="button"
+              onClick={handleAddCustomReminder}
+              disabled={!newReminderTitle.trim()}
+              className="px-3 py-1.5 rounded-xl bg-[#1D72B8] text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+            >
+              Add
+            </button>
+          </div>
+
+          {(notifPrefs.customReminders || []).length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              {(notifPrefs.customReminders || []).map((rem) => (
+                <div
+                  key={rem.id}
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200/70 dark:border-white/10"
+                >
+                  <div className="min-w-0 pr-2">
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">{rem.title}</div>
+                    <div className="text-[10px] text-slate-400 capitalize">{rem.frequency} at {rem.time}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={rem.enabled !== false}
+                      onChange={() => handleToggleCustomReminder(rem.id)}
+                      className="w-3.5 h-3.5 accent-[#1D72B8] rounded cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCustomReminder(rem.id)}
+                      aria-label={`Delete ${rem.title}`}
+                      className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   // Category creation
   const [newCatName, setNewCatName] = useState('');
@@ -1384,48 +1663,9 @@ export default function Settings({
                   </div>
                 </div>
 
-                {/* Sub-Section C: Proactive Spending Alerts */}
-                <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-white/5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Bell size={14} className="text-[#1D72B8] dark:text-[#93C5FD]" />
-                    <span>Smart Budget Notifications</span>
-                  </label>
-
-                  <div className="space-y-2">
-                    <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
-                      <div className="pr-3">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          80% Spending Alert
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Warn when monthly expenses reach 80% of budget
-                        </div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={notify80}
-                        onChange={(e) => handleTogglePref('notify80', e.target.checked)}
-                        className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-                      />
-                    </label>
-
-                    <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
-                      <div className="pr-3">
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          100% Budget Reached Alert
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Notify immediately when spending touches or exceeds budget
-                        </div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={notify100}
-                        onChange={(e) => handleTogglePref('notify100', e.target.checked)}
-                        className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-                      />
-                    </label>
-                  </div>
+                {/* Sub-Section C: System & Smart Notifications */}
+                <div className="pt-3 border-t border-slate-100 dark:border-white/5">
+                  {renderNotificationPreferences()}
                 </div>
 
                 {/* Sub-Section D: 1-Tap Speed Chips */}
@@ -1857,6 +2097,22 @@ export default function Settings({
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <span className="text-xs text-slate-400">{availableLanguages.find(l => l.code === language)?.nativeName || 'English'}</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-testid="settings-notifications-prefs-row"
+              onClick={() => setActiveModal('notifications_prefs')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Bell size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Notifications & Reminders</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400">{notifPrefs.systemEnabled ? 'On' : 'Off'}</span>
                 <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
               </div>
             </button>
@@ -2618,6 +2874,27 @@ export default function Settings({
                 Close
               </button>
             </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {activeModal === 'notifications_prefs' && createPortal(
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0" onClick={() => closeModal()} />
+          <div className="relative w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-100 dark:border-white/10 animate-slide-up">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notification Preferences</h3>
+              <button
+                type="button"
+                onClick={() => closeModal()}
+                aria-label="Close notification preferences"
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            {renderNotificationPreferences()}
           </div>
         </div>,
         document.body

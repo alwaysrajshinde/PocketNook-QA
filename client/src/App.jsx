@@ -19,6 +19,7 @@ import SmsParserModal from './components/SmsParserModal';
 import WhatsAppChatboxModal from './components/WhatsAppChatboxModal';
 import ReceiptScannerModal from './components/ReceiptScannerModal';
 import RecurringSubscriptionsModal from './components/RecurringSubscriptionsModal';
+import ShareToExpenseModal from './components/ShareToExpenseModal';
 import WelcomeGreetingOverlay from './components/WelcomeGreetingOverlay';
 import SyncProgressIndicator from './components/SyncProgressIndicator';
 import AuthGate from './components/AuthGate';
@@ -30,6 +31,8 @@ import { LanguageProvider } from './context/LanguageContext';
 import { ShieldCheck, X, WifiOff, RefreshCw, MessageCircle, Sparkles } from 'lucide-react';
 import * as api from './services/api';
 import syncService from './services/syncService';
+import notificationService from './services/notificationService';
+import shareBridgeService from './services/shareBridgeService';
 import { APP_VERSION, APP_CHANGELOG_SUMMARY, APP_SHORT_DATE, APP_RELEASE_TIME } from './constants/version';
 import { exportTransactionsToExcel, exportDataToJson } from './services/exportService';
 import * as routeService from './services/routeService';
@@ -75,23 +78,7 @@ function MainApp() {
   const [categories, setCategories] = useState([]);
   const [showWelcomeOverlay, setShowWelcomeOverlay] = useState(() => shouldShowWelcomeGreeting(user?.uid));
   const [hasUnreadNotifs, setHasUnreadNotifs] = useState(() => {
-    try {
-      const uId = localStorage.getItem('expense_tracker_current_user_id') || 'guest';
-      const readNotifs = localStorage.getItem(`expense_tracker_read_notifs_${uId}`);
-      const lastSeen = localStorage.getItem('expense_tracker_last_seen_version');
-      if (lastSeen !== APP_VERSION) {
-        return true; // Brand new version update notification exists!
-      }
-      if (readNotifs) {
-        const parsed = JSON.parse(readNotifs);
-        if (Array.isArray(parsed) && parsed.includes(`app-update-${APP_VERSION}`)) {
-          return false;
-        }
-      }
-      return true;
-    } catch (e) {
-      return true;
-    }
+    return notificationService.getUnreadCount() > 0;
   });
   const [isOnboardingTourOpen, setIsOnboardingTourOpen] = useState(false);
   const [isReleaseNotesOpen, setIsReleaseNotesOpen] = useState(false);
@@ -101,6 +88,29 @@ function MainApp() {
   const [isSmsParserOpen, setIsSmsParserOpen] = useState(false);
   const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
   const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
+  const [shareQueue, setShareQueue] = useState([]);
+
+  useEffect(() => {
+    const unsub = shareBridgeService.subscribeShareQueue(setShareQueue);
+    shareBridgeService.initializeShareBridge().catch(() => {});
+    return () => unsub();
+  }, []);
+
+  // Initialize central notification service & subscribe to live unread count
+  useEffect(() => {
+    const unsub = notificationService.subscribe((snapshot) => {
+      setHasUnreadNotifs((snapshot.unreadCount || 0) > 0);
+    });
+    notificationService.initializeNotifications().catch(() => {});
+    notificationService.recordAppUpdateIfNeeded({
+      version: APP_VERSION,
+      shortDate: APP_SHORT_DATE,
+      releaseTime: APP_RELEASE_TIME,
+      changelog: APP_CHANGELOG_SUMMARY
+    }).catch(() => {});
+    notificationService.evaluateBackupReminder().catch(() => {});
+    return () => unsub();
+  }, [user?.uid]);
 
   // Notify user whenever a new version / push is deployed (ONCE per version release, never on every refresh)
   useEffect(() => {
@@ -242,6 +252,50 @@ function MainApp() {
     setCurrentRoute({ tab, section, reportsTab: repTab, isValid: true });
     routeService.syncRouteToUrl({ tab, section, reportsTab: repTab }, replace);
   };
+
+  const handleNotificationRoute = (route) => {
+    if (!route) return;
+    if (route.action === 'release-notes') {
+      openReleaseNotesModal();
+      return;
+    }
+    if (route.action === 'add-expense') {
+      setEditingTransaction(null);
+      setIsAddModalOpen(true);
+      return;
+    }
+    if (route.action === 'budget') {
+      setIsBudgetModalOpen(true);
+      return;
+    }
+    if (route.tab) {
+      handleNavigate(route);
+    }
+  };
+
+  useEffect(() => {
+    notificationService.registerTapHandler(handleNotificationRoute);
+  });
+
+  useEffect(() => {
+    if (!dashboardData) return;
+    notificationService.evaluateBudgetAlerts({
+      totalSpent: dashboardData.total_spent,
+      budget: dashboardData.budget,
+      percentSpent: dashboardData.percent_spent,
+      month: selectedMonth,
+      formatCurrency
+    }).catch(() => {});
+  }, [dashboardData?.total_spent, dashboardData?.budget, dashboardData?.percent_spent, selectedMonth]);
+
+  useEffect(() => {
+    if (syncState?.pendingCount > 0) {
+      notificationService.evaluateSyncAlert({
+        pendingCount: syncState.pendingCount,
+        isOnline: syncState.isOnline
+      }).catch(() => {});
+    }
+  }, [syncState?.pendingCount, syncState?.isOnline]);
 
   const handleReportsTabChange = (newRepTab) => {
     setReportsActiveTab(newRepTab);
@@ -515,7 +569,7 @@ function MainApp() {
   const isAnyOverlayOpen = Boolean(
     isAddModalOpen || isBudgetModalOpen || isSpeedChipsOpen || isDesktopSettingsOpen || isNotificationsOpen ||
     isImportModalOpen || isImportHistoryOpen || isSmsParserOpen || isWhatsAppChatOpen ||
-    isReceiptScannerOpen || isRecurringModalOpen || showWelcomeOverlay ||
+    isReceiptScannerOpen || isRecurringModalOpen || shareQueue.length > 0 || showWelcomeOverlay ||
     isOnboardingTourOpen || isReleaseNotesOpen
   );
 
@@ -1140,10 +1194,29 @@ function MainApp() {
       <NotificationsModal
         isOpen={isNotificationsOpen}
         onClose={() => setIsNotificationsOpen(false)}
-        dashboardData={dashboardData}
-        formatCurrency={formatCurrency}
         onClearUnread={() => setHasUnreadNotifs(false)}
-        onOpenReleaseNotes={openReleaseNotesModal}
+        onNavigate={handleNotificationRoute}
+      />
+
+      {/* Share to Expense Review Modal */}
+      <ShareToExpenseModal
+        isOpen={shareQueue.length > 0}
+        sharePayload={shareQueue[0] || null}
+        queueLength={shareQueue.length}
+        categories={categories}
+        existingTransactions={shareQueue.length > 0 ? api.getLocalTransactions() : []}
+        currency={settings.currency || '₹'}
+        onCancel={() => {
+          if (shareQueue[0]) {
+            shareBridgeService.completeCurrentShare(shareQueue[0].shareId);
+          }
+        }}
+        onSave={async (txData) => {
+          await handleSaveTransaction(txData);
+          if (shareQueue[0]) {
+            await shareBridgeService.completeCurrentShare(shareQueue[0].shareId);
+          }
+        }}
       />
 
       {/* Release Notes Modal (v1.1.0) */}

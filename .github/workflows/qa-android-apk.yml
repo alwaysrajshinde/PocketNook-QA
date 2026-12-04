@@ -1,4 +1,4 @@
-name: PocketNook QA Debug APK
+name: PocketNook QA APK
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  build_qa_debug_apk:
+  build_qa_apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -45,15 +45,33 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Generate QA Signing Keystore & Build Release APK
         working-directory: client/android
+        env:
+          POCKETNOOK_KEYSTORE_PASSWORD: qa-pocketnook-pass
+          POCKETNOOK_KEY_ALIAS: pocketnook-qa
+          POCKETNOOK_KEY_PASSWORD: qa-pocketnook-pass
         run: |
+          keytool -genkeypair -v -keystore "${RUNNER_TEMP}/pocketnook-qa.jks" \
+            -alias "$POCKETNOOK_KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 365 \
+            -storepass "$POCKETNOOK_KEYSTORE_PASSWORD" \
+            -keypass "$POCKETNOOK_KEY_PASSWORD" \
+            -dname "CN=PocketNook QA, OU=QA, O=PocketNook, L=Local, ST=MH, C=IN"
+          export POCKETNOOK_KEYSTORE_PATH="${RUNNER_TEMP}/pocketnook-qa.jks"
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Upload QA Debug APK Artifact
+      - name: Verify Signed QA APK
+        run: |
+          APK_PATH="client/android/app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$APK_PATH"
+          cp "$APK_PATH" pocketnook-qa.apk
+
+      - name: Upload QA APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pocketnook-qa-debug-apk
-          path: client/android/app/build/outputs/apk/debug/app-debug.apk
+          name: pocketnook-qa-apk
+          path: pocketnook-qa.apk
           if-no-files-found: error

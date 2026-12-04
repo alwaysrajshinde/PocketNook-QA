@@ -56,10 +56,7 @@ export default function ShareToExpenseModal({
     if (!isOpen || !extraction) return;
     setAmount(extraction.amount !== null ? String(extraction.amount) : '');
     setDescription(extraction.merchant || '');
-    setCategory(
-      extraction.suggestedCategory ||
-      (categories[0]?.name || '')
-    );
+    setCategory(extraction.suggestedCategory || '');
     setPaymentMode(extraction.paymentMode || 'UPI');
     setDate(extraction.date || new Date().toISOString().slice(0, 10));
     setReferenceId(extraction.referenceId || '');

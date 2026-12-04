@@ -153,11 +153,31 @@ export function extractAmount(text) {
   if (candidates.length > 0) return candidates[0];
 
   // 2. Standalone currency symbol + number anywhere in non-balance text
-  const currencyRegex = /(?:₹|rs\.?|inr)\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/i;
+  const currencyRegex = /(?:₹|rs\.?|inr|¥)\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/i;
   const currMatch = withoutBalance.match(currencyRegex);
   if (currMatch && currMatch[1]) {
     const val = parseAmountNumber(currMatch[1]);
     if (val !== null) return val;
+  }
+
+  // 3. On-device OCR fallback: payment screenshots often drop or misread '₹' on a standalone line
+  const hasPaymentContext = /\b(?:paid|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(withoutBalance);
+  if (hasPaymentContext) {
+    const lines = withoutBalance.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      // Skip lines mentioning account/card/ref/UTR/phone/date/time
+      if (/(?:a\/c|acct|xx|\*{2,}|utr|rrn|ref|txn|id|upi\s*id|@|am\b|pm\b|20\d{2}\b)/i.test(line)) continue;
+      // Match standalone numeric amount or OCR-garbled currency prefix like "R349", "?349", "₹ 349.00", "349"
+      const m = line.match(/^(?:[₹¥?]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)$/i);
+      if (m && m[1]) {
+        const val = parseAmountNumber(m[1]);
+        // Exclude likely years (2015-2035) and large non-decimal 6-digit codes/pincodes (> 200000 without decimal)
+        const hasDecimal = /\.\d/.test(m[1]);
+        if (val !== null && (hasDecimal || (val < 200000 && !(val >= 2015 && val <= 2035)))) {
+          return val;
+        }
+      }
+    }
   }
 
   return null;

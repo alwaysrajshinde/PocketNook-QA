@@ -36,6 +36,9 @@ import shareBridgeService from './services/shareBridgeService';
 import { APP_VERSION, APP_CHANGELOG_SUMMARY, APP_SHORT_DATE, APP_RELEASE_TIME } from './constants/version';
 import { exportTransactionsToExcel, exportDataToJson } from './services/exportService';
 import * as routeService from './services/routeService';
+import { Capacitor } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   shouldShowWelcomeGreeting,
   markWelcomeGreetingShown,
@@ -61,6 +64,22 @@ function MainApp() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  // Native Capacitor Android status bar, SystemBars style sync, and splash hide
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    SplashScreen.hide().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const style = isDark ? 'DARK' : 'LIGHT';
+    StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: isDark ? '#0B1220' : '#DCE8FC' }).catch(() => {});
+    try {
+      Capacitor.Plugins?.SystemBars?.setStyle?.({ style }).catch?.(() => {});
+    } catch {}
+  }, [isDark]);
 
   const [currentRoute, setCurrentRoute] = useState(() => routeService.parseRoute());
   const [activeTab, setActiveTab] = useState(() => {
@@ -898,7 +917,7 @@ function MainApp() {
            2. ANDROID MOBILE EDITION (< 1024px)
            Strictly following Modern Purple Expense Tracker UI.png
            ======================================================== */
-        <div className="w-full max-w-lg mx-auto min-h-screen soft-blue-atmosphere flex flex-col relative transition-colors">
+        <div className="w-full max-w-lg mx-auto min-h-dvh soft-blue-atmosphere flex flex-col relative transition-colors pt-safe pb-safe">
           {/* Real-time Offline / Syncing Progress Indicator (Mobile) */}
           <SyncProgressIndicator syncState={syncState} isDesktop={false} />
 

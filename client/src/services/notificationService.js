@@ -19,6 +19,8 @@ function getCurrentUserId() {
   }
 }
 
+import { LocalNotifications } from '@capacitor/local-notifications';
+
 const PREFS_STORAGE_KEY = 'expense_tracker_notification_prefs';
 const NOTIFS_STORAGE_PREFIX = 'expense_tracker_notifications_';
 const LEGACY_READ_PREFIX = 'expense_tracker_read_notifs_';
@@ -115,7 +117,7 @@ function getNativeLocalNotifications() {
   if (!cap) return null;
   const isNative = typeof cap.isNativePlatform === 'function' ? cap.isNativePlatform() : false;
   if (!isNative) return null;
-  return cap.Plugins?.LocalNotifications || null;
+  return LocalNotifications || cap.Plugins?.LocalNotifications || null;
 }
 
 export function isNativeAndroid() {
@@ -819,6 +821,50 @@ export async function initializeNotifications() {
   await syncSchedules();
 }
 
+export async function sendTestNotification() {
+  let perm = await getPermissionStatus();
+  if (perm.state === 'prompt') {
+    const req = await requestSystemPermission();
+    perm = { ...perm, ...req };
+  }
+  if (perm.state !== 'granted') {
+    return { ok: false, state: perm.state };
+  }
+
+  const native = getNativeLocalNotifications();
+  const id = Math.floor(Date.now() % 1000000000) + 9000;
+  if (native && typeof native.schedule === 'function') {
+    await ensureAndroidChannels();
+    await native.schedule({
+      notifications: [
+        {
+          id,
+          title: 'PocketNook Test Notification',
+          body: 'System notifications are working! Tap to open Add Expense.',
+          channelId: 'pocketnook_reminders',
+          smallIcon: 'ic_stat_pocketnook',
+          iconColor: '#1D72B8',
+          schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true },
+          extra: { route: { action: 'add-expense' } }
+        }
+      ]
+    });
+    return { ok: true, state: 'granted' };
+  }
+
+  await emitNotification({
+    eventKey: `test-notif-${Date.now()}`,
+    type: 'reminder',
+    category: 'reminders',
+    channelId: 'pocketnook_reminders',
+    title: 'PocketNook Test Notification',
+    body: 'Notifications are working!',
+    route: { action: 'add-expense' },
+    systemNotify: true
+  });
+  return { ok: true, state: perm.state };
+}
+
 const notificationService = {
   ANDROID_CHANNELS,
   DEFAULT_NOTIFICATION_PREFS,
@@ -845,7 +891,8 @@ const notificationService = {
   syncSchedules,
   registerTapHandler,
   handleNotificationTap,
-  initializeNotifications
+  initializeNotifications,
+  sendTestNotification
 };
 
 export default notificationService;

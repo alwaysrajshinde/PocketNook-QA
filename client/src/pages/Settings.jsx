@@ -397,6 +397,23 @@ export default function Settings({
         </button>
       )}
 
+      <button
+        type="button"
+        onClick={async () => {
+          const res = await notificationService.sendTestNotification();
+          const refreshed = await notificationService.getPermissionStatus();
+          setNotifPermStatus(refreshed);
+          if (res.ok) {
+            showToast('Test notification scheduled! Check your tray in 2 seconds.', 'success');
+          } else {
+            showToast('Permission needed — enable notifications in Android Settings.', 'info');
+          }
+        }}
+        className="w-full py-2 px-3 rounded-xl bg-[#1D72B8] hover:bg-[#165c96] text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+      >
+        Send Test Notification
+      </button>
+
       <div className="space-y-2">
         <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
           <div className="pr-3">

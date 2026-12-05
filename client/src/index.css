@@ -630,6 +630,106 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: expenseSpring 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes coinDropIntoPocket {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) rotateY(0deg) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-34px) rotateY(180deg) scale(1.08);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(10px) rotateY(360deg) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(22px) rotateY(420deg) scale(0.75);
+  }
+}
+
+@keyframes receiptTuck {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-8deg) scale(0.85);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-10px) rotate(-4deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(14px) rotate(0deg) scale(0.95);
+  }
+}
+
+@keyframes pocketSquish {
+  0%, 52% {
+    transform: scale(1, 1);
+  }
+  66% {
+    transform: scale(1.09, 0.86);
+  }
+  82% {
+    transform: scale(0.97, 1.05);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes pocketFlash {
+  0%, 55% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+@keyframes glintRise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--tx) * 0.4), calc(var(--ty) * 0.4)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.2);
+  }
+}
+
+.animate-coin-drop {
+  animation: coinDropIntoPocket 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-receipt-tuck {
+  animation: receiptTuck 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pocket-squish {
+  transform-origin: bottom center;
+  animation: pocketSquish 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pocket-flash {
+  animation: pocketFlash 0.85s ease-out forwards;
+}
+
+.animate-glint-rise {
+  opacity: 0;
+  animation: glintRise 0.65s ease-out forwards;
+}
+
 .animate-expense-pop {
   animation: expensePopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

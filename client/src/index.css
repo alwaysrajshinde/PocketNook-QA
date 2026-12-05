@@ -750,6 +750,58 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: pocketAura 0.9s ease-out forwards;
 }
 
+@keyframes addAnotherPulse {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-7px) scale(1.018);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes addAnotherPill {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes spinOnce {
+  0% {
+    transform: rotateY(0deg) scale(0.8);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+
+.animate-add-another-pulse {
+  animation: addAnotherPulse 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-add-another-pill {
+  animation: addAnotherPill 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-spin-once {
+  animation: spinOnce 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-coin-drop {
   animation: coinDropIntoPocket 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

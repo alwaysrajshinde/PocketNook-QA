@@ -646,34 +646,37 @@ function MainApp() {
   };
 
   const handleSaveTransaction = async (data) => {
+    const { skipCelebration, ...txPayload } = data || {};
     let savedTx = null;
     try {
-      if (data.id) {
-        savedTx = await api.updateTransaction(data.id, data);
+      if (txPayload.id) {
+        savedTx = await api.updateTransaction(txPayload.id, txPayload);
         showToast('Expense updated successfully!', 'success');
       } else {
-        savedTx = await api.createTransaction(data);
+        savedTx = await api.createTransaction(txPayload);
         showToast('Expense added successfully!', 'success');
-        if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
-        setExpenseCelebration({
-          id: Date.now(),
-          amount: data.amount,
-          description: data.description || data.category || 'Expense',
-          category: data.category || '',
-          paymentMode: data.payment_mode || data.payment_method || '',
-          budget: parseFloat(dashboardData?.budget || settings?.monthly_budget || 0),
-          previousSpent: parseFloat(dashboardData?.total_spent || 0)
-        });
-        celebrationTimerRef.current = setTimeout(() => {
-          setExpenseCelebration(null);
-        }, 2500);
+        if (!skipCelebration) {
+          if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+          setExpenseCelebration({
+            id: Date.now(),
+            amount: txPayload.amount,
+            description: txPayload.description || txPayload.category || 'Expense',
+            category: txPayload.category || '',
+            paymentMode: txPayload.payment_mode || txPayload.payment_method || '',
+            budget: parseFloat(dashboardData?.budget || settings?.monthly_budget || 0),
+            previousSpent: parseFloat(dashboardData?.total_spent || 0)
+          });
+          celebrationTimerRef.current = setTimeout(() => {
+            setExpenseCelebration(null);
+          }, 2500);
+        }
       }
     } catch (err) {
       console.warn('Direct API save error, retained in sync queue:', err);
       showToast('Saved offline. Will synchronize when online.', 'info');
     }
     handleRefreshAll();
-    return savedTx || data;
+    return savedTx || txPayload;
   };
 
   const handleDeleteTransaction = async (id) => {

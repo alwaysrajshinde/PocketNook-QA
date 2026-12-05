@@ -12,7 +12,7 @@ import java.io.InputStream;
 /**
  * Dedicated translucent receiver for Android ACTION_SEND intents.
  *
- * Supports text/plain, text/*, image/*, and generic */* shares used by
+ * Supports text/plain, text/*, image/*, and generic wildcard MIME shares used by
  * Paytm, PhonePe, GPay, Kotak Bank, and other Indian banking/UPI apps.
  */
 public class ShareReceiverActivity extends Activity {

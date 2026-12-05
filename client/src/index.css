@@ -539,6 +539,56 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: auraDrift 10s ease-in-out infinite;
 }
 
+/* 11.6 Expense Added Celebration Animation */
+@keyframes expensePopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ringExpand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes particleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -36px)) scale(0.3);
+  }
+}
+
+.animate-expense-pop {
+  animation: expensePopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ring-expand {
+  animation: ringExpand 0.8s ease-out forwards;
+}
+
+.animate-particle-burst {
+  animation: particleBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* 12. Accessibility: Strictly Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,

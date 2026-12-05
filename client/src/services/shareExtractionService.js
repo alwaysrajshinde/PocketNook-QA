@@ -213,8 +213,8 @@ export function extractAmountDetails(text, ocrLines = null) {
     // Skip status-bar battery/time/signal numbers on the very first line unless hero font
     if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
-    // 1. Explicit action or currency symbol on this line (supports "Rs.450", "INR 1,500", "₹250", "500/-", "debited for Rs.450")
-    const actionCurrRegex = /(?:paid|debited(?:\s+(?:by|for))?|spent|sent|transferred|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
+    // 1. Explicit action or currency symbol on this line (supports "Rs.450", "INR 1,500", "₹250", "500/-", "Transfer Amount: 250", "Paid Amount ₹250")
+    const actionCurrRegex = /(?:paid(?:\s+amount)?|transfer\s+amount|txn\s+amount|debited(?:\s+(?:by|for|amount))?|spent|sent|transferred|amount(?:\s*\(?(?:₹|rs\.?|inr)\)?)?|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
     let m;
     while ((m = actionCurrRegex.exec(line)) !== null) {
       const raw = m[0];

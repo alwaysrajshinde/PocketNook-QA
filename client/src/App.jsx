@@ -1,29 +1,29 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import WindowsHeader from './components/WindowsHeader';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import AndroidHome from './pages/AndroidHome';
 import Home from './pages/Home';
 import Transactions from './pages/Transactions';
-import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import AddExpenseModal from './components/AddExpenseModal';
 import BudgetModal from './components/BudgetModal';
-import SpeedChipsModal from './components/SpeedChipsModal';
-import NotificationsModal from './components/NotificationsModal';
-import OnboardingTourModal from './components/OnboardingTourModal';
-import ReleaseNotesModal from './components/ReleaseNotesModal';
-import IntelligentImportModal from './components/import/IntelligentImportModal';
-import ImportHistoryModal from './components/import/ImportHistoryModal';
-import SmsParserModal from './components/SmsParserModal';
-import WhatsAppChatboxModal from './components/WhatsAppChatboxModal';
-import ReceiptScannerModal from './components/ReceiptScannerModal';
-import RecurringSubscriptionsModal from './components/RecurringSubscriptionsModal';
-import ShareToExpenseModal from './components/ShareToExpenseModal';
-import DailyCheckinModal from './components/DailyCheckinModal';
-import WeeklyRecapModal from './components/WeeklyRecapModal';
-import ExpenseCalendarModal from './components/ExpenseCalendarModal';
-import SavingsGoalsModal from './components/SavingsGoalsModal';
+const Reports = lazy(() => import('./pages/Reports'));
+const SpeedChipsModal = lazy(() => import('./components/SpeedChipsModal'));
+const NotificationsModal = lazy(() => import('./components/NotificationsModal'));
+const OnboardingTourModal = lazy(() => import('./components/OnboardingTourModal'));
+const ReleaseNotesModal = lazy(() => import('./components/ReleaseNotesModal'));
+const IntelligentImportModal = lazy(() => import('./components/import/IntelligentImportModal'));
+const ImportHistoryModal = lazy(() => import('./components/import/ImportHistoryModal'));
+const SmsParserModal = lazy(() => import('./components/SmsParserModal'));
+const WhatsAppChatboxModal = lazy(() => import('./components/WhatsAppChatboxModal'));
+const ReceiptScannerModal = lazy(() => import('./components/ReceiptScannerModal'));
+const RecurringSubscriptionsModal = lazy(() => import('./components/RecurringSubscriptionsModal'));
+const ShareToExpenseModal = lazy(() => import('./components/ShareToExpenseModal'));
+const DailyCheckinModal = lazy(() => import('./components/DailyCheckinModal'));
+const WeeklyRecapModal = lazy(() => import('./components/WeeklyRecapModal'));
+const ExpenseCalendarModal = lazy(() => import('./components/ExpenseCalendarModal'));
+const SavingsGoalsModal = lazy(() => import('./components/SavingsGoalsModal'));
 import WelcomeGreetingOverlay from './components/WelcomeGreetingOverlay';
 import SyncProgressIndicator from './components/SyncProgressIndicator';
 import AuthGate from './components/AuthGate';
@@ -122,6 +122,8 @@ function MainApp() {
   const [addExpensePrefill, setAddExpensePrefill] = useState(null);
   const [shareQueue, setShareQueue] = useState([]);
   const [isProcessingShare, setIsProcessingShare] = useState(false);
+  const [expenseCelebration, setExpenseCelebration] = useState(null);
+  const celebrationTimerRef = useRef(null);
 
   // Android Home Screen Widget deep-link handler (pocketnook://quick-add?...)
   useEffect(() => {
@@ -521,7 +523,7 @@ function MainApp() {
     }
   };
 
-  // Load initial data
+  // Load initial data (parallel remote sync)
   const loadInitialData = async () => {
     try {
       const [cats, sett] = await Promise.all([
@@ -651,6 +653,16 @@ function MainApp() {
       } else {
         savedTx = await api.createTransaction(data);
         showToast('Expense added successfully!', 'success');
+        if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+        setExpenseCelebration({
+          id: Date.now(),
+          amount: data.amount,
+          description: data.description || data.category || 'Expense',
+          category: data.category || ''
+        });
+        celebrationTimerRef.current = setTimeout(() => {
+          setExpenseCelebration(null);
+        }, 1600);
       }
     } catch (err) {
       console.warn('Direct API save error, retained in sync queue:', err);
@@ -1117,11 +1129,6 @@ function MainApp() {
                   onOpenReceiptScanner={() => setIsReceiptScannerOpen(true)}
                   onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
                   onOpenRecurring={() => setIsRecurringModalOpen(true)}
-                  onOpenVoiceExpense={() => {
-                    setEditingTransaction(null);
-                    setAddExpensePrefill({ autoStartVoice: true });
-                    setIsAddModalOpen(true);
-                  }}
                   onOpenDailyCheckin={() => {
                     setCheckinDate(new Date().toISOString().slice(0, 10));
                     setIsDailyCheckinOpen(true);
@@ -1150,23 +1157,25 @@ function MainApp() {
 
               {activeTab === 'reports' && (
                 <div className="px-4">
-                  <Reports
-                    reportsData={reportsData}
-                    selectedMonth={selectedMonth}
-                    availableMonths={availableMonths}
-                    onSelectMonth={setSelectedMonth}
-                    formatCurrency={formatCurrency}
-                    activeTab={reportsActiveTab}
-                    onTabChange={handleReportsTabChange}
-                    isMobileScreen={true}
-                    onOpenDailyCheckin={() => {
-                      setCheckinDate(new Date().toISOString().slice(0, 10));
-                      setIsDailyCheckinOpen(true);
-                    }}
-                    onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
-                    onOpenCalendar={() => setIsCalendarOpen(true)}
-                    onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
-                  />
+                  <Suspense fallback={null}>
+                    <Reports
+                      reportsData={reportsData}
+                      selectedMonth={selectedMonth}
+                      availableMonths={availableMonths}
+                      onSelectMonth={setSelectedMonth}
+                      formatCurrency={formatCurrency}
+                      activeTab={reportsActiveTab}
+                      onTabChange={handleReportsTabChange}
+                      isMobileScreen={true}
+                      onOpenDailyCheckin={() => {
+                        setCheckinDate(new Date().toISOString().slice(0, 10));
+                        setIsDailyCheckinOpen(true);
+                      }}
+                      onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
+                      onOpenCalendar={() => setIsCalendarOpen(true)}
+                      onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
+                    />
+                  </Suspense>
                 </div>
               )}
 
@@ -1312,12 +1321,13 @@ function MainApp() {
         formatCurrency={formatCurrency}
       />
 
-      <SpeedChipsModal
-        isOpen={isSpeedChipsOpen}
-        onClose={() => setIsSpeedChipsOpen(false)}
-        categories={categories}
-        formatCurrency={formatCurrency}
-      />
+      <Suspense fallback={null}>
+        <SpeedChipsModal
+          isOpen={isSpeedChipsOpen}
+          onClose={() => setIsSpeedChipsOpen(false)}
+          categories={categories}
+          formatCurrency={formatCurrency}
+        />
 
       {/* Global Notifications Modal */}
       <NotificationsModal
@@ -1531,6 +1541,36 @@ function MainApp() {
         userId={user?.uid || user?.email || 'guest'}
         userName={settings?.user_name || user?.name || ''}
       />
+      </Suspense>
+
+      {/* Cool Non-Blocking Celebration Overlay when adding a new expense */}
+      {expenseCelebration && (
+        <div
+          key={expenseCelebration.id}
+          data-testid="expense-added-celebration"
+          className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center p-4"
+        >
+          <div className="relative animate-expense-pop flex flex-col items-center gap-2 px-6 py-4 rounded-3xl bg-[#0B1220]/92 dark:bg-[#111B2E]/95 text-white shadow-2xl border border-emerald-400/40 backdrop-blur-md">
+            <span className="absolute inset-0 rounded-3xl border-2 border-emerald-400/50 animate-ring-expand" />
+            <span className="absolute w-2 h-2 rounded-full bg-emerald-400 animate-particle-burst" style={{ '--tx': '-58px', '--ty': '-46px' }} />
+            <span className="absolute w-2 h-2 rounded-full bg-sky-400 animate-particle-burst" style={{ '--tx': '60px', '--ty': '-44px' }} />
+            <span className="absolute w-2 h-2 rounded-full bg-amber-400 animate-particle-burst" style={{ '--tx': '-52px', '--ty': '42px' }} />
+            <span className="absolute w-2 h-2 rounded-full bg-pink-400 animate-particle-burst" style={{ '--tx': '54px', '--ty': '44px' }} />
+            <div className="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
+              <ShieldCheck size={24} />
+            </div>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+              Expense Saved
+            </div>
+            <div className="text-xl font-black text-white">
+              {formatCurrency(expenseCelebration.amount)}
+            </div>
+            <div className="text-[11px] text-slate-300 max-w-[200px] truncate">
+              {expenseCelebration.description}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

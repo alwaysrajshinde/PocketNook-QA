@@ -10,8 +10,9 @@
 
 import { parseSmsNotification, parseIndianAmount, CATEGORY_KEYWORDS } from './smsParserService.js';
 import { sanitizeFinancialText, prepareSafeFinancialSnapshot, MAX_SANITIZE_INPUT_CHARS } from './piiSanitizerService.js';
-import { getUpcomingRenewals } from './recurringExpensesService.js';
+import { getUpcomingRenewals, getRecurringSubscriptions } from './recurringExpensesService.js';
 import { inferDefaultPaymentMode } from './chatStorageService.js';
+import { computeSmartInsights, computeMonthlyForecast, computeWeeklyRecap } from './habitAnalyticsService.js';
 
 const FINANCIAL_DISCLAIMER = '\n\n_Informational estimate only — not regulated financial advice._';
 const DUPLICATE_WINDOW_MS = 5 * 60 * 1000; // 5-minute duplicate protection window
@@ -212,6 +213,113 @@ export async function processAssistantMessage(rawInput = '', context = {}) {
   }
   if (isFinanceTopicIntent(lower)) {
     return wrapResult(handleFinanceTopicExplainer(lower, snapshot, formatCurrency));
+  }
+
+  // 1b-2. SMART INSIGHTS, MONTHLY FORECAST, WEEKLY RECAP, PAYMENT MODES & MERCHANT LOOKUP
+  if (/\b(?:forecast|projected|projection|month\s*end|end\s*of\s*month|will\s+i\s+(?:stay|exceed|overspend)|estimate\s+(?:my\s+)?month)\b/i.test(lower)) {
+    const monthStr = new Date().toISOString().slice(0, 7);
+    const subs = typeof getRecurringSubscriptions === 'function' ? getRecurringSubscriptions() : [];
+    const forecast = computeMonthlyForecast(recentTransactions, monthStr, subs);
+    if (!forecast.ready) {
+      return wrapResult({
+        type: 'insight',
+        replyText: `📈 *Monthly Spending Forecast*\n\n${forecast.reason}${FINANCIAL_DISCLAIMER}`,
+        suggestions: ['Smart Insights', 'Weekly Recap', 'Budget Summary']
+      });
+    }
+    const vsBudget = snapshot.budget > 0
+      ? (forecast.projectedTotal > snapshot.budget
+        ? `⚠️ Projected to exceed your ${formatCurrency(snapshot.budget)} budget by *${formatCurrency(forecast.projectedTotal - snapshot.budget)}*.`
+        : `✅ Projected to stay *${formatCurrency(snapshot.budget - forecast.projectedTotal)}* under your ${formatCurrency(snapshot.budget)} budget.`)
+      : 'Set a monthly budget to compare your forecast against a target.';
+    return wrapResult({
+      type: 'insight',
+      replyText:
+        `📈 *Monthly Spending Forecast (Estimate)*\n\n` +
+        `• *Actual Spent (${forecast.daysElapsed} days):* ${formatCurrency(forecast.actualSpent)}\n` +
+        `• *Variable Daily Pace:* ${formatCurrency(forecast.variableDailyPace)}/day\n` +
+        `• *Projected Month-End:* *${formatCurrency(forecast.projectedTotal)}*\n\n` +
+        `${vsBudget}\n_${forecast.explanation}_${FINANCIAL_DISCLAIMER}`,
+      suggestions: ['Smart Insights', 'Weekly Recap', 'Daily Pace']
+    });
+  }
+
+  if (/\b(?:smart\s*(?:spending\s*)?insights?|spending\s*insights?|trends?|unusual|spike|pattern|compare\s*month|vs\s*last\s*month)\b/i.test(lower)) {
+    const monthStr = new Date().toISOString().slice(0, 7);
+    const res = computeSmartInsights(recentTransactions, monthStr);
+    if (!res.ready || res.insights.length === 0) {
+      return wrapResult({
+        type: 'insight',
+        replyText: `✨ *Smart Spending Insights*\n\n${res.reason || 'Not enough recorded data yet for trend comparisons.'}`,
+        suggestions: ['Monthly Forecast', 'Weekly Recap', 'Top Categories']
+      });
+    }
+    const bullets = res.insights.map((i) => `• *${i.title}:* ${i.detail}`).join('\n');
+    return wrapResult({
+      type: 'insight',
+      replyText: `✨ *Smart Spending Insights*\n\n${bullets}${FINANCIAL_DISCLAIMER}`,
+      suggestions: ['Monthly Forecast', 'Weekly Recap', 'Payment Modes']
+    });
+  }
+
+  if (/\b(?:weekly\s*(?:money\s*)?recap|week\s*summary|how\s+was\s+this\s+week|this\s+week(?:'s)?\s*spend)\b/i.test(lower)) {
+    const recap = computeWeeklyRecap(recentTransactions);
+    const compLine = recap.hasComparisonData
+      ? (recap.deltaAmount > 0
+        ? `📈 *${recap.deltaPct}% higher* than last week (${formatCurrency(recap.prevTotal)}).`
+        : `📉 *${Math.abs(recap.deltaPct)}% lower* than last week (${formatCurrency(recap.prevTotal)}).`)
+      : `_${recap.insufficientReason}_`;
+    const topLine = recap.topCategory
+      ? `🏆 *Top Category:* ${recap.topCategory.name} (${formatCurrency(recap.topCategory.total)} · ${recap.topCategory.sharePct}%)`
+      : 'No expenses logged this week yet.';
+    return wrapResult({
+      type: 'insight',
+      replyText:
+        `📊 *Weekly Money Recap (${recap.weekRange.start} to ${recap.weekRange.end})*\n\n` +
+        `• *Total Spent:* *${formatCurrency(recap.currentTotal)}* (${recap.currentCount} entries)\n` +
+        `• ${topLine}\n• ${compLine}`,
+      suggestions: ['Monthly Forecast', 'Smart Insights', 'Today Total']
+    });
+  }
+
+  if (/\b(?:upi\s*vs\s*cash|payment\s*mode|how\s+did\s+i\s+pay|mode\s*breakdown)\b/i.test(lower)) {
+    const modeTotals = {};
+    (recentTransactions || []).forEach((tx) => {
+      if (tx.is_refund || tx.type === 'refund' || tx.type === 'income') return;
+      const amt = Math.abs(parseFloat(tx.amount) || 0);
+      if (amt <= 0) return;
+      const mode = tx.payment_mode || tx.payment_method || 'UPI';
+      modeTotals[mode] = (modeTotals[mode] || 0) + amt;
+    });
+    const entries = Object.entries(modeTotals).sort((a, b) => b[1] - a[1]);
+    if (entries.length === 0) {
+      return wrapResult({ type: 'insight', replyText: 'No expense entries found yet to break down by payment mode.' });
+    }
+    const lines = entries.map(([m, tot]) => `• *${m}:* ${formatCurrency(tot)}`).join('\n');
+    return wrapResult({
+      type: 'insight',
+      replyText: `💳 *Payment Mode Breakdown*\n\n${lines}`,
+      suggestions: ['Smart Insights', 'Monthly Forecast', 'Recent Transactions']
+    });
+  }
+
+  const merchantQuery = lower.match(/(?:how\s+much\s+(?:did\s+i\s+spend|spent)\s+(?:on|at|for)|total\s+(?:on|for|at)|expenses?\s+(?:on|for|at))\s+([a-z0-9 &'-]{2,30})\??$/i);
+  if (merchantQuery && merchantQuery[1]) {
+    const term = merchantQuery[1].trim().toLowerCase();
+    const matches = (recentTransactions || []).filter((tx) => {
+      if (tx.is_refund || tx.type === 'refund' || tx.type === 'income') return false;
+      const desc = String(tx.description || '').toLowerCase();
+      const cat = String(tx.category || '').toLowerCase();
+      return desc.includes(term) || cat.includes(term);
+    });
+    const sum = matches.reduce((s, t) => s + Math.abs(parseFloat(t.amount) || 0), 0);
+    return wrapResult({
+      type: 'insight',
+      replyText: matches.length > 0
+        ? `🔎 *${merchantQuery[1].trim()}* — Found *${matches.length}* entr${matches.length === 1 ? 'y' : 'ies'} totaling *${formatCurrency(sum)}* (latest: ${matches[0].date || 'recent'}).`
+        : `🔎 No recorded expenses matched *"${merchantQuery[1].trim()}"*.`,
+      suggestions: ['Smart Insights', 'Recent Transactions', 'Monthly Forecast']
+    });
   }
 
   // 1c. NATURAL BUDGET HEALTH & TOP/LATEST EXPENSE INSIGHT
@@ -615,7 +723,7 @@ function isUndoIntent(lower) {
 }
 
 function isTodaysTotalIntent(lower) {
-  return /\b(?:today'?s?\s*total|spent\s*today|aaj\s*ka\s*kharcha|today\s*spend)\b/i.test(lower);
+  return /\b(?:today'?s?\s*total|(?:spend|spent)\s*today|today\s*spend|aaj\s*(?:ka|kitna|total)?\s*kharch(?:a)?(?:\s*hua)?)\b/i.test(lower);
 }
 
 function isBillSplitIntent(lower) {

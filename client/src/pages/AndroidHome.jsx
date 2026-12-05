@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronRight, Eye, EyeOff, Wallet, Zap, Sparkles, Mic, CheckCircle2, Calendar, Target, CalendarClock } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Wallet, Zap, Sparkles, CheckCircle2, Calendar, Target, CalendarClock } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,7 +17,6 @@ export default function AndroidHome({
   onSetBudget,
   onManageSpeedChips,
   onOpenWhatsAppAssistant,
-  onOpenVoiceExpense,
   onOpenDailyCheckin,
   onOpenWeeklyRecap,
   onOpenCalendar,
@@ -273,19 +272,8 @@ export default function AndroidHome({
         </button>
       </div>
 
-      {/* 4. SLIM 1-TAP SPEED CHIPS & VOICE STRIP */}
+      {/* 4. SLIM 1-TAP SPEED CHIPS STRIP */}
       <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
-        {onOpenVoiceExpense && (
-          <button
-            type="button"
-            onClick={onOpenVoiceExpense}
-            data-testid="home-voice-expense-btn"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all"
-          >
-            <Mic size={12} />
-            <span>Speak</span>
-          </button>
-        )}
         {onOpenWhatsAppAssistant && (
           <button
             type="button"

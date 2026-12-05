@@ -2,13 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, Mic, CopyCheck
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, CopyCheck
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalTransactions } from '../services/api';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
-import { isVoiceInputSupported, listenForExpenseSpeech, parseSpokenExpense } from '../services/voiceExpenseService';
 
 export default function AddExpenseModal({
   isOpen,
@@ -32,8 +31,6 @@ export default function AddExpenseModal({
   const [description, setDescription] = useState(editingTransaction ? (editingTransaction.description || '') : '');
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showCatSearch, setShowCatSearch] = useState(false);
-  const [listeningVoice, setListeningVoice] = useState(false);
-  const [voiceTranscript, setVoiceTranscript] = useState('');
   const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -67,12 +64,8 @@ export default function AddExpenseModal({
     setSearchCat('');
     setShowAllCategories(false);
     setShowCatSearch(false);
-    setVoiceTranscript('');
     setDuplicateConfirmed(false);
     setError('');
-    if (initialPrefill?.autoStartVoice && !editingTransaction) {
-      setTimeout(() => { handleVoiceEntry(); }, 180);
-    }
   }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
   useEffect(() => {
@@ -160,30 +153,6 @@ export default function AddExpenseModal({
     const target = new Date();
     target.setDate(target.getDate() - offsetDays);
     setDate(target.toISOString().slice(0, 10));
-  };
-
-  const handleVoiceEntry = async () => {
-    if (listeningVoice) return;
-    setError('');
-    setListeningVoice(true);
-    try {
-      const transcript = await listenForExpenseSpeech({ language: 'en-IN' });
-      if (!transcript) {
-        setError('No speech detected. Please try again or type below.');
-        return;
-      }
-      setVoiceTranscript(transcript);
-      const parsed = parseSpokenExpense(transcript, activeCategories);
-      if (parsed.amount !== null) setAmount(String(parsed.amount));
-      if (parsed.description) setDescription(parsed.description);
-      if (parsed.category) setCategory(parsed.category);
-      if (parsed.paymentMode) setPaymentMode(parsed.paymentMode);
-      if (parsed.date) setDate(parsed.date);
-    } catch (err) {
-      setError(err?.message || 'Voice entry unavailable.');
-    } finally {
-      setListeningVoice(false);
-    }
   };
 
   const handleSubmit = async (e, keepOpen = false) => {
@@ -297,24 +266,7 @@ export default function AddExpenseModal({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 justify-end">
-            {isVoiceInputSupported() && !editingTransaction && (
-              <button
-                type="button"
-                data-testid="add-expense-voice-btn"
-                onClick={handleVoiceEntry}
-                disabled={listeningVoice}
-                title="Voice Expense Entry"
-                aria-label="Voice Expense Entry"
-                className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
-                  listeningVoice
-                    ? 'bg-rose-500 text-white border-rose-500 animate-pulse'
-                    : 'bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border-white/70 dark:border-white/10 text-[#1D72B8] dark:text-[#93C5FD]'
-                }`}
-              >
-                <Mic size={16} />
-              </button>
-            )}
+          <div className="w-9 flex justify-end">
             {miniSuccess && (
               <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-fade-in" title="Saved">
                 <Check size={14} strokeWidth={3} />
@@ -325,13 +277,6 @@ export default function AddExpenseModal({
 
         {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
         <form id="add-expense-form" noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 pb-3 space-y-3">
-          {voiceTranscript && (
-            <div className="px-3.5 py-2 bg-[#1D72B8]/10 border border-[#1D72B8]/25 rounded-2xl text-[#1D72B8] dark:text-[#93C5FD] text-[11px] font-semibold flex items-center justify-between gap-2">
-              <span className="truncate">Heard: &ldquo;{voiceTranscript}&rdquo;</span>
-              <button type="button" onClick={() => setVoiceTranscript('')} className="cursor-pointer"><X size={12} /></button>
-            </div>
-          )}
-
           {duplicateWarning.isDuplicate && (
             <div
               data-testid="add-expense-duplicate-warning"
@@ -399,25 +344,6 @@ export default function AddExpenseModal({
                 </button>
               )}
             </div>
-
-            {!editingTransaction && (
-              <div className="pt-1 flex justify-center">
-                <button
-                  type="button"
-                  data-testid="add-expense-voice-pill"
-                  onClick={handleVoiceEntry}
-                  disabled={listeningVoice}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
-                    listeningVoice
-                      ? 'bg-rose-500 border-rose-500 text-white animate-pulse'
-                      : 'bg-[#1D72B8]/10 hover:bg-[#1D72B8]/15 border-[#1D72B8]/25 text-[#1D72B8] dark:text-[#93C5FD]'
-                  }`}
-                >
-                  <Mic size={12} />
-                  <span>{listeningVoice ? 'Listening...' : 'Speak Expense (e.g. "120 petrol today")'}</span>
-                </button>
-              </div>
-            )}
           </div>
 
           {/* STEP 2: WHAT FOR? (Category + Note) */}

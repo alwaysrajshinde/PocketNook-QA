@@ -1906,8 +1906,8 @@ export default function Settings({
 
           {filteredSettingsItems !== null ? (
             renderSearchResults()
-          ) : moreTab === 'account' ? (
-            <>
+          ) : (
+            <div className="space-y-4">
           {/* 2. Finora-Style Floating Atmospheric Profile Hero (NO outer box!) */}
           <div className="space-y-4">
             <div className="pt-2 pb-1 text-center space-y-2.5">
@@ -2048,22 +2048,8 @@ export default function Settings({
                 <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
               </button>
             </div>
-
-            {/* Log Out Card */}
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
-              <button
-                type="button"
-                onClick={onLogout}
-                className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
-              >
-                <LogOut size={17} className="flex-shrink-0" />
-                <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
-              </button>
-            </div>
           </div>
-          </>
-          ) : (
-            <>
+
           {/* Group 1 (Settings): Preferences */}
           <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
             <button
@@ -2247,7 +2233,19 @@ export default function Settings({
               </div>
             </button>
           </div>
-          </>
+
+            {/* Log Out Card */}
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
+              >
+                <LogOut size={17} className="flex-shrink-0" />
+                <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
+              </button>
+            </div>
+          </div>
           )}
 
           {/* Mobile Footer with Inked Version & Release Date (pb-32 ensures no overlapping by bottom navigation) */}

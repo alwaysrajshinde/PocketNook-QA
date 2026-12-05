@@ -63,6 +63,15 @@ export default function SavingsGoalsModal({
     setContribInputs((prev) => ({ ...prev, [goalId]: '' }));
   };
 
+  const handleQuickContribute = (goalId, amount) => {
+    setGoals(addGoalContribution(goalId, amount));
+  };
+
+  const totalSavedAll = goals.reduce((acc, g) => acc + (Number(g.savedAmount) || 0), 0);
+  const totalTargetAll = goals.reduce((acc, g) => acc + (Number(g.targetAmount) || 0), 0);
+  const overallPct = totalTargetAll > 0 ? Math.min(100, Math.round((totalSavedAll / totalTargetAll) * 100)) : 0;
+  const achievedCount = goals.filter((g) => computeGoalProgress(g).achieved).length;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in"
@@ -142,6 +151,34 @@ export default function SavingsGoalsModal({
           </form>
         )}
 
+        {goals.length > 0 && (
+          <div className="dark-matte-card rounded-2xl p-4 text-white shadow-lg space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Saved Across Goals</div>
+                <div className="text-xl font-black text-white mt-0.5">
+                  {formatCurrency(totalSavedAll)}{' '}
+                  <span className="text-xs font-semibold text-slate-400">/ {formatCurrency(totalTargetAll)}</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold text-[#93C5FD]">
+                  {overallPct}% funded
+                </span>
+                {achievedCount > 0 && (
+                  <div className="text-[10px] text-emerald-400 font-semibold mt-1">{achievedCount} achieved</div>
+                )}
+              </div>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#1D72B8] to-[#60A5FA] transition-all duration-300"
+                style={{ width: `${overallPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         <div className="space-y-2.5 max-h-80 overflow-y-auto">
           {goals.length === 0 ? (
             <div className="p-6 rounded-2xl bg-white/80 dark:bg-white/5 text-center space-y-1.5">
@@ -153,7 +190,7 @@ export default function SavingsGoalsModal({
             goals.map((g) => {
               const prog = computeGoalProgress(g);
               return (
-                <div key={g.id} className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 space-y-2">
+                <div key={g.id} className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
@@ -168,15 +205,15 @@ export default function SavingsGoalsModal({
                       type="button"
                       onClick={() => setGoals(deleteSavingsGoal(g.id))}
                       aria-label={`Delete ${g.title}`}
-                      className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                      className="w-7 h-7 rounded-full hover:bg-rose-500/10 flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
                     >
                       <Trash2 size={14} />
                     </button>
                   </div>
 
-                  <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all ${prog.achieved ? 'bg-emerald-500' : 'bg-[#1D72B8]'}`}
+                      className={`h-full rounded-full transition-all duration-300 ${prog.achieved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#1D72B8] to-[#3B82F6]'}`}
                       style={{ width: `${prog.pct}%` }}
                     />
                   </div>
@@ -187,7 +224,22 @@ export default function SavingsGoalsModal({
                     </div>
                   )}
 
-                  <div className="flex items-center gap-1.5 pt-1">
+                  {!prog.achieved && (
+                    <div className="flex items-center gap-1.5">
+                      {[500, 1000, 5000].map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => handleQuickContribute(g.id, amt)}
+                          className="px-2 py-1 rounded-lg bg-[#1D72B8]/10 hover:bg-[#1D72B8]/20 text-[#1D72B8] dark:text-[#93C5FD] text-[10px] font-bold cursor-pointer"
+                        >
+                          +{formatCurrency(amt)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5 pt-0.5">
                     <input
                       type="number"
                       placeholder="+ Add saved amount"
@@ -198,7 +250,7 @@ export default function SavingsGoalsModal({
                     <button
                       type="button"
                       onClick={() => handleContribute(g.id)}
-                      className="px-3 py-1.5 rounded-xl bg-[#1D72B8]/10 hover:bg-[#1D72B8]/20 text-[#1D72B8] dark:text-[#93C5FD] text-xs font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#1D72B8] hover:bg-[#155a96] text-white text-xs font-bold cursor-pointer"
                     >
                       Update
                     </button>

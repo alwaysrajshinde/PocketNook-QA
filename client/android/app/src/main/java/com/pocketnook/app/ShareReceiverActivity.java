@@ -12,9 +12,8 @@ import java.io.InputStream;
 /**
  * Dedicated translucent receiver for Android ACTION_SEND intents.
  *
- * Captures shared text (and any caption accompanying an image) plus bounded
- * image bytes from EXTRA_STREAM or ClipData while caller URI permissions are
- * active, then launches MainActivity in PocketNook's own task stack.
+ * Supports text/plain, text/*, image/*, and generic */* shares used by
+ * Paytm, PhonePe, GPay, Kotak Bank, and other Indian banking/UPI apps.
  */
 public class ShareReceiverActivity extends Activity {
 
@@ -30,20 +29,37 @@ public class ShareReceiverActivity extends Activity {
             String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
             String extraText = intent.getStringExtra(Intent.EXTRA_TEXT);
 
-            if (mimeType != null && mimeType.startsWith("image/")) {
-                Uri imageUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                if (imageUri == null && intent.getClipData() != null && intent.getClipData().getItemCount() > 0) {
-                    ClipData.Item item = intent.getClipData().getItemAt(0);
-                    if (item != null) imageUri = item.getUri();
+            Uri streamUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (streamUri == null && intent.getClipData() != null && intent.getClipData().getItemCount() > 0) {
+                ClipData.Item item = intent.getClipData().getItemAt(0);
+                if (item != null) {
+                    streamUri = item.getUri();
+                    if ((extraText == null || extraText.trim().isEmpty()) && item.getText() != null) {
+                        extraText = item.getText().toString();
+                    }
                 }
-                if (imageUri != null) {
-                    byte[] bytes = readBoundedBytes(getContentResolver(), imageUri);
-                    ShareTargetPlugin.enqueueSharedImageBytes(getApplicationContext(), bytes, mimeType, subject, extraText);
+            }
+
+            ContentResolver resolver = getContentResolver();
+            String resolvedMime = (streamUri != null && (mimeType == null || "*/*".equals(mimeType)))
+                ? resolver.getType(streamUri)
+                : mimeType;
+
+            boolean isImage = streamUri != null && (
+                (resolvedMime != null && resolvedMime.startsWith("image/")) ||
+                (mimeType != null && mimeType.startsWith("image/")) ||
+                resolvedMime == null
+            );
+
+            if (isImage) {
+                byte[] bytes = readBoundedBytes(resolver, streamUri);
+                if (bytes != null && bytes.length > 0) {
+                    ShareTargetPlugin.enqueueSharedImageBytes(getApplicationContext(), bytes, resolvedMime != null ? resolvedMime : "image/*", subject, extraText);
                 } else if (extraText != null && !extraText.trim().isEmpty()) {
                     ShareTargetPlugin.enqueueSharedText(subject, extraText, "text/plain");
                 }
-            } else {
-                ShareTargetPlugin.enqueueSharedText(subject, extraText, mimeType);
+            } else if (extraText != null && !extraText.trim().isEmpty()) {
+                ShareTargetPlugin.enqueueSharedText(subject, extraText, resolvedMime != null ? resolvedMime : "text/plain");
             }
         }
 

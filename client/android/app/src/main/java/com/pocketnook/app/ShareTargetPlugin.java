@@ -150,11 +150,48 @@ public class ShareTargetPlugin extends Plugin {
                 recognizerRef.process(inputImage)
                     .addOnSuccessListener(visionText -> {
                         String recognized = visionText != null ? visionText.getText() : "";
+                        JSArray linesArr = extractOcrLines(visionText);
+
+                        // Dual-pass OCR: if white-on-purple/dark header (PhonePe/Paytm/Kotak) yielded weak/no digits, retry inverted
+                        boolean needsInvertedPass = recognized.trim().length() < 35 || !recognized.matches("(?s).*\\d+.*");
+                        if (needsInvertedPass) {
+                            Bitmap inverted = createInvertedBitmap(bitmapToRecycle);
+                            if (inverted != null) {
+                                recognizerRef.process(InputImage.fromBitmap(inverted, 0))
+                                    .addOnSuccessListener(invText -> {
+                                        String invStr = invText != null ? invText.getText() : "";
+                                        String mergedText = (invStr.length() > recognized.length()) ? (recognized + "\n" + invStr).trim() : recognized;
+                                        if (mergedText.length() > MAX_TEXT_CHARS) mergedText = mergedText.substring(0, MAX_TEXT_CHARS);
+                                        payload.put("ocrText", mergedText);
+                                        payload.put("ocrLines", invStr.length() > recognized.length() ? extractOcrLines(invText) : linesArr);
+                                        String preview = createLightweightPreview(bitmapToRecycle);
+                                        if (preview != null) payload.put("previewDataUrl", preview);
+                                        inverted.recycle();
+                                        bitmapToRecycle.recycle();
+                                        recognizerRef.close();
+                                        processingInFlight = false;
+                                        enqueueAndNotify(payload);
+                                    })
+                                    .addOnFailureListener(err -> {
+                                        payload.put("ocrText", recognized);
+                                        payload.put("ocrLines", linesArr);
+                                        String preview = createLightweightPreview(bitmapToRecycle);
+                                        if (preview != null) payload.put("previewDataUrl", preview);
+                                        inverted.recycle();
+                                        bitmapToRecycle.recycle();
+                                        recognizerRef.close();
+                                        processingInFlight = false;
+                                        enqueueAndNotify(payload);
+                                    });
+                                return;
+                            }
+                        }
+
                         if (recognized.length() > MAX_TEXT_CHARS) {
                             recognized = recognized.substring(0, MAX_TEXT_CHARS);
                         }
                         payload.put("ocrText", recognized);
-                        payload.put("ocrLines", extractOcrLines(visionText));
+                        payload.put("ocrLines", linesArr);
 
                         String preview = createLightweightPreview(bitmapToRecycle);
                         if (preview != null) {
@@ -185,6 +222,26 @@ public class ShareTargetPlugin extends Plugin {
                 }
             }
         }).start();
+    }
+
+    private static Bitmap createInvertedBitmap(Bitmap src) {
+        if (src == null || src.isRecycled()) return null;
+        try {
+            Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+            android.graphics.Paint paint = new android.graphics.Paint();
+            android.graphics.ColorMatrix invert = new android.graphics.ColorMatrix(new float[]{
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+            });
+            paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(invert));
+            canvas.drawBitmap(src, 0, 0, paint);
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static JSArray extractOcrLines(Text visionText) {

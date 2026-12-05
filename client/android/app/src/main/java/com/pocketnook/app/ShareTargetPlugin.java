@@ -149,21 +149,21 @@ public class ShareTargetPlugin extends Plugin {
 
                 recognizerRef.process(inputImage)
                     .addOnSuccessListener(visionText -> {
-                        String recognized = visionText != null ? visionText.getText() : "";
-                        JSArray linesArr = extractOcrLines(visionText);
+                        final String baseRecognized = visionText != null ? visionText.getText() : "";
+                        final JSArray linesArr = extractOcrLines(visionText);
 
                         // Dual-pass OCR: if white-on-purple/dark header (PhonePe/Paytm/Kotak) yielded weak/no digits, retry inverted
-                        boolean needsInvertedPass = recognized.trim().length() < 35 || !recognized.matches("(?s).*\\d+.*");
+                        boolean needsInvertedPass = baseRecognized.trim().length() < 35 || !baseRecognized.matches("(?s).*\\d+.*");
                         if (needsInvertedPass) {
                             Bitmap inverted = createInvertedBitmap(bitmapToRecycle);
                             if (inverted != null) {
                                 recognizerRef.process(InputImage.fromBitmap(inverted, 0))
                                     .addOnSuccessListener(invText -> {
                                         String invStr = invText != null ? invText.getText() : "";
-                                        String mergedText = (invStr.length() > recognized.length()) ? (recognized + "\n" + invStr).trim() : recognized;
+                                        String mergedText = (invStr.length() > baseRecognized.length()) ? (baseRecognized + "\n" + invStr).trim() : baseRecognized;
                                         if (mergedText.length() > MAX_TEXT_CHARS) mergedText = mergedText.substring(0, MAX_TEXT_CHARS);
                                         payload.put("ocrText", mergedText);
-                                        payload.put("ocrLines", invStr.length() > recognized.length() ? extractOcrLines(invText) : linesArr);
+                                        payload.put("ocrLines", invStr.length() > baseRecognized.length() ? extractOcrLines(invText) : linesArr);
                                         String preview = createLightweightPreview(bitmapToRecycle);
                                         if (preview != null) payload.put("previewDataUrl", preview);
                                         inverted.recycle();
@@ -173,7 +173,10 @@ public class ShareTargetPlugin extends Plugin {
                                         enqueueAndNotify(payload);
                                     })
                                     .addOnFailureListener(err -> {
-                                        payload.put("ocrText", recognized);
+                                        String fallbackText = baseRecognized.length() > MAX_TEXT_CHARS
+                                            ? baseRecognized.substring(0, MAX_TEXT_CHARS)
+                                            : baseRecognized;
+                                        payload.put("ocrText", fallbackText);
                                         payload.put("ocrLines", linesArr);
                                         String preview = createLightweightPreview(bitmapToRecycle);
                                         if (preview != null) payload.put("previewDataUrl", preview);
@@ -187,9 +190,9 @@ public class ShareTargetPlugin extends Plugin {
                             }
                         }
 
-                        if (recognized.length() > MAX_TEXT_CHARS) {
-                            recognized = recognized.substring(0, MAX_TEXT_CHARS);
-                        }
+                        String recognized = baseRecognized.length() > MAX_TEXT_CHARS
+                            ? baseRecognized.substring(0, MAX_TEXT_CHARS)
+                            : baseRecognized;
                         payload.put("ocrText", recognized);
                         payload.put("ocrLines", linesArr);
 

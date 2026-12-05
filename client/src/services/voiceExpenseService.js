@@ -6,12 +6,15 @@
  * Never invents missing values; parses spoken text into reviewable fields.
  */
 
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { parseSmsNotification } from './smsParserService.js';
 import { suggestCategory, extractPaymentMode, extractAmount } from './shareExtractionService.js';
 
+const NativeVoiceInput = registerPlugin('VoiceInput');
+
 export function isVoiceInputSupported() {
   if (typeof window === 'undefined') return false;
-  if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.VoiceInput) {
+  if (Capacitor.isNativePlatform()) {
     return true;
   }
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -22,9 +25,8 @@ export function listenForExpenseSpeech({ language = 'en-IN' } = {}) {
     return Promise.reject(new Error('Voice input unavailable'));
   }
 
-  const nativeVoice = window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.VoiceInput : null;
-  if (nativeVoice && typeof nativeVoice.listen === 'function') {
-    return nativeVoice.listen({
+  if (Capacitor.isNativePlatform()) {
+    return NativeVoiceInput.listen({
       language,
       prompt: 'Speak expense (e.g. Spent 120 rupees on petrol today)'
     }).then((res) => res?.transcript || '');

@@ -9,6 +9,10 @@
  * unreviewed pending item.
  */
 
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+const NativeShareTarget = registerPlugin('ShareTarget');
+
 let pendingQueue = [];
 let processingShare = null;
 const listeners = new Set();
@@ -17,11 +21,9 @@ let bridgeInitialized = false;
 
 function getNativeShareTarget() {
   if (typeof window === 'undefined') return null;
-  const cap = window.Capacitor;
-  if (!cap) return null;
-  const isNative = typeof cap.isNativePlatform === 'function' ? cap.isNativePlatform() : false;
-  if (!isNative) return null;
-  return cap.Plugins?.ShareTarget || null;
+  if (window.Capacitor?.Plugins?.ShareTarget) return window.Capacitor.Plugins.ShareTarget;
+  if (Capacitor.isNativePlatform()) return NativeShareTarget;
+  return null;
 }
 
 function notify() {

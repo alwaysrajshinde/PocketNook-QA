@@ -70,6 +70,9 @@ export default function AddExpenseModal({
     setVoiceTranscript('');
     setDuplicateConfirmed(false);
     setError('');
+    if (initialPrefill?.autoStartVoice && !editingTransaction) {
+      setTimeout(() => { handleVoiceEntry(); }, 180);
+    }
   }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
   useEffect(() => {
@@ -396,6 +399,25 @@ export default function AddExpenseModal({
                 </button>
               )}
             </div>
+
+            {!editingTransaction && (
+              <div className="pt-1 flex justify-center">
+                <button
+                  type="button"
+                  data-testid="add-expense-voice-pill"
+                  onClick={handleVoiceEntry}
+                  disabled={listeningVoice}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                    listeningVoice
+                      ? 'bg-rose-500 border-rose-500 text-white animate-pulse'
+                      : 'bg-[#1D72B8]/10 hover:bg-[#1D72B8]/15 border-[#1D72B8]/25 text-[#1D72B8] dark:text-[#93C5FD]'
+                  }`}
+                >
+                  <Mic size={12} />
+                  <span>{listeningVoice ? 'Listening...' : 'Speak Expense (e.g. "120 petrol today")'}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* STEP 2: WHAT FOR? (Category + Note) */}

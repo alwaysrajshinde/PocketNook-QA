@@ -1116,6 +1116,19 @@ function MainApp() {
                   onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
                   onOpenReceiptScanner={() => setIsReceiptScannerOpen(true)}
                   onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
+                  onOpenRecurring={() => setIsRecurringModalOpen(true)}
+                  onOpenVoiceExpense={() => {
+                    setEditingTransaction(null);
+                    setAddExpensePrefill({ autoStartVoice: true });
+                    setIsAddModalOpen(true);
+                  }}
+                  onOpenDailyCheckin={() => {
+                    setCheckinDate(new Date().toISOString().slice(0, 10));
+                    setIsDailyCheckinOpen(true);
+                  }}
+                  onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
+                  onOpenCalendar={() => setIsCalendarOpen(true)}
+                  onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
                 />
               )}
 

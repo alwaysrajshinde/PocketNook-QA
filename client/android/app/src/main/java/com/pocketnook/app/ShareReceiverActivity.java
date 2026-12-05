@@ -1,6 +1,7 @@
 package com.pocketnook.app;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
@@ -11,14 +12,13 @@ import java.io.InputStream;
 /**
  * Dedicated translucent receiver for Android ACTION_SEND intents.
  *
- * Reads the shared text or bounded image bytes while the caller's temporary
- * URI permission is valid, queues the payload into ShareTargetPlugin, and
- * launches MainActivity into PocketNook's own task stack (never trapped
- * inside the sender app's task).
+ * Captures shared text (and any caption accompanying an image) plus bounded
+ * image bytes from EXTRA_STREAM or ClipData while caller URI permissions are
+ * active, then launches MainActivity in PocketNook's own task stack.
  */
 public class ShareReceiverActivity extends Activity {
 
-    private static final long MAX_IMAGE_BYTES = 10L * 1024L * 1024L; // 10 MB
+    private static final long MAX_IMAGE_BYTES = 12L * 1024L * 1024L; // 12 MB
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,18 +27,23 @@ public class ShareReceiverActivity extends Activity {
         Intent intent = getIntent();
         if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
             String mimeType = intent.getType();
-            if (mimeType != null) {
-                if (mimeType.startsWith("text/")) {
-                    String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-                    String text = intent.getStringExtra(Intent.EXTRA_TEXT);
-                    ShareTargetPlugin.enqueueSharedText(subject, text, mimeType);
-                } else if (mimeType.startsWith("image/")) {
-                    Uri imageUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                    if (imageUri != null) {
-                        byte[] bytes = readBoundedBytes(getContentResolver(), imageUri);
-                        ShareTargetPlugin.enqueueSharedImageBytes(getApplicationContext(), bytes, mimeType);
-                    }
+            String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+            String extraText = intent.getStringExtra(Intent.EXTRA_TEXT);
+
+            if (mimeType != null && mimeType.startsWith("image/")) {
+                Uri imageUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (imageUri == null && intent.getClipData() != null && intent.getClipData().getItemCount() > 0) {
+                    ClipData.Item item = intent.getClipData().getItemAt(0);
+                    if (item != null) imageUri = item.getUri();
                 }
+                if (imageUri != null) {
+                    byte[] bytes = readBoundedBytes(getContentResolver(), imageUri);
+                    ShareTargetPlugin.enqueueSharedImageBytes(getApplicationContext(), bytes, mimeType, subject, extraText);
+                } else if (extraText != null && !extraText.trim().isEmpty()) {
+                    ShareTargetPlugin.enqueueSharedText(subject, extraText, "text/plain");
+                }
+            } else {
+                ShareTargetPlugin.enqueueSharedText(subject, extraText, mimeType);
             }
         }
 

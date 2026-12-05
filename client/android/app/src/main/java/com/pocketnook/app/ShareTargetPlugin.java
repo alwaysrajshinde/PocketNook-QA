@@ -35,8 +35,8 @@ import java.util.UUID;
 public class ShareTargetPlugin extends Plugin {
 
     private static final int MAX_TEXT_CHARS = 6000;
-    private static final int MAX_OCR_DIM = 1024;
-    private static final int MAX_PREVIEW_DIM = 280;
+    private static final int MAX_OCR_DIM = 2400;
+    private static final int MAX_PREVIEW_DIM = 360;
 
     private static final List<JSObject> pendingShares = Collections.synchronizedList(new ArrayList<>());
     private static volatile ShareTargetPlugin activeInstance = null;
@@ -95,9 +95,13 @@ public class ShareTargetPlugin extends Plugin {
         enqueueAndNotify(payload);
     }
 
-    public static void enqueueSharedImageBytes(Context appContext, byte[] imageBytes, String mimeType) {
+    public static void enqueueSharedImageBytes(Context appContext, byte[] imageBytes, String mimeType, String subject, String extraText) {
         final String shareId = "share_" + UUID.randomUUID().toString();
         processingInFlight = true;
+
+        String s = subject != null ? subject.trim() : "";
+        String b = extraText != null ? extraText.trim() : "";
+        final String caption = (!s.isEmpty() && !b.contains(s)) ? (s + "\n" + b).trim() : b;
 
         ShareTargetPlugin instance = activeInstance;
         if (instance != null) {
@@ -112,6 +116,9 @@ public class ShareTargetPlugin extends Plugin {
             payload.put("shareId", shareId);
             payload.put("type", "image");
             payload.put("mimeType", mimeType != null ? mimeType : "image/*");
+            if (!caption.isEmpty()) {
+                payload.put("text", caption.length() > MAX_TEXT_CHARS ? caption.substring(0, MAX_TEXT_CHARS) : caption);
+            }
             payload.put("receivedAt", System.currentTimeMillis());
 
             if (imageBytes == null || imageBytes.length == 0) {

@@ -443,7 +443,8 @@ export function suggestCategory(text, merchant, availableCategories = [], note =
  */
 export function extractSharedExpense(payload = {}, availableCategories = []) {
   const sourceType = payload.type === 'image' ? 'image' : 'text';
-  const rawText = sanitizeInput(sourceType === 'image' ? (payload.ocrText || payload.text || '') : (payload.text || ''));
+  const combinedImageText = [payload.text, payload.ocrText].filter(Boolean).join('\n');
+  const rawText = sanitizeInput(sourceType === 'image' ? combinedImageText : (payload.text || ''));
 
   if (!rawText) {
     return {

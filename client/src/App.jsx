@@ -666,7 +666,7 @@ function MainApp() {
         });
         celebrationTimerRef.current = setTimeout(() => {
           setExpenseCelebration(null);
-        }, 2300);
+        }, 2500);
       }
     } catch (err) {
       console.warn('Direct API save error, retained in sync queue:', err);

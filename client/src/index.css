@@ -608,6 +608,28 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   }
 }
 
+@keyframes expenseSpring {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) translateY(28px) rotateX(12deg) scale(0.84);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(900px) translateY(-4px) rotateX(-2deg) scale(1.03);
+  }
+  82% {
+    transform: perspective(900px) translateY(1px) rotateX(0deg) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+.animate-expense-spring {
+  animation: expenseSpring 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-expense-pop {
   animation: expensePopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

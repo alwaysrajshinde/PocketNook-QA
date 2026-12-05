@@ -1296,7 +1296,7 @@ export default function WhatsAppChatboxModal({
         ref={modalCardRef}
         onClick={(e) => e.stopPropagation()}
         style={mobileDynamicStyle}
-        className={`relative w-full sm:max-w-lg h-[80dvh] sm:h-[78vh] sm:max-h-[660px] bg-[#f4f5fa] dark:bg-[#0d0b18] text-slate-900 dark:text-[#f8fafc] rounded-t-[28px] sm:rounded-[32px] overflow-hidden shadow-[0_-16px_50px_rgba(0,0,0,0.4)] dark:shadow-[0_-20px_60px_rgba(0,0,0,0.8)] flex flex-col border-t sm:border border-slate-300/80 dark:border-blue-400/20 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`relative w-full sm:max-w-lg h-[84dvh] sm:h-[80vh] sm:max-h-[680px] soft-blue-atmosphere text-slate-900 dark:text-white rounded-t-[32px] sm:rounded-[32px] overflow-hidden shadow-[0_-18px_55px_rgba(11,18,32,0.45)] dark:shadow-[0_-20px_60px_rgba(0,0,0,0.85)] flex flex-col border-t sm:border border-white/50 dark:border-white/10 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           isAnimating ? 'translate-y-0 sm:scale-100' : 'translate-y-full sm:translate-y-8 sm:scale-95'
         }`}
       >
@@ -1313,49 +1313,49 @@ export default function WhatsAppChatboxModal({
             }
           }}
           onTouchEnd={() => { touchStartYRef.current = null; }}
-          className="sm:hidden flex items-center justify-center pt-3 pb-1.5 bg-white dark:bg-[#111B2E] cursor-pointer active:opacity-60 transition-opacity touch-pan-y"
+          className="sm:hidden flex items-center justify-center pt-2.5 pb-1 cursor-pointer active:opacity-60 transition-opacity touch-pan-y"
           title="Swipe down or tap to dismiss"
           aria-label="Swipe down to close chat drawer"
         >
-          <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-white/30" />
+          <div className="w-11 h-1.5 rounded-full bg-slate-400/50 dark:bg-white/25" />
         </div>
 
-        {/* Executive Header */}
-        <div className="bg-white dark:bg-[#111B2E] px-3.5 py-2.5 flex items-center justify-between border-b border-slate-200 dark:border-white/15 shadow-xs relative z-20">
+        {/* PocketNook Frosted Header */}
+        <div className="px-4 py-3 flex items-center justify-between border-b border-slate-200/60 dark:border-white/10 bg-white/65 dark:bg-[#0B1220]/70 backdrop-blur-xl relative z-20">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={handleDismiss}
-              className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-100 hover:bg-slate-200 dark:hover:bg-white/[0.14] border border-slate-300/70 dark:border-white/[0.12] flex items-center justify-center transition-all cursor-pointer flex-shrink-0"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/20 border border-slate-200/80 dark:border-white/10 flex items-center justify-center shadow-2xs transition-all cursor-pointer flex-shrink-0"
               aria-label="Back"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={16} />
             </button>
 
             <div className="relative flex-shrink-0">
-              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-md ${IS_QA ? 'bg-gradient-to-tr from-amber-700 to-amber-500 shadow-amber-600/30' : 'bg-gradient-to-tr from-[#0B1220] to-[#1D72B8] shadow-blue-600/30'}`}>
-                <Sparkles size={18} className="text-white" />
+              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#1D72B8] via-[#38BDF8] to-[#6366F1] flex items-center justify-center shadow-md shadow-sky-500/30 ring-2 ring-white/80 dark:ring-white/15">
+                <Sparkles size={17} className="text-white" />
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-[#111B2E] rounded-full shadow-xs" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-white dark:border-[#0B1220] rounded-full shadow-xs" />
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 id="pocketnook-chat-title" className="font-bold text-[15px] sm:text-base tracking-tight text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
+              <h3 id="pocketnook-chat-title" className="font-extrabold text-[15px] tracking-tight text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
                 <span>{CHAT_DISPLAY_NAME}</span>
-              </h3>
-              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#0B1220] dark:text-[#C4B5FD] border border-blue-300 dark:border-blue-400/35 flex-shrink-0">
-                  Privacy-First
+                <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD]">
+                  Smart
                 </span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-none">
+              </h3>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-none">
                   {isListening ? (
                     <span className="text-amber-600 dark:text-amber-300 font-semibold flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500 motion-safe:animate-ping inline-block" />
                       Listening ({voiceLang})...
                     </span>
                   ) : isTyping ? (
-                    <span className="text-[#0B1220] dark:text-[#C4B5FD] italic">processing...</span>
+                    <span className="text-[#1D72B8] dark:text-[#93C5FD] font-semibold">Thinking...</span>
                   ) : (
-                    <span>ready • smart expense logger</span>
+                    <span>Insights · Forecast · Quick Log</span>
                   )}
                 </span>
               </div>
@@ -1368,15 +1368,15 @@ export default function WhatsAppChatboxModal({
               data-testid="copilot-clear-chat-btn"
               title="Clear Chat History"
               aria-label="Clear Chat History"
-              className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] border border-slate-300/70 dark:border-white/[0.12] flex items-center justify-center text-slate-600 dark:text-zinc-200 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-all cursor-pointer"
             >
-              <Trash2 size={16} />
+              <Trash2 size={15} />
             </button>
             <button
               onClick={handleDismiss}
               title="Close"
               aria-label="Close"
-              className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-white/[0.08] hover:bg-slate-200 dark:hover:bg-white/[0.14] border border-slate-300/70 dark:border-white/[0.12] flex items-center justify-center text-slate-600 dark:text-zinc-200 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -1385,32 +1385,29 @@ export default function WhatsAppChatboxModal({
 
         {/* Conversation Canvas (Accessible live region) */}
         <div
-          className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 bg-[#f4f5fa] dark:bg-[#0d0b18] scrollbar-none"
+          className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 scrollbar-none"
           data-testid="whatsapp-messages-container"
           aria-live="polite"
           aria-relevant="additions"
         >
-          {/* Honest Privacy & Retention Notice Pill */}
-          <div className="mx-auto max-w-md text-center py-2 px-3.5 rounded-2xl bg-slate-200/80 dark:bg-white/[0.06] border border-slate-300/80 dark:border-white/[0.1] text-[10.5px] text-slate-700 dark:text-zinc-200 font-medium shadow-2xs space-y-1 select-none">
-            <div className="flex items-center justify-center gap-1.5">
-              <ShieldCheck size={13} className="text-[#0B1220] dark:text-[#C4B5FD] flex-shrink-0" />
-              <span>Sensitive numbers are masked before processing &amp; summary sharing is OFF by default. Note: free-tier AI prompts may be used by Google to improve its products.</span>
+          {/* Compact Privacy & Consent Pill */}
+          <div className="mx-auto max-w-md flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-2xl bg-white/75 dark:bg-[#111B2E]/80 border border-white/60 dark:border-white/10 text-[10.5px] text-slate-600 dark:text-slate-300 font-medium shadow-2xs select-none">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck size={13} className="text-[#1D72B8] dark:text-[#93C5FD] flex-shrink-0" />
+              <span>On-device privacy masking active</span>
             </div>
-            <div className="flex items-center justify-center gap-2 text-[10px] text-slate-600 dark:text-zinc-300">
-              <span>Retention: last 200 sanitized messages in IndexedDB</span>
-              <button
-                type="button"
-                onClick={handleToggleConsentInChat}
-                data-testid="chat-ai-consent-pill"
-                className={`px-2 py-0.5 rounded-full font-bold border cursor-pointer ${
-                  effectiveAiConsent
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/30'
-                    : 'bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-zinc-200 border-slate-300 dark:border-white/15'
-                }`}
-              >
-                Summary Sharing: {effectiveAiConsent ? 'ON' : 'OFF'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleToggleConsentInChat}
+              data-testid="chat-ai-consent-pill"
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
+                effectiveAiConsent
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+              }`}
+            >
+              Cloud AI: {effectiveAiConsent ? 'ON' : 'OFF'}
+            </button>
           </div>
 
           {messages.map((msg) => {
@@ -1423,10 +1420,10 @@ export default function WhatsAppChatboxModal({
                 className={`flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}
               >
                 <div
-                  className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-4 py-3 shadow-xs relative text-[13px] leading-relaxed transition-all ${
+                  className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-4 py-3 relative text-[13px] leading-relaxed transition-all ${
                     isUser
-                      ? 'bg-gradient-to-r from-[#0B1220] to-[#1D72B8] text-white font-medium rounded-tr-xs shadow-blue-600/20 whitespace-pre-wrap'
-                      : 'bg-white dark:bg-[#111B2E] text-slate-800 dark:text-zinc-100 rounded-tl-xs border border-slate-300/70 dark:border-white/[0.12] shadow-2xs'
+                      ? 'bg-[#0B1220] dark:bg-[#1D72B8] text-white font-medium rounded-tr-xs shadow-md shadow-slate-900/15 whitespace-pre-wrap'
+                      : 'bg-white/95 dark:bg-[#111B2E]/95 text-slate-800 dark:text-slate-100 rounded-tl-xs border border-white/80 dark:border-white/10 shadow-sm'
                   }`}
                   data-testid={`whatsapp-bubble-${msg.sender}`}
                 >
@@ -1567,10 +1564,10 @@ export default function WhatsAppChatboxModal({
 
           {isTyping && (
             <div className="flex justify-start animate-fade-in">
-              <div className="rounded-2xl rounded-tl-xs px-4 py-2.5 bg-white dark:bg-[#111B2E] border border-slate-300/70 dark:border-white/[0.12] shadow-2xs flex items-center gap-1.5 w-fit" aria-label="Analyzing message">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#C4B5FD] motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="rounded-2xl rounded-tl-xs px-4 py-2.5 bg-white/95 dark:bg-[#111B2E] border border-white/80 dark:border-white/10 shadow-sm flex items-center gap-1.5 w-fit" aria-label="Analyzing message">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#93C5FD] motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#93C5FD] motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#93C5FD] motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           )}
@@ -1579,10 +1576,10 @@ export default function WhatsAppChatboxModal({
         </div>
 
         {/* Contextual Prompt Chips Carousel */}
-        <div className="bg-white/95 dark:bg-[#111B2E]/95 backdrop-blur-md px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-none border-t border-slate-200 dark:border-white/[0.1]">
-          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex-shrink-0 select-none mr-0.5">
-            <Sparkles size={11} className="text-[#0B1220] dark:text-[#C4B5FD]" />
-            <span>Prompt:</span>
+        <div className="bg-white/70 dark:bg-[#0B1220]/70 backdrop-blur-md px-3.5 py-2 flex items-center gap-2 overflow-x-auto scrollbar-none border-t border-slate-200/60 dark:border-white/10">
+          <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1D72B8] dark:text-[#93C5FD] flex-shrink-0 select-none mr-0.5">
+            <Sparkles size={11} />
+            <span>Try:</span>
           </div>
           {contextualQuickPrompts.map((p) => (
             <button
@@ -1590,7 +1587,7 @@ export default function WhatsAppChatboxModal({
               type="button"
               onClick={() => handleSendMessage(p.text)}
               data-testid={`whatsapp-quick-prompt-${p.id}`}
-              className="px-3.5 py-1.5 min-h-[36px] rounded-full bg-slate-100 dark:bg-white/[0.08] hover:bg-blue-50 dark:hover:bg-blue-900/35 text-[11.5px] font-semibold text-slate-800 dark:text-zinc-100 hover:text-[#0B1220] dark:hover:text-[#C4B5FD] border border-slate-300/80 dark:border-white/[0.12] shadow-2xs flex-shrink-0 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              className="px-3.5 py-1.5 min-h-[34px] rounded-full bg-white/95 dark:bg-white/10 hover:bg-[#1D72B8]/10 dark:hover:bg-[#1D72B8]/25 text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 hover:text-[#1D72B8] dark:hover:text-[#93C5FD] border border-slate-200/80 dark:border-white/10 shadow-2xs flex-shrink-0 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
               {p.label}
             </button>
@@ -1598,8 +1595,8 @@ export default function WhatsAppChatboxModal({
         </div>
 
         {/* Ergonomic Pinned Composer with Safe-Area Bottom Padding */}
-        <div className="bg-white dark:bg-[#111B2E] px-3 pt-2.5 pb-safe border-t border-slate-200 dark:border-white/[0.12] relative z-20">
-          <div className="bg-[#f0f2f7] dark:bg-[#120F24] border border-slate-300/80 dark:border-white/[0.14] rounded-[24px] p-1 pl-3.5 flex items-center gap-1.5 focus-within:border-[#1D72B8] focus-within:ring-2 focus-within:ring-[#1D72B8]/25 transition-all shadow-2xs">
+        <div className="bg-white/80 dark:bg-[#0B1220]/85 backdrop-blur-xl px-3 pt-2.5 pb-safe border-t border-slate-200/60 dark:border-white/10 relative z-20">
+          <div className="bg-white dark:bg-[#111B2E] border border-slate-200/90 dark:border-white/15 rounded-full p-1 pl-4 flex items-center gap-1.5 focus-within:border-[#1D72B8] focus-within:ring-2 focus-within:ring-[#1D72B8]/20 transition-all shadow-xs">
             <input
               ref={inputRef}
               type="text"

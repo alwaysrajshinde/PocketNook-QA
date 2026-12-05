@@ -708,6 +708,48 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   }
 }
 
+@keyframes coinArcIntoPocket {
+  0% {
+    opacity: 0;
+    transform: translate(-26px, -52px) rotateY(0deg) scale(0.72);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-10px, -40px) rotateY(160deg) scale(1.1);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(0px, 12px) rotateY(340deg) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0px, 24px) rotateY(420deg) scale(0.75);
+  }
+}
+
+@keyframes pocketAura {
+  0%, 50% {
+    opacity: 0.25;
+    transform: translateX(-50%) scale(0.85);
+  }
+  72% {
+    opacity: 0.95;
+    transform: translateX(-50%) scale(1.18);
+  }
+  100% {
+    opacity: 0.4;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.animate-coin-arc {
+  animation: coinArcIntoPocket 0.76s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-pocket-aura {
+  animation: pocketAura 0.9s ease-out forwards;
+}
+
 .animate-coin-drop {
   animation: coinDropIntoPocket 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

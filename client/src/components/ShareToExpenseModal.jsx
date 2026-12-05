@@ -227,25 +227,6 @@ export default function ShareToExpenseModal({
             placeholder="Enter amount"
             className="w-full text-2xl font-extrabold bg-transparent text-slate-900 dark:text-white outline-none"
           />
-          {Array.isArray(extraction.amountCandidates) && extraction.amountCandidates.length > 1 && (
-            <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[10px] text-slate-400 font-medium">Detected values:</span>
-              {extraction.amountCandidates.map((cand) => (
-                <button
-                  key={cand}
-                  type="button"
-                  onClick={() => setAmount(String(cand))}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
-                    parseFloat(amount) === cand
-                      ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
-                      : 'bg-slate-100 dark:bg-white/10 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  {currency}{cand}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Merchant / Description */}

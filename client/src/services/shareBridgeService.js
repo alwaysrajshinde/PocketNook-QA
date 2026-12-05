@@ -77,6 +77,7 @@ export function enqueueSharePayload(payload) {
       type: payload.type === 'image' ? 'image' : 'text',
       text: typeof payload.text === 'string' ? payload.text : '',
       ocrText: typeof payload.ocrText === 'string' ? payload.ocrText : '',
+      ocrLines: Array.isArray(payload.ocrLines) ? payload.ocrLines : null,
       previewDataUrl: typeof payload.previewDataUrl === 'string' ? payload.previewDataUrl : null,
       mimeType: payload.mimeType || null,
       receivedAt: payload.receivedAt || Date.now()

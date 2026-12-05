@@ -127,14 +127,63 @@ const PROMO_OR_NOISE_LINE = /(?:cashback|reward|scratch|win\s+up|upto|earn|offer
 const PREV_LINE_NOISE_LABEL = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|account|bank|from|mobile|phone|\+91)/i;
 const PREV_LINE_PAYMENT_CUE = /(?:paid\s+to|sent\s+to|payment\s+(?:to|successful|completed)|completed|paid\s+successfully|you\s+paid|money\s+sent)/i;
 
+function normalizeOcrNumbers(str) {
+  return String(str || '')
+    .replace(/(\d),\s+(\d{2,3})/g, '$1,$2')
+    .replace(/(\d)\s*\.\s*(\d{1,2})\b/g, '$1.$2');
+}
+
+function mergeSplitOcrLines(ocrLines) {
+  if (!Array.isArray(ocrLines) || ocrLines.length === 0) return null;
+  // Group into horizontal bands first (handling minor vertical jitter), then sort left-to-right within each band
+  const byTop = [...ocrLines]
+    .filter((l) => l && typeof l.text === 'string' && l.text.trim())
+    .sort((a, b) => (a.top || 0) - (b.top || 0));
+
+  const bands = [];
+  for (const line of byTop) {
+    const lastBand = bands[bands.length - 1];
+    const ref = lastBand?.[0];
+    const tolerance = Math.max(ref?.height || 0, line.height || 0, 12) * 0.65;
+    if (lastBand && Math.abs((line.top || 0) - (ref.top || 0)) <= tolerance) {
+      lastBand.push(line);
+    } else {
+      bands.push([line]);
+    }
+  }
+
+  return bands.map((band) => {
+    band.sort((a, b) => (a.left || 0) - (b.left || 0));
+    return {
+      text: band.map((l) => l.text.trim()).join(' '),
+      height: Math.max(...band.map((l) => Number(l.height) || 0)),
+      top: Math.min(...band.map((l) => Number(l.top) || 0))
+    };
+  });
+}
+
+function computeMedianHeight(lines) {
+  const heights = lines.map((l) => l.height || 0).filter((h) => h > 0).sort((a, b) => a - b);
+  if (heights.length === 0) return 0;
+  return heights[Math.floor(heights.length / 2)];
+}
+
 /**
- * Scores and extracts transaction amount + plausible alternatives across
- * GPay, PhonePe, Paytm, BHIM, Amazon Pay, CRED, and bank alerts.
+ * Scores and extracts transaction amount across GPay, PhonePe, Paytm, BHIM,
+ * Amazon Pay, CRED, and bank alerts using OCR line geometry + text context.
  */
-export function extractAmountDetails(text) {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const totalLines = Math.max(1, lines.length);
-  const hasPaymentContext = /\b(?:paid|debited|spent|sent|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(text);
+export function extractAmountDetails(text, ocrLines = null) {
+  const mergedOcr = mergeSplitOcrLines(ocrLines);
+  const structuredLines = mergedOcr && mergedOcr.length > 0
+    ? mergedOcr
+    : text.split(/\r?\n/).map((l) => ({ text: l.trim(), height: 0, top: 0 })).filter((l) => l.text);
+
+  const totalLines = Math.max(1, structuredLines.length);
+  const medianHeight = computeMedianHeight(structuredLines);
+  const normalizedFullText = normalizeOcrNumbers(
+    structuredLines.map((l) => l.text).join('\n')
+  );
+  const hasPaymentContext = /\b(?:paid|debited|spent|sent|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(normalizedFullText);
 
   const scored = [];
   const addCandidate = (val, score) => {
@@ -147,15 +196,22 @@ export function extractAmountDetails(text) {
     }
   };
 
-  lines.forEach((line, idx) => {
-    const prevLine = idx > 0 ? lines[idx - 1] : '';
-    const isNoise = PROMO_OR_NOISE_LINE.test(line) || PREV_LINE_NOISE_LABEL.test(prevLine);
+  structuredLines.forEach((lineObj, idx) => {
+    // Strip balance clauses within the line so "INR 1,500 debited ... Avl Bal INR 24,000" keeps 1,500 and drops 24,000
+    const rawLine = normalizeOcrNumbers(lineObj.text);
+    const line = rawLine.replace(/(?:avl\.?\s*bal|available\s*balance|clear\s*bal|current\s*balance|balance\s*(?:is|:))[^.\n]*/gi, ' ').trim();
+    if (!line) return;
+
+    const prevLine = idx > 0 ? normalizeOcrNumbers(structuredLines[idx - 1].text) : '';
+    const isLinePromoNoise = /(?:cashback|reward|scratch|win\s+up|upto|earn|offer|coupon|discount|battery|%\s*$)/i.test(line);
+    const isPrevNoise = PREV_LINE_NOISE_LABEL.test(prevLine);
     const upperHalfBonus = idx / totalLines <= 0.65 ? 20 : 0;
     const paymentCueBonus = PREV_LINE_PAYMENT_CUE.test(prevLine) ? 35 : 0;
-    const basePenalty = isNoise ? -120 : 0;
+    const isHeroFont = medianHeight > 0 && lineObj.height >= medianHeight * 1.45;
+    const heroBonus = isHeroFont && !isLinePromoNoise && !isPrevNoise ? 120 : 0;
 
-    // Skip status-bar battery/time/signal numbers on the very first line
-    if (idx === 0 && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
+    // Skip status-bar battery/time/signal numbers on the very first line unless hero font
+    if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
     // 1. Explicit action or currency symbol on this line
     const actionCurrRegex = /(?:paid|debited(?:\s+by)?|spent|sent|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/gi;
@@ -164,33 +220,28 @@ export function extractAmountDetails(text) {
       const raw = m[0];
       const numStr = m[1];
       if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
+      // Check local window around match for promo/ref/account noise
+      const localBefore = line.slice(Math.max(0, m.index - 18), m.index);
+      const isLocalNoise = isLinePromoNoise || isPrevNoise || /(?:utr|rrn|ref|txn\s*id|order\s*id|a\/c\s*xx)/i.test(localBefore);
+      const basePenalty = isLocalNoise ? -150 : 0;
       if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
         const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
-        addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + basePenalty);
+        addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + heroBonus + basePenalty);
       }
     }
 
     // 2. Standalone amount line (handles OCR dropping or misreading '₹' as R/¥/?/F/t)
-    if (hasPaymentContext && !isNoise && !/\b(?:am|pm)\b/i.test(line)) {
-      const standalone = line.match(/^(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)$/i);
+    const isStandaloneNoise = isLinePromoNoise || isPrevNoise || PROMO_OR_NOISE_LINE.test(line);
+    if ((hasPaymentContext || isHeroFont) && !isStandaloneNoise && !/\b(?:am|pm)\b/i.test(line)) {
+      const standalone = line.match(/^(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?]?$/i);
       if (standalone && standalone[1]) {
         const val = parseAmountNumber(standalone[1]);
         const hasDecimal = /\.\d/.test(standalone[1]);
         const looksLikeYear = !hasDecimal && val >= 2015 && val <= 2035;
-        // Skip split 5-digit phone half (e.g., "98765" or "43210") when not decimal
         const looksLikePhoneHalf = !hasDecimal && /^\d{5}$/.test(standalone[1]) && /\+?\s*91|\b[6-9]\d{4}\b/.test(prevLine);
         if (val !== null && !looksLikeYear && !looksLikePhoneHalf && (hasDecimal || val < 200000)) {
-          addCandidate(val, 45 + upperHalfBonus + paymentCueBonus);
-
-          // If ML Kit misread '₹' as leading '2' or '7' on a standalone integer (e.g. ₹50 -> 250),
-          // offer the stripped value as a secondary 1-tap candidate chip
-          if (!hasDecimal && /^[27]\d{2,4}$/.test(standalone[1]) && !/[₹¥?FtRr]/.test(line)) {
-            const stripped = parseAmountNumber(standalone[1].slice(1));
-            if (stripped !== null && stripped > 0) {
-              addCandidate(stripped, 25 + upperHalfBonus);
-            }
-          }
+          addCandidate(val, 45 + upperHalfBonus + paymentCueBonus + heroBonus);
         }
       }
     }
@@ -199,12 +250,12 @@ export function extractAmountDetails(text) {
   const valid = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
   return {
     amount: valid.length > 0 ? valid[0].val : null,
-    candidates: valid.slice(0, 3).map((s) => s.val)
+    candidates: valid.length > 0 ? [valid[0].val] : []
   };
 }
 
-export function extractAmount(text) {
-  return extractAmountDetails(text).amount;
+export function extractAmount(text, ocrLines = null) {
+  return extractAmountDetails(text, ocrLines).amount;
 }
 
 /**
@@ -425,7 +476,7 @@ export function extractSharedExpense(payload = {}, availableCategories = []) {
   }
 
   const { status, isExpenseCandidate, statusWarning } = detectPaymentStatus(rawText);
-  const { amount, candidates: amountCandidates } = extractAmountDetails(rawText);
+  const { amount, candidates: amountCandidates } = extractAmountDetails(rawText, payload.ocrLines || null);
   const merchant = extractMerchant(rawText);
   const note = extractNote(rawText);
   const { date, time } = extractDateTime(rawText);

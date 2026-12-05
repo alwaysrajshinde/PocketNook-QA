@@ -1,10 +1,10 @@
 package com.pocketnook.app;
 
-import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.Uri;
+import android.graphics.Rect;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -13,11 +13,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
@@ -27,181 +27,188 @@ import java.util.UUID;
 /**
  * Native Capacitor plugin for PocketNook Share to Expense.
  *
- * Receives Android ACTION_SEND intents (text/plain and image/*),
- * runs 100% on-device ML Kit OCR for payment screenshots, and
- * maintains a non-overwriting FIFO queue across cold and warm launches.
+ * Receives queued shares from ShareReceiverActivity, runs 100% on-device
+ * ML Kit OCR with line bounding-box geometry (height/position), and maintains
+ * a non-overwriting FIFO queue across cold and warm launches.
  */
 @CapacitorPlugin(name = "ShareTarget")
 public class ShareTargetPlugin extends Plugin {
 
-    private static final long MAX_IMAGE_BYTES = 10L * 1024L * 1024L; // 10 MB safety cap
     private static final int MAX_TEXT_CHARS = 6000;
     private static final int MAX_OCR_DIM = 1024;
     private static final int MAX_PREVIEW_DIM = 280;
 
-    private final List<JSObject> pendingShares = Collections.synchronizedList(new ArrayList<>());
-    private TextRecognizer textRecognizer;
+    private static final List<JSObject> pendingShares = Collections.synchronizedList(new ArrayList<>());
+    private static volatile ShareTargetPlugin activeInstance = null;
+    private static volatile boolean processingInFlight = false;
 
     @Override
     public void load() {
-        textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-        if (getActivity() != null && getActivity().getIntent() != null) {
-            handleSendIntent(getActivity().getIntent(), false);
+        activeInstance = this;
+        if (processingInFlight) {
+            JSObject info = new JSObject();
+            info.put("type", "image");
+            notifyListeners("shareProcessing", info);
         }
     }
 
     @Override
     protected void handleOnDestroy() {
-        if (textRecognizer != null) {
-            textRecognizer.close();
-            textRecognizer = null;
+        if (activeInstance == this) {
+            activeInstance = null;
         }
         super.handleOnDestroy();
     }
 
-    public void handleSendIntent(Intent intent, boolean emitToJs) {
-        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) {
-            return;
+    public void flushToActiveBridge() {
+        activeInstance = this;
+        if (processingInFlight) {
+            JSObject info = new JSObject();
+            info.put("type", "image");
+            notifyListeners("shareProcessing", info);
         }
-
-        String mimeType = intent.getType();
-        if (mimeType == null) {
-            return;
-        }
-
-        // Prevent re-processing the same Android Intent instance on configuration changes
-        if (intent.getBooleanExtra("pocketnook_share_consumed", false)) {
-            return;
-        }
-        intent.putExtra("pocketnook_share_consumed", true);
-
-        if (mimeType.startsWith("text/")) {
-            String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
-            String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
-            String combined = buildCombinedText(subject, sharedText);
-            if (combined.isEmpty()) {
-                return;
+        synchronized (pendingShares) {
+            for (JSObject item : pendingShares) {
+                notifyListeners("shareReceived", item);
             }
-
-            JSObject payload = new JSObject();
-            payload.put("shareId", "share_" + UUID.randomUUID().toString());
-            payload.put("type", "text");
-            payload.put("mimeType", mimeType);
-            payload.put("text", combined);
-            payload.put("receivedAt", System.currentTimeMillis());
-
-            enqueuePayload(payload, emitToJs);
-        } else if (mimeType.startsWith("image/")) {
-            Uri imageUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-            if (imageUri == null) {
-                return;
-            }
-            processSharedImageAsync(imageUri, mimeType, emitToJs);
         }
     }
 
-    private String buildCombinedText(String subject, String body) {
+    public static void enqueueSharedText(String subject, String body, String mimeType) {
         String s = subject != null ? subject.trim() : "";
         String b = body != null ? body.trim() : "";
         String combined = (!s.isEmpty() && !b.contains(s)) ? (s + "\n" + b) : b;
         if (combined.length() > MAX_TEXT_CHARS) {
-            return combined.substring(0, MAX_TEXT_CHARS);
+            combined = combined.substring(0, MAX_TEXT_CHARS);
         }
-        return combined;
+        if (combined.isEmpty()) {
+            return;
+        }
+
+        JSObject payload = new JSObject();
+        payload.put("shareId", "share_" + UUID.randomUUID().toString());
+        payload.put("type", "text");
+        payload.put("mimeType", mimeType != null ? mimeType : "text/plain");
+        payload.put("text", combined);
+        payload.put("receivedAt", System.currentTimeMillis());
+
+        enqueueAndNotify(payload);
     }
 
-    private void processSharedImageAsync(Uri uri, String mimeType, boolean emitToJs) {
+    public static void enqueueSharedImageBytes(Context appContext, byte[] imageBytes, String mimeType) {
         final String shareId = "share_" + UUID.randomUUID().toString();
-        if (emitToJs) {
+        processingInFlight = true;
+
+        ShareTargetPlugin instance = activeInstance;
+        if (instance != null) {
             JSObject processing = new JSObject();
             processing.put("shareId", shareId);
             processing.put("type", "image");
-            notifyListeners("shareProcessing", processing);
+            instance.notifyListeners("shareProcessing", processing);
         }
 
         new Thread(() -> {
             JSObject payload = new JSObject();
             payload.put("shareId", shareId);
             payload.put("type", "image");
-            payload.put("mimeType", mimeType);
+            payload.put("mimeType", mimeType != null ? mimeType : "image/*");
             payload.put("receivedAt", System.currentTimeMillis());
 
-            Bitmap ocrBitmap = null;
-            try {
-                ContentResolver resolver = getContext().getContentResolver();
-                byte[] imageBytes = readBoundedBytes(resolver, uri);
-                if (imageBytes == null || imageBytes.length == 0) {
-                    payload.put("ocrText", "");
-                    enqueuePayload(payload, emitToJs);
-                    return;
-                }
+            if (imageBytes == null || imageBytes.length == 0) {
+                processingInFlight = false;
+                payload.put("ocrText", "");
+                enqueueAndNotify(payload);
+                return;
+            }
 
+            Bitmap ocrBitmap = null;
+            TextRecognizer recognizer = null;
+            try {
                 ocrBitmap = decodeSampledBitmapFromBytes(imageBytes, MAX_OCR_DIM);
                 if (ocrBitmap == null) {
+                    processingInFlight = false;
                     payload.put("ocrText", "");
-                    enqueuePayload(payload, emitToJs);
+                    enqueueAndNotify(payload);
                     return;
                 }
 
                 InputImage inputImage = InputImage.fromBitmap(ocrBitmap, 0);
                 final Bitmap bitmapToRecycle = ocrBitmap;
-                ocrBitmap = null; // Owned by callback cleanup
+                ocrBitmap = null;
 
-                if (textRecognizer == null) {
-                    textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-                }
+                recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                final TextRecognizer recognizerRef = recognizer;
+                recognizer = null;
 
-                textRecognizer.process(inputImage)
+                recognizerRef.process(inputImage)
                     .addOnSuccessListener(visionText -> {
                         String recognized = visionText != null ? visionText.getText() : "";
                         if (recognized.length() > MAX_TEXT_CHARS) {
                             recognized = recognized.substring(0, MAX_TEXT_CHARS);
                         }
                         payload.put("ocrText", recognized);
+                        payload.put("ocrLines", extractOcrLines(visionText));
+
                         String preview = createLightweightPreview(bitmapToRecycle);
                         if (preview != null) {
                             payload.put("previewDataUrl", preview);
                         }
                         bitmapToRecycle.recycle();
-                        enqueuePayload(payload, emitToJs);
+                        recognizerRef.close();
+                        processingInFlight = false;
+                        enqueueAndNotify(payload);
                     })
                     .addOnFailureListener(e -> {
                         payload.put("ocrText", "");
                         bitmapToRecycle.recycle();
-                        enqueuePayload(payload, emitToJs);
+                        recognizerRef.close();
+                        processingInFlight = false;
+                        enqueueAndNotify(payload);
                     });
             } catch (Exception e) {
+                processingInFlight = false;
                 payload.put("ocrText", "");
-                enqueuePayload(payload, emitToJs);
+                enqueueAndNotify(payload);
             } finally {
                 if (ocrBitmap != null && !ocrBitmap.isRecycled()) {
                     ocrBitmap.recycle();
+                }
+                if (recognizer != null) {
+                    recognizer.close();
                 }
             }
         }).start();
     }
 
-    private byte[] readBoundedBytes(ContentResolver resolver, Uri uri) {
-        try (InputStream is = resolver.openInputStream(uri);
-             ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
-            if (is == null) return null;
-            byte[] chunk = new byte[16384];
-            long total = 0;
-            int read;
-            while ((read = is.read(chunk)) != -1) {
-                total += read;
-                if (total > MAX_IMAGE_BYTES) {
-                    return null;
-                }
-                buffer.write(chunk, 0, read);
+    private static JSArray extractOcrLines(Text visionText) {
+        JSArray linesArr = new JSArray();
+        if (visionText == null) return linesArr;
+
+        for (Text.TextBlock block : visionText.getTextBlocks()) {
+            for (Text.Line line : block.getLines()) {
+                String txt = line.getText();
+                if (txt == null || txt.trim().isEmpty()) continue;
+                Rect box = line.getBoundingBox();
+                JSObject obj = new JSObject();
+                obj.put("text", txt.trim());
+                obj.put("height", box != null ? box.height() : 0);
+                obj.put("top", box != null ? box.top : 0);
+                obj.put("left", box != null ? box.left : 0);
+                linesArr.put(obj);
             }
-            return buffer.toByteArray();
-        } catch (Exception e) {
-            return null;
+        }
+        return linesArr;
+    }
+
+    private static void enqueueAndNotify(JSObject payload) {
+        pendingShares.add(payload);
+        ShareTargetPlugin instance = activeInstance;
+        if (instance != null) {
+            instance.notifyListeners("shareReceived", payload);
         }
     }
 
-    private Bitmap decodeSampledBitmapFromBytes(byte[] bytes, int maxDim) {
+    private static Bitmap decodeSampledBitmapFromBytes(byte[] bytes, int maxDim) {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
@@ -218,7 +225,7 @@ public class ShareTargetPlugin extends Plugin {
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
     }
 
-    private String createLightweightPreview(Bitmap src) {
+    private static String createLightweightPreview(Bitmap src) {
         if (src == null || src.isRecycled()) return null;
         Bitmap scaled = null;
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -238,13 +245,6 @@ public class ShareTargetPlugin extends Plugin {
             if (scaled != null && scaled != src && !scaled.isRecycled()) {
                 scaled.recycle();
             }
-        }
-    }
-
-    private void enqueuePayload(JSObject payload, boolean emitToJs) {
-        pendingShares.add(payload);
-        if (emitToJs) {
-            notifyListeners("shareReceived", payload);
         }
     }
 

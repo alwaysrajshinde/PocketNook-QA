@@ -26,7 +26,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         if (getBridge() != null) {
             PluginHandle handle = getBridge().getPlugin("ShareTarget");
             if (handle != null && handle.getInstance() instanceof ShareTargetPlugin) {
-                ((ShareTargetPlugin) handle.getInstance()).handleSendIntent(intent, true);
+                ((ShareTargetPlugin) handle.getInstance()).flushToActiveBridge();
             }
         }
     }

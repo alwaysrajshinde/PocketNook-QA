@@ -233,18 +233,20 @@ export default function AddExpenseModal({
 
   return createPortal(
     <div
-      className="fixed left-0 right-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in"
+      className={`fixed left-0 right-0 z-50 flex justify-center px-3 pt-4 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in ${
+        viewportBox ? 'items-end pb-2 sm:items-center' : 'items-end pb-5 sm:items-center'
+      }`}
       style={viewportBox ? { top: viewportBox.top, height: viewportBox.height, touchAction: 'none' } : { top: 0, bottom: 0, touchAction: 'none' }}
     >
       {/* Backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      {/* Sheet matching PocketNook Soft-Blue Atmospheric Design */}
+      {/* One-handed thumb-zone floating card matching PocketNook design */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
-        className="relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-full sm:max-h-[88dvh] flex flex-col overflow-hidden border border-white/60 dark:border-white/10 animate-scale-in transition-colors"
+        className="relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-[82dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden border border-white/60 dark:border-white/10 animate-slide-up transition-colors"
         style={{ overscrollBehavior: 'contain' }}
       >
 
@@ -360,7 +362,7 @@ export default function AddExpenseModal({
                   key={quickVal}
                   type="button"
                   onClick={() => handleQuickAddAmount(quickVal)}
-                  className="px-3 py-1 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-slate-200 shadow-xs transition-colors cursor-pointer active:scale-95 tabular-nums flex-shrink-0"
+                  className="px-3.5 min-h-[34px] rounded-full text-xs font-semibold bg-white/90 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-slate-200 shadow-xs transition-colors cursor-pointer active:scale-95 tabular-nums flex-shrink-0"
                 >
                   +{currency}{quickVal.toLocaleString('en-IN')}
                 </button>
@@ -550,7 +552,7 @@ export default function AddExpenseModal({
                       key={mode.id}
                       type="button"
                       onClick={() => setPaymentMode(mode.id)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-full border text-[11px] font-semibold transition-all cursor-pointer active:scale-95 flex-shrink-0 ${
                         isSelected
                           ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
                           : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]/50'
@@ -605,14 +607,14 @@ export default function AddExpenseModal({
           </div>
         </form>
 
-        {/* Clean Action Footer */}
+        {/* One-Handed Thumb-Friendly Action Footer */}
         <div className="px-4 py-3 bg-white/95 dark:bg-[#0B1220]/95 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 flex-shrink-0">
           {!editingTransaction && (
             <button
               type="button"
               disabled={saving}
               onClick={(e) => handleSubmit(e, true)}
-              className="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-[#0B1220] dark:text-white rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] whitespace-nowrap"
+              className="min-h-[44px] py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-[#0B1220] dark:text-white rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] whitespace-nowrap"
             >
               <Plus size={14} strokeWidth={2.5} />
               <span>{t('addAnother', 'Add Another')}</span>
@@ -623,7 +625,7 @@ export default function AddExpenseModal({
             type="submit"
             form="add-expense-form"
             disabled={saving}
-            className={`py-2.5 px-5 rounded-full font-bold text-xs text-white shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
+            className={`min-h-[44px] py-2.5 px-5 rounded-full font-bold text-xs text-white shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] ${
               isRefund
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-[#1D72B8] hover:bg-[#165C96]'

@@ -12,8 +12,11 @@ import {
   calculateMonthlyBurnRate,
   getUpcomingRenewals,
   recordBillPaymentAsExpense,
-  calculateNextDueDate
+  calculateNextDueDate,
+  detectRecurringPatterns,
+  dismissRecurringPattern
 } from '../services/recurringExpensesService';
+import { getLocalTransactions } from '../services/api';
 import { useToast } from '../context/ToastContext';
 
 export default function RecurringSubscriptionsModal({
@@ -25,6 +28,7 @@ export default function RecurringSubscriptionsModal({
 }) {
   const { showToast } = useToast();
   const [subscriptions, setSubscriptions] = useState([]);
+  const [detectedPatterns, setDetectedPatterns] = useState([]);
   const [activeTab, setActiveTab] = useState('list'); // 'list' | 'upcoming' | 'add'
   const [editingSub, setEditingSub] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -259,6 +263,63 @@ export default function RecurringSubscriptionsModal({
 
         {/* Body Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-3">
+          {activeTab === 'list' && (() => {
+            const suggestions = detectRecurringPatterns(getLocalTransactions(), subscriptions)
+              .filter((p) => !detectedPatterns.includes(p.patternKey));
+            if (suggestions.length === 0) return null;
+            return (
+              <div className="p-3.5 rounded-2xl bg-[#1D72B8]/5 dark:bg-blue-900/20 border border-[#1D72B8]/25 space-y-2" data-testid="detected-recurring-banner">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#1D72B8] dark:text-[#93C5FD]">
+                  <Sparkles size={14} />
+                  <span>Detected Recurring Patterns ({suggestions.length})</span>
+                </div>
+                <div className="space-y-2">
+                  {suggestions.map((sug) => (
+                    <div key={sug.patternKey} className="p-2.5 rounded-xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{sug.name}</div>
+                        <div className="text-[10px] text-slate-500 capitalize">
+                          {formatCurrency(sug.amount)} · {sug.frequency} · {sug.occurrences} entries found
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = saveRecurringSubscription({
+                              name: sug.name,
+                              amount: sug.amount,
+                              category: sug.category,
+                              frequency: sug.frequency,
+                              billingDay: sug.billingDay,
+                              paymentMethod: sug.paymentMethod,
+                              status: 'active',
+                              reminderDays: 5
+                            });
+                            setSubscriptions(updated);
+                            showToast(`Added ${sug.name} as recurring template`, 'success');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#1D72B8] text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            dismissRecurringPattern(sug.patternKey);
+                            setDetectedPatterns((prev) => [...prev, sug.patternKey]);
+                          }}
+                          className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           {activeTab === 'add' ? (
             /* Add / Edit Subscription Form */
             <form onSubmit={handleSaveForm} className="space-y-4 max-w-lg mx-auto">

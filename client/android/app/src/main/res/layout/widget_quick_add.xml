@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#F3F6FB">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PocketNook QA"
+            android:textColor="#0B1220"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/widget_btn_add"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:backgroundTint="#1D72B8"
+            android:text="+ Add Expense"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/widget_chip_chai"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="#FFFFFF"
+            android:text="Chai ₹20"
+            android:textAllCaps="false"
+            android:textColor="#1D72B8"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/widget_chip_auto"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="#FFFFFF"
+            android:text="Auto ₹50"
+            android:textAllCaps="false"
+            android:textColor="#1D72B8"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/widget_chip_lunch"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:backgroundTint="#FFFFFF"
+            android:text="Lunch ₹120"
+            android:textAllCaps="false"
+            android:textColor="#1D72B8"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -682,7 +682,7 @@ export async function syncSchedules() {
         repeats: true,
         allowWhileIdle: true
       },
-      extra: { route: { action: 'add-expense' } }
+      extra: { route: { action: 'daily-checkin' } }
     });
   }
 
@@ -699,7 +699,7 @@ export async function syncSchedules() {
         repeats: true,
         allowWhileIdle: true
       },
-      extra: { route: { tab: 'reports', reportsTab: 'overview' } }
+      extra: { route: { action: 'weekly-recap' } }
     });
   }
 
@@ -845,7 +845,7 @@ export async function sendTestNotification() {
           smallIcon: 'ic_stat_pocketnook',
           iconColor: '#1D72B8',
           schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true },
-          extra: { route: { action: 'add-expense' } }
+          extra: { route: { action: 'daily-checkin' } }
         }
       ]
     });

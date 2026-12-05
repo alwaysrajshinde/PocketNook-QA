@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, TrendingUp, CreditCard, PieChart, Layers, BarChart2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, TrendingUp, CreditCard, PieChart, Layers, BarChart2, Sparkles, Target, CheckCircle2 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
-import { getYearlyReports } from '../services/api';
+import { getYearlyReports, getLocalTransactions } from '../services/api';
+import { getRecurringSubscriptions } from '../services/recurringExpensesService';
+import { computeSmartInsights, computeMonthlyForecast } from '../services/habitAnalyticsService';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Reports({
@@ -13,7 +15,11 @@ export default function Reports({
   formatCurrency,
   activeTab: externalActiveTab,
   onTabChange: externalOnTabChange,
-  isMobileScreen = false
+  isMobileScreen = false,
+  onOpenWeeklyRecap,
+  onOpenCalendar,
+  onOpenDailyCheckin,
+  onOpenSavingsGoals
 }) {
   const { t } = useLanguage();
   const [internalActiveTab, setInternalActiveTab] = useState('overview'); // 'overview' | 'category' | 'payment' | 'yearly'
@@ -385,6 +391,105 @@ export default function Reports({
               <span>{tx_count} recorded {tx_count === 1 ? 'entry' : 'entries'} in {formatMonthName(selectedMonth)}</span>
             </div>
           </div>
+
+      {/* Quick Habit & Planning Shortcuts */}
+      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        {onOpenDailyCheckin && (
+          <button
+            type="button"
+            data-testid="reports-open-checkin"
+            onClick={onOpenDailyCheckin}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            <CheckCircle2 size={13} className="text-emerald-600" />
+            <span>Daily Check-in</span>
+          </button>
+        )}
+        {onOpenWeeklyRecap && (
+          <button
+            type="button"
+            data-testid="reports-open-weekly-recap"
+            onClick={onOpenWeeklyRecap}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            <BarChart2 size={13} className="text-[#1D72B8]" />
+            <span>Weekly Recap</span>
+          </button>
+        )}
+        {onOpenCalendar && (
+          <button
+            type="button"
+            data-testid="reports-open-calendar"
+            onClick={onOpenCalendar}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            <Calendar size={13} className="text-[#1D72B8]" />
+            <span>Activity Calendar</span>
+          </button>
+        )}
+        {onOpenSavingsGoals && (
+          <button
+            type="button"
+            data-testid="reports-open-savings-goals"
+            onClick={onOpenSavingsGoals}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap shadow-xs cursor-pointer"
+          >
+            <Target size={13} className="text-[#1D72B8]" />
+            <span>Savings Goals</span>
+          </button>
+        )}
+      </div>
+
+      {/* Smart Spending Insights & Monthly Spending Forecast */}
+      {(() => {
+        const localTxs = getLocalTransactions();
+        const recurringSubs = getRecurringSubscriptions();
+        const forecast = computeMonthlyForecast(localTxs, selectedMonth, recurringSubs);
+        const insightsRes = computeSmartInsights(localTxs, selectedMonth);
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-1.5" data-testid="monthly-forecast-card">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <TrendingUp size={14} className="text-[#1D72B8]" />
+                  <span>Monthly Spending Forecast</span>
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500">
+                  Estimate
+                </span>
+              </div>
+              {forecast.ready ? (
+                <>
+                  <div className="text-lg font-extrabold text-slate-900 dark:text-white tabular-nums">
+                    {formatCurrency(forecast.projectedTotal)} <span className="text-[11px] font-medium text-slate-400">projected month-end</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{forecast.explanation}</p>
+                </>
+              ) : (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{forecast.reason}</p>
+              )}
+            </div>
+
+            <div className="bg-white dark:bg-[#111B2E] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-1.5" data-testid="smart-insights-card">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <Sparkles size={14} className="text-[#1D72B8]" />
+                <span>Smart Spending Insights</span>
+              </div>
+              {insightsRes.ready && insightsRes.insights.length > 0 ? (
+                <div className="space-y-1">
+                  {insightsRes.insights.slice(0, 2).map((ins) => (
+                    <div key={ins.id} className="text-[11px] text-slate-600 dark:text-slate-300">
+                      <strong className="text-slate-900 dark:text-white">{ins.title}:</strong> {ins.detail}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{insightsRes.reason}</p>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 4 Summary Stat Cards (Reference Screen 3 Icon-Badge Card Style) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

@@ -108,6 +108,18 @@ export async function completeCurrentShare(shareId) {
   }
 }
 
+export async function pullPendingShares() {
+  const native = getNativeShareTarget();
+  if (!native || typeof native.getPendingShares !== 'function') return;
+  try {
+    const res = await native.getPendingShares();
+    const items = Array.isArray(res?.shares) ? res.shares : [];
+    items.forEach((item) => enqueueSharePayload(item));
+  } catch {
+    // Ignore if unavailable
+  }
+}
+
 export async function initializeShareBridge() {
   const native = getNativeShareTarget();
   if (!native) return;
@@ -118,6 +130,9 @@ export async function initializeShareBridge() {
       await native.addListener('shareProcessing', (info) => {
         processingShare = info || { type: 'image' };
         notifyProcessing();
+        // Safety fallback poll in case shareReceived event fired during WebView resume
+        setTimeout(() => { pullPendingShares(); }, 700);
+        setTimeout(() => { pullPendingShares(); }, 1800);
       });
       await native.addListener('shareReceived', (payload) => {
         processingShare = null;
@@ -127,17 +142,23 @@ export async function initializeShareBridge() {
     } catch {
       bridgeInitialized = false;
     }
-  }
 
-  if (typeof native.getPendingShares === 'function') {
-    try {
-      const res = await native.getPendingShares();
-      const items = Array.isArray(res?.shares) ? res.shares : [];
-      items.forEach((item) => enqueueSharePayload(item));
-    } catch {
-      // Ignore if unavailable
+    // Re-check pending shares whenever app returns to foreground (warm-launch safety)
+    const capApp = typeof window !== 'undefined' ? window.Capacitor?.Plugins?.App : null;
+    if (capApp && typeof capApp.addListener === 'function') {
+      try {
+        await capApp.addListener('appStateChange', ({ isActive }) => {
+          if (isActive) {
+            pullPendingShares();
+          }
+        });
+      } catch {}
     }
   }
+
+  await pullPendingShares();
+  // One delayed check on cold launch in case ML Kit OCR finished slightly after React mount
+  setTimeout(() => { pullPendingShares(); }, 600);
 }
 
 export default {

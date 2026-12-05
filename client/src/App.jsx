@@ -20,6 +20,10 @@ import WhatsAppChatboxModal from './components/WhatsAppChatboxModal';
 import ReceiptScannerModal from './components/ReceiptScannerModal';
 import RecurringSubscriptionsModal from './components/RecurringSubscriptionsModal';
 import ShareToExpenseModal from './components/ShareToExpenseModal';
+import DailyCheckinModal from './components/DailyCheckinModal';
+import WeeklyRecapModal from './components/WeeklyRecapModal';
+import ExpenseCalendarModal from './components/ExpenseCalendarModal';
+import SavingsGoalsModal from './components/SavingsGoalsModal';
 import WelcomeGreetingOverlay from './components/WelcomeGreetingOverlay';
 import SyncProgressIndicator from './components/SyncProgressIndicator';
 import AuthGate from './components/AuthGate';
@@ -33,10 +37,13 @@ import * as api from './services/api';
 import syncService from './services/syncService';
 import notificationService from './services/notificationService';
 import shareBridgeService from './services/shareBridgeService';
+import { hydrateReviewedDatesFromSettings } from './services/habitAnalyticsService';
+import { hydrateSavingsGoalsFromSettings } from './services/savingsGoalsService';
 import { APP_VERSION, APP_CHANGELOG_SUMMARY, APP_SHORT_DATE, APP_RELEASE_TIME } from './constants/version';
 import { exportTransactionsToExcel, exportDataToJson } from './services/exportService';
 import * as routeService from './services/routeService';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import {
@@ -107,8 +114,49 @@ function MainApp() {
   const [isSmsParserOpen, setIsSmsParserOpen] = useState(false);
   const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
   const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
+  const [isDailyCheckinOpen, setIsDailyCheckinOpen] = useState(false);
+  const [checkinDate, setCheckinDate] = useState(null);
+  const [isWeeklyRecapOpen, setIsWeeklyRecapOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isSavingsGoalsOpen, setIsSavingsGoalsOpen] = useState(false);
+  const [addExpensePrefill, setAddExpensePrefill] = useState(null);
   const [shareQueue, setShareQueue] = useState([]);
   const [isProcessingShare, setIsProcessingShare] = useState(false);
+
+  // Android Home Screen Widget deep-link handler (pocketnook://quick-add?...)
+  useEffect(() => {
+    const handleWidgetUrl = (urlStr) => {
+      if (!urlStr || !urlStr.startsWith('pocketnook://quick-add')) return;
+      try {
+        const parsed = new URL(urlStr);
+        const amt = parsed.searchParams.get('amount');
+        const desc = parsed.searchParams.get('description');
+        const cat = parsed.searchParams.get('category');
+        const mode = parsed.searchParams.get('mode');
+        setEditingTransaction(null);
+        setAddExpensePrefill(amt || desc || cat ? {
+          amount: amt || '',
+          description: desc || '',
+          category: cat || 'Food & Dining',
+          payment_mode: mode || 'UPI'
+        } : null);
+        setIsAddModalOpen(true);
+      } catch {}
+    };
+
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.getLaunchUrl().then((res) => {
+        if (res?.url) handleWidgetUrl(res.url);
+      }).catch(() => {});
+      const subPromise = CapacitorApp.addListener('appUrlOpen', (ev) => {
+        if (ev?.url) handleWidgetUrl(ev.url);
+      });
+      return () => {
+        subPromise.then((h) => h?.remove?.()).catch(() => {});
+      };
+    }
+    return undefined;
+  }, []);
 
   useEffect(() => {
     const unsub = shareBridgeService.subscribeShareQueue(setShareQueue);
@@ -292,6 +340,23 @@ function MainApp() {
     }
     if (route.action === 'budget') {
       setIsBudgetModalOpen(true);
+      return;
+    }
+    if (route.action === 'daily-checkin') {
+      setCheckinDate(new Date().toISOString().slice(0, 10));
+      setIsDailyCheckinOpen(true);
+      return;
+    }
+    if (route.action === 'weekly-recap') {
+      setIsWeeklyRecapOpen(true);
+      return;
+    }
+    if (route.action === 'calendar') {
+      setIsCalendarOpen(true);
+      return;
+    }
+    if (route.action === 'savings-goals') {
+      setIsSavingsGoalsOpen(true);
       return;
     }
     if (route.tab) {
@@ -488,6 +553,8 @@ function MainApp() {
         ai_data_consent: sett.ai_data_consent === 'true' ? 'true' : 'false'
       };
       setSettings(updatedSettings);
+      hydrateReviewedDatesFromSettings(sett);
+      hydrateSavingsGoalsFromSettings(sett);
       if (sett.email_verify_dismissed === 'true') {
         setDismissedEmailBanner(true);
       }
@@ -1079,6 +1146,13 @@ function MainApp() {
                     activeTab={reportsActiveTab}
                     onTabChange={handleReportsTabChange}
                     isMobileScreen={true}
+                    onOpenDailyCheckin={() => {
+                      setCheckinDate(new Date().toISOString().slice(0, 10));
+                      setIsDailyCheckinOpen(true);
+                    }}
+                    onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
+                    onOpenCalendar={() => setIsCalendarOpen(true)}
+                    onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
                   />
                 </div>
               )}
@@ -1204,11 +1278,13 @@ function MainApp() {
           setIsAddModalOpen(false);
           setEditingTransaction(null);
           setPrefillAddDate(null);
+          setAddExpensePrefill(null);
         }}
         onSave={handleSaveTransaction}
         categories={categories}
         editingTransaction={editingTransaction}
         initialDate={prefillAddDate || dashboardData?.today_date || new Date().toISOString().slice(0, 10)}
+        initialPrefill={addExpensePrefill}
         onSaveAnotherSuccess={() => showToast('Expense saved! Ready for next.', 'success')}
         currency={settings?.currency || '₹'}
       />
@@ -1267,6 +1343,45 @@ function MainApp() {
             await shareBridgeService.completeCurrentShare(shareQueue[0].shareId);
           }
         }}
+      />
+
+      {/* Daily Check-in, Weekly Recap, Activity Calendar & Savings Goals */}
+      <DailyCheckinModal
+        isOpen={isDailyCheckinOpen}
+        onClose={() => setIsDailyCheckinOpen(false)}
+        dateStr={checkinDate || new Date().toISOString().slice(0, 10)}
+        transactions={api.getLocalTransactions()}
+        formatCurrency={formatCurrency}
+        onAddExpenseForDate={(d) => {
+          setEditingTransaction(null);
+          setPrefillAddDate(d);
+          setIsAddModalOpen(true);
+        }}
+      />
+
+      <WeeklyRecapModal
+        isOpen={isWeeklyRecapOpen}
+        onClose={() => setIsWeeklyRecapOpen(false)}
+        transactions={api.getLocalTransactions()}
+        formatCurrency={formatCurrency}
+      />
+
+      <ExpenseCalendarModal
+        isOpen={isCalendarOpen}
+        onClose={() => setIsCalendarOpen(false)}
+        initialMonth={selectedMonth}
+        transactions={api.getLocalTransactions()}
+        formatCurrency={formatCurrency}
+        onSelectDate={(d) => {
+          setCheckinDate(d);
+          setIsDailyCheckinOpen(true);
+        }}
+      />
+
+      <SavingsGoalsModal
+        isOpen={isSavingsGoalsOpen}
+        onClose={() => setIsSavingsGoalsOpen(false)}
+        formatCurrency={formatCurrency}
       />
 
       {/* Release Notes Modal (v1.1.0) */}

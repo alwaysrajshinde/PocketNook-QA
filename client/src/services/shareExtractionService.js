@@ -183,7 +183,7 @@ export function extractAmountDetails(text, ocrLines = null) {
   const normalizedFullText = normalizeOcrNumbers(
     structuredLines.map((l) => l.text).join('\n')
   );
-  const hasPaymentContext = /\b(?:paid|debited|spent|sent|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(normalizedFullText);
+  const hasPaymentContext = /\b(?:paid|debited|spent|sent|transferred|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay|hdfc|sbi|icici|axis|kotak|idfc|indusind|bob|pnb|jupiter|fampay|super\.money)\b/i.test(normalizedFullText);
 
   const scored = [];
   const addCandidate = (val, score) => {
@@ -213,8 +213,8 @@ export function extractAmountDetails(text, ocrLines = null) {
     // Skip status-bar battery/time/signal numbers on the very first line unless hero font
     if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
-    // 1. Explicit action or currency symbol on this line
-    const actionCurrRegex = /(?:paid|debited(?:\s+by)?|spent|sent|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/gi;
+    // 1. Explicit action or currency symbol on this line (supports "Rs.450", "INR 1,500", "₹250", "500/-", "debited for Rs.450")
+    const actionCurrRegex = /(?:paid|debited(?:\s+(?:by|for))?|spent|sent|transferred|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
     let m;
     while ((m = actionCurrRegex.exec(line)) !== null) {
       const raw = m[0];
@@ -222,7 +222,7 @@ export function extractAmountDetails(text, ocrLines = null) {
       if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
       // Check local window around match for promo/ref/account noise
       const localBefore = line.slice(Math.max(0, m.index - 18), m.index);
-      const isLocalNoise = isLinePromoNoise || isPrevNoise || /(?:utr|rrn|ref|txn\s*id|order\s*id|a\/c\s*xx)/i.test(localBefore);
+      const isLocalNoise = isLinePromoNoise || isPrevNoise || /(?:utr|rrn|ref\s*(?:no|id)|txn\s*id|order\s*id)\s*[:.#\- ]*$/i.test(localBefore);
       const basePenalty = isLocalNoise ? -150 : 0;
       if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
@@ -283,8 +283,9 @@ export function extractReferenceId(text) {
  */
 export function extractMerchant(text) {
   const patterns = [
-    /(?:paid\s+to|sent\s+to|transfer(?:red)?\s+to|payment\s+to|to)\s+([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|from|upi|ref|utr|txn|for|at|₹|rs\.?|inr|\d{1,2}[:/\-]\d{1,2})|\n|$)/i,
-    /(?:at|merchant|payee)\s*[:\-]?\s*([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|upi|ref|utr|₹|rs\.?|inr)|\n|$)/i
+    /(?:paid\s+to|sent\s+to|transfer(?:red)?\s+to|payment\s+to|money\s+sent\s+to|to\s+vpa\s+[a-z0-9._-]+@[a-z]+\s+\(?|to)\s+([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|from|upi|ref|utr|txn|for|at|₹|rs\.?|inr|\d{1,2}[:/\-]\d{1,2})|\n|$)/i,
+    /\bUPI\/(?:DR|P2M|P2A)\/[0-9A-Za-z]+\/([A-Za-z0-9 &'.\-]{2,40}?)(?:\/|\s|$)/i,
+    /(?:spent\s+(?:on\s+[^@]+?\s+)?at|debited\s+(?:for|at)|beneficiary|merchant|payee)\s*[:\-]?\s*([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|upi|ref|utr|₹|rs\.?|inr)|\n|$)/i
   ];
 
   for (const regex of patterns) {
@@ -367,7 +368,7 @@ export function extractPaymentMode(text) {
   if (/\b(?:upi|gpay|google\s*pay|phonepe|paytm|bhim|amazon\s*pay|cred|vpa|utr)\b/i.test(lower) || /@(?:ok|ybl|ibl|axl|paytm|upi)/i.test(lower)) {
     return 'UPI';
   }
-  if (/\b(?:credit\s*card|debit\s*card|visa|mastercard|rupay|card\s*(?:ending|xx|\*+))\b/i.test(lower)) {
+  if (/\b(?:credit\s*card|debit\s*card|bank\s*card|visa|mastercard|rupay)\b|\bcard\s*(?:ending|xx|\*+)/i.test(lower)) {
     return 'Card';
   }
   if (/\b(?:net\s*banking|netbanking|neft|imps|rtgs)\b/i.test(lower)) {

@@ -2,10 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, Mic, CopyCheck
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
+import { getLocalTransactions } from '../services/api';
+import { detectDuplicateExpense } from '../services/shareDuplicateService';
+import { isVoiceInputSupported, listenForExpenseSpeech, parseSpokenExpense } from '../services/voiceExpenseService';
 
 export default function AddExpenseModal({
   isOpen,
@@ -15,6 +18,7 @@ export default function AddExpenseModal({
   editingTransaction = null,
   currency = '₹',
   initialDate = new Date().toISOString().slice(0, 10),
+  initialPrefill = null,
   onSaveAnotherSuccess
 }) {
   const { t } = useLanguage();
@@ -28,6 +32,9 @@ export default function AddExpenseModal({
   const [description, setDescription] = useState(editingTransaction ? (editingTransaction.description || '') : '');
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showCatSearch, setShowCatSearch] = useState(false);
+  const [listeningVoice, setListeningVoice] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
@@ -42,6 +49,13 @@ export default function AddExpenseModal({
       setPaymentMode(editingTransaction.payment_mode || 'UPI');
       setDate(editingTransaction.date || initialDate);
       setDescription(editingTransaction.description || '');
+    } else if (initialPrefill) {
+      setIsRefund(Boolean(initialPrefill.is_refund));
+      setAmount(initialPrefill.amount ? String(initialPrefill.amount) : '');
+      setCategory(initialPrefill.category || 'Food');
+      setPaymentMode(initialPrefill.payment_mode || initialPrefill.paymentMode || 'UPI');
+      setDate(initialPrefill.date || initialDate);
+      setDescription(initialPrefill.description || initialPrefill.label || '');
     } else {
       setIsRefund(false);
       setAmount('');
@@ -53,8 +67,10 @@ export default function AddExpenseModal({
     setSearchCat('');
     setShowAllCategories(false);
     setShowCatSearch(false);
+    setVoiceTranscript('');
+    setDuplicateConfirmed(false);
     setError('');
-  }, [isOpen, editingTransaction, initialDate]);
+  }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -106,6 +122,25 @@ export default function AddExpenseModal({
     return matched;
   }, [activeCategories, searchCat, category]);
 
+  const duplicateWarning = useMemo(() => {
+    if (!isOpen || isRefund) return { isDuplicate: false };
+    const parsedAmt = parseFloat(amount);
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0 || !date || !description.trim()) {
+      return { isDuplicate: false };
+    }
+    const existing = getLocalTransactions().filter(
+      (tx) => !editingTransaction || String(tx.id) !== String(editingTransaction.id)
+    );
+    return detectDuplicateExpense(
+      { amount: parsedAmt, date, merchant: description.trim(), paymentMode },
+      existing
+    );
+  }, [isOpen, isRefund, amount, date, description, paymentMode, editingTransaction]);
+
+  useEffect(() => {
+    setDuplicateConfirmed(false);
+  }, [amount, date, description, paymentMode]);
+
   if (!isOpen) return null;
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -124,6 +159,30 @@ export default function AddExpenseModal({
     setDate(target.toISOString().slice(0, 10));
   };
 
+  const handleVoiceEntry = async () => {
+    if (listeningVoice) return;
+    setError('');
+    setListeningVoice(true);
+    try {
+      const transcript = await listenForExpenseSpeech({ language: 'en-IN' });
+      if (!transcript) {
+        setError('No speech detected. Please try again or type below.');
+        return;
+      }
+      setVoiceTranscript(transcript);
+      const parsed = parseSpokenExpense(transcript, activeCategories);
+      if (parsed.amount !== null) setAmount(String(parsed.amount));
+      if (parsed.description) setDescription(parsed.description);
+      if (parsed.category) setCategory(parsed.category);
+      if (parsed.paymentMode) setPaymentMode(parsed.paymentMode);
+      if (parsed.date) setDate(parsed.date);
+    } catch (err) {
+      setError(err?.message || 'Voice entry unavailable.');
+    } finally {
+      setListeningVoice(false);
+    }
+  };
+
   const handleSubmit = async (e, keepOpen = false) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
@@ -136,6 +195,10 @@ export default function AddExpenseModal({
     }
     if (!date) {
       setError('Please choose a date');
+      return;
+    }
+    if (duplicateWarning.isDuplicate && !duplicateConfirmed) {
+      setDuplicateConfirmed(true);
       return;
     }
 
@@ -231,7 +294,24 @@ export default function AddExpenseModal({
             </button>
           </div>
 
-          <div className="w-9 flex justify-end">
+          <div className="flex items-center gap-1.5 justify-end">
+            {isVoiceInputSupported() && !editingTransaction && (
+              <button
+                type="button"
+                data-testid="add-expense-voice-btn"
+                onClick={handleVoiceEntry}
+                disabled={listeningVoice}
+                title="Voice Expense Entry"
+                aria-label="Voice Expense Entry"
+                className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                  listeningVoice
+                    ? 'bg-rose-500 text-white border-rose-500 animate-pulse'
+                    : 'bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border-white/70 dark:border-white/10 text-[#1D72B8] dark:text-[#93C5FD]'
+                }`}
+              >
+                <Mic size={16} />
+              </button>
+            )}
             {miniSuccess && (
               <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-fade-in" title="Saved">
                 <Check size={14} strokeWidth={3} />
@@ -242,6 +322,26 @@ export default function AddExpenseModal({
 
         {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
         <form id="add-expense-form" noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 pb-3 space-y-3">
+          {voiceTranscript && (
+            <div className="px-3.5 py-2 bg-[#1D72B8]/10 border border-[#1D72B8]/25 rounded-2xl text-[#1D72B8] dark:text-[#93C5FD] text-[11px] font-semibold flex items-center justify-between gap-2">
+              <span className="truncate">Heard: &ldquo;{voiceTranscript}&rdquo;</span>
+              <button type="button" onClick={() => setVoiceTranscript('')} className="cursor-pointer"><X size={12} /></button>
+            </div>
+          )}
+
+          {duplicateWarning.isDuplicate && (
+            <div
+              data-testid="add-expense-duplicate-warning"
+              className="px-3.5 py-2.5 bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-700/50 rounded-2xl text-amber-900 dark:text-amber-200 text-[11px] flex items-start gap-2"
+            >
+              <CopyCheck size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div>
+                <div className="font-bold">Possible Duplicate Expense</div>
+                <p>{duplicateWarning.matchReason} Tap Save again to confirm if intentional.</p>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-600 dark:text-rose-300 text-xs font-semibold">
               {error}

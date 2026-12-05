@@ -108,11 +108,16 @@ function MainApp() {
   const [isReceiptScannerOpen, setIsReceiptScannerOpen] = useState(false);
   const [isRecurringModalOpen, setIsRecurringModalOpen] = useState(false);
   const [shareQueue, setShareQueue] = useState([]);
+  const [isProcessingShare, setIsProcessingShare] = useState(false);
 
   useEffect(() => {
     const unsub = shareBridgeService.subscribeShareQueue(setShareQueue);
+    const unsubProc = shareBridgeService.subscribeShareProcessing((p) => setIsProcessingShare(Boolean(p)));
     shareBridgeService.initializeShareBridge().catch(() => {});
-    return () => unsub();
+    return () => {
+      unsub();
+      unsubProc();
+    };
   }, []);
 
   // Initialize central notification service & subscribe to live unread count
@@ -1216,6 +1221,16 @@ function MainApp() {
         onClearUnread={() => setHasUnreadNotifs(false)}
         onNavigate={handleNotificationRoute}
       />
+
+      {/* Instant feedback while native OCR processes shared screenshot */}
+      {isProcessingShare && shareQueue.length === 0 && (
+        <div className="fixed inset-0 z-[10050] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs">
+          <div className="px-5 py-3.5 rounded-2xl bg-white dark:bg-[#111B2E] shadow-xl flex items-center gap-3 border border-slate-200 dark:border-white/10">
+            <RefreshCw size={18} className="animate-spin text-[#1D72B8]" />
+            <span className="text-xs font-bold text-slate-800 dark:text-white">Reading shared payment...</span>
+          </div>
+        </div>
+      )}
 
       {/* Share to Expense Review Modal */}
       <ShareToExpenseModal

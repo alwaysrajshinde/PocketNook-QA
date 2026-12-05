@@ -16,7 +16,7 @@ const MAX_INPUT_CHARS = 6000;
 const CATEGORY_RULES = [
   {
     category: 'Food & Dining',
-    pattern: /\b(?:swiggy|zomato|eatsure|dominos|domino's|pizza|burger|kfc|mcdonald|starbucks|cafe|coffee|chai|tea|restaurant|bistro|bakery|biryani|dhaba|food|dining|kitchen|hotel)\b/i
+    pattern: /\b(?:swiggy|zomato|eatsure|dominos|domino's|pizza|burger|kfc|mcdonald|starbucks|cafe|coffee|chai|tea|restaurant|bistro|bakery|biryani|dhaba|food|dining|dinner|lunch|breakfast|brunch|snack|snacks|meal|tiffin|kitchen|hotel)\b/i
   },
   {
     category: 'Groceries',
@@ -123,64 +123,70 @@ export function detectPaymentStatus(text) {
   return { status: 'unknown', isExpenseCandidate: true, statusWarning: null };
 }
 
+const PROMO_OR_NOISE_LINE = /(?:cashback|reward|scratch|win\s+up|upto|earn|offer|coupon|discount|avl\.?\s*bal|available\s*balance|clear\s*bal|current\s*balance|a\/c|acct|xx|\*{2,}|utr|rrn|upi\s*ref|ref\s*(?:no|id)|txn\s*id|transaction\s*id|order\s*id|upi\s*id|@|\+\s*91|\b20\d{2}\b)/i;
+
 /**
- * Extracts transaction amount without confusing balances, UTRs, or phone numbers.
+ * Scores and extracts transaction amount + plausible alternatives across
+ * GPay, PhonePe, Paytm, BHIM, Amazon Pay, CRED, and bank alerts.
  */
-export function extractAmount(text) {
-  // Strip balance tail so "Avl Bal Rs 25,000" is not picked over the transaction amount
-  const withoutBalance = text.replace(
-    /(?:avl\.?\s*bal|available\s*balance|clear\s*bal|current\s*balance|balance\s*(?:is|:))[^\n]*/gi,
-    ' '
-  );
+export function extractAmountDetails(text) {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const totalLines = Math.max(1, lines.length);
+  const hasPaymentContext = /\b(?:paid|debited|spent|sent|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(text);
 
-  // 1. Action + currency + amount (e.g. "Paid ₹250", "Debited Rs. 1,450.00", "Amount: ₹99")
-  const actionCurrencyRegex = /(?:paid|debited(?:\s+by)?|spent|sent|amount|total|rs\.?|inr|₹)\s*[:=\-]?\s*(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/gi;
-  const candidates = [];
-  let match;
-  while ((match = actionCurrencyRegex.exec(withoutBalance)) !== null) {
-    const rawMatch = match[0];
-    const numStr = match[1];
-    // Skip if preceded by A/c or XX or Ref/UTR or looks like a 10+ digit ID without decimals
-    if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
-    if (/(?:a\/c|acct|xx|utr|ref|id|pin)/i.test(rawMatch)) continue;
-
-    // Require either currency symbol/word or explicit payment verb
-    if (/(?:₹|rs\.?|inr|paid|debited|spent|amount|total)/i.test(rawMatch)) {
-      const val = parseAmountNumber(numStr);
-      if (val !== null) candidates.push(val);
+  const scored = [];
+  const addCandidate = (val, score) => {
+    if (val === null) return;
+    const existing = scored.find((s) => Math.abs(s.val - val) < 0.01);
+    if (existing) {
+      existing.score = Math.max(existing.score, score);
+    } else {
+      scored.push({ val, score });
     }
-  }
-  if (candidates.length > 0) return candidates[0];
+  };
 
-  // 2. Standalone currency symbol + number anywhere in non-balance text
-  const currencyRegex = /(?:₹|rs\.?|inr|¥)\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/i;
-  const currMatch = withoutBalance.match(currencyRegex);
-  if (currMatch && currMatch[1]) {
-    const val = parseAmountNumber(currMatch[1]);
-    if (val !== null) return val;
-  }
+  lines.forEach((line, idx) => {
+    const isNoise = PROMO_OR_NOISE_LINE.test(line);
+    const upperHalfBonus = idx / totalLines <= 0.6 ? 20 : 0;
+    const basePenalty = isNoise ? -120 : 0;
 
-  // 3. On-device OCR fallback: payment screenshots often drop or misread '₹' on a standalone line
-  const hasPaymentContext = /\b(?:paid|completed|successful|upi|transaction|phonepe|google\s*pay|gpay|paytm|bhim|cred|amazon\s*pay)\b/i.test(withoutBalance);
-  if (hasPaymentContext) {
-    const lines = withoutBalance.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    for (const line of lines) {
-      // Skip lines mentioning account/card/ref/UTR/phone/date/time
-      if (/(?:a\/c|acct|xx|\*{2,}|utr|rrn|ref|txn|id|upi\s*id|@|am\b|pm\b|20\d{2}\b)/i.test(line)) continue;
-      // Match standalone numeric amount or OCR-garbled currency prefix like "R349", "?349", "₹ 349.00", "349"
-      const m = line.match(/^(?:[₹¥?]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)$/i);
-      if (m && m[1]) {
-        const val = parseAmountNumber(m[1]);
-        // Exclude likely years (2015-2035) and large non-decimal 6-digit codes/pincodes (> 200000 without decimal)
-        const hasDecimal = /\.\d/.test(m[1]);
-        if (val !== null && (hasDecimal || (val < 200000 && !(val >= 2015 && val <= 2035)))) {
-          return val;
+    // 1. Explicit action or currency symbol on this line
+    const actionCurrRegex = /(?:paid|debited(?:\s+by)?|spent|sent|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/gi;
+    let m;
+    while ((m = actionCurrRegex.exec(line)) !== null) {
+      const raw = m[0];
+      const numStr = m[1];
+      if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
+      if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|amount|total)/i.test(raw)) {
+        const val = parseAmountNumber(numStr);
+        const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
+        addCandidate(val, (hasCurr ? 60 : 40) + upperHalfBonus + basePenalty);
+      }
+    }
+
+    // 2. Standalone amount line (handles OCR dropping or misreading '₹' as R/¥/?/F/t)
+    if (hasPaymentContext && !isNoise && !/\b(?:am|pm)\b/i.test(line)) {
+      const standalone = line.match(/^(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)$/i);
+      if (standalone && standalone[1]) {
+        const val = parseAmountNumber(standalone[1]);
+        const hasDecimal = /\.\d/.test(standalone[1]);
+        const looksLikeYear = !hasDecimal && val >= 2015 && val <= 2035;
+        if (val !== null && !looksLikeYear && (hasDecimal || val < 200000)) {
+          addCandidate(val, 45 + upperHalfBonus);
         }
       }
     }
-  }
+  });
 
-  return null;
+  const valid = scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
+  return {
+    amount: valid.length > 0 ? valid[0].val : null,
+    candidates: valid.slice(0, 3).map((s) => s.val)
+  };
+}
+
+export function extractAmount(text) {
+  return extractAmountDetails(text).amount;
 }
 
 /**
@@ -305,10 +311,38 @@ export function extractPaymentMode(text) {
 }
 
 /**
+ * Extracts user-entered payment note / remarks when present in UPI confirmations.
+ */
+export function extractNote(text) {
+  const labeledPatterns = [
+    /(?:^|\n)\s*(?:payment\s*remarks?|remarks?|note|message|comment|description|paid\s*for|for)\s*[:\-]\s*([^\n]{2,120})/i
+  ];
+
+  for (const regex of labeledPatterns) {
+    const m = text.match(regex);
+    if (m && m[1]) {
+      const cleaned = m[1].replace(/^["']|["']$/g, '').trim();
+      if (cleaned.length >= 2 && !/^(?:add\s+a\s+note|none|na|n\/a|upi|payment)$/i.test(cleaned)) {
+        return cleaned;
+      }
+    }
+  }
+
+  // Quoted note line (common in GPay/Paytm payment confirmation bubbles)
+  const quoted = text.match(/(?:^|\n)\s*["“]([^"”\n]{2,100})["”]\s*(?:\n|$)/);
+  if (quoted && quoted[1]) {
+    const cleaned = quoted[1].trim();
+    if (cleaned.length >= 2) return cleaned;
+  }
+
+  return null;
+}
+
+/**
  * Suggests a category matching the user's configured categories if possible.
  */
-export function suggestCategory(text, merchant, availableCategories = []) {
-  const searchSpace = `${merchant || ''} ${text || ''}`;
+export function suggestCategory(text, merchant, availableCategories = [], note = '') {
+  const searchSpace = `${merchant || ''} ${note || ''} ${text || ''}`;
   let matchedName = null;
 
   for (const rule of CATEGORY_RULES) {
@@ -346,7 +380,9 @@ export function extractSharedExpense(payload = {}, availableCategories = []) {
       sourceType,
       hasContent: false,
       amount: null,
+      amountCandidates: [],
       merchant: null,
+      note: null,
       date: null,
       time: null,
       paymentMode: null,
@@ -360,6 +396,7 @@ export function extractSharedExpense(payload = {}, availableCategories = []) {
       detectedFields: {
         amount: false,
         merchant: false,
+        note: false,
         date: false,
         paymentMode: false,
         referenceId: false,
@@ -370,18 +407,21 @@ export function extractSharedExpense(payload = {}, availableCategories = []) {
   }
 
   const { status, isExpenseCandidate, statusWarning } = detectPaymentStatus(rawText);
-  const amount = extractAmount(rawText);
+  const { amount, candidates: amountCandidates } = extractAmountDetails(rawText);
   const merchant = extractMerchant(rawText);
+  const note = extractNote(rawText);
   const { date, time } = extractDateTime(rawText);
   const paymentMode = extractPaymentMode(rawText);
   const referenceId = extractReferenceId(rawText);
-  const suggestedCategory = suggestCategory(rawText, merchant, availableCategories);
+  const suggestedCategory = suggestCategory(rawText, merchant, availableCategories, note);
 
   return {
     sourceType,
     hasContent: true,
     amount,
+    amountCandidates,
     merchant,
+    note,
     date,
     time,
     paymentMode,
@@ -393,6 +433,7 @@ export function extractSharedExpense(payload = {}, availableCategories = []) {
     detectedFields: {
       amount: amount !== null,
       merchant: Boolean(merchant),
+      note: Boolean(note),
       date: Boolean(date),
       paymentMode: Boolean(paymentMode),
       referenceId: Boolean(referenceId),
@@ -406,6 +447,8 @@ export default {
   extractSharedExpense,
   detectPaymentStatus,
   extractAmount,
+  extractAmountDetails,
+  extractNote,
   extractReferenceId,
   extractMerchant,
   extractDateTime,

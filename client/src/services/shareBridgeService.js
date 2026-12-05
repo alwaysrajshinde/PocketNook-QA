@@ -10,7 +10,9 @@
  */
 
 let pendingQueue = [];
+let processingShare = null;
 const listeners = new Set();
+const processingListeners = new Set();
 let bridgeInitialized = false;
 
 function getNativeShareTarget() {
@@ -37,10 +39,26 @@ export function getPendingShareQueue() {
   return [...pendingQueue];
 }
 
+function notifyProcessing() {
+  processingListeners.forEach((fn) => {
+    try {
+      fn(processingShare);
+    } catch {
+      // Ignore subscriber errors
+    }
+  });
+}
+
 export function subscribeShareQueue(listener) {
   listeners.add(listener);
   listener([...pendingQueue]);
   return () => listeners.delete(listener);
+}
+
+export function subscribeShareProcessing(listener) {
+  processingListeners.add(listener);
+  listener(processingShare);
+  return () => processingListeners.delete(listener);
 }
 
 export function enqueueSharePayload(payload) {
@@ -64,6 +82,10 @@ export function enqueueSharePayload(payload) {
       receivedAt: payload.receivedAt || Date.now()
     }
   ];
+  if (processingShare && processingShare.shareId === shareId) {
+    processingShare = null;
+    notifyProcessing();
+  }
   notify();
   return true;
 }
@@ -92,7 +114,13 @@ export async function initializeShareBridge() {
   if (!bridgeInitialized && typeof native.addListener === 'function') {
     bridgeInitialized = true;
     try {
+      await native.addListener('shareProcessing', (info) => {
+        processingShare = info || { type: 'image' };
+        notifyProcessing();
+      });
       await native.addListener('shareReceived', (payload) => {
+        processingShare = null;
+        notifyProcessing();
         enqueueSharePayload(payload);
       });
     } catch {
@@ -114,6 +142,7 @@ export async function initializeShareBridge() {
 export default {
   getPendingShareQueue,
   subscribeShareQueue,
+  subscribeShareProcessing,
   enqueueSharePayload,
   completeCurrentShare,
   initializeShareBridge

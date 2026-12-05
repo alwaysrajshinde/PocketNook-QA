@@ -44,6 +44,7 @@ export default function ShareToExpenseModal({
 
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
+  const [note, setNote] = useState('');
   const [category, setCategory] = useState('');
   const [paymentMode, setPaymentMode] = useState('UPI');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -56,6 +57,7 @@ export default function ShareToExpenseModal({
     if (!isOpen || !extraction) return;
     setAmount(extraction.amount !== null ? String(extraction.amount) : '');
     setDescription(extraction.merchant || '');
+    setNote(extraction.note || '');
     setCategory(extraction.suggestedCategory || '');
     setPaymentMode(extraction.paymentMode || 'UPI');
     setDate(extraction.date || new Date().toISOString().slice(0, 10));
@@ -108,12 +110,20 @@ export default function ShareToExpenseModal({
     setSaving(true);
     setValidationError('');
     try {
-      const notesParts = ['Added via Share to Expense'];
+      const cleanDesc = description.trim();
+      const cleanNote = note.trim();
+      const finalDescription = cleanNote && !cleanDesc.toLowerCase().includes(cleanNote.toLowerCase())
+        ? `${cleanDesc} — ${cleanNote}`
+        : cleanDesc;
+
+      const notesParts = [];
+      if (cleanNote) notesParts.push(cleanNote);
+      notesParts.push('Added via Share to Expense');
       if (referenceId.trim()) notesParts.push(`Ref: ${referenceId.trim()}`);
 
       await onSave({
         amount: numericAmount,
-        description: description.trim(),
+        description: finalDescription,
         category,
         payment_mode: paymentMode,
         date,
@@ -217,12 +227,31 @@ export default function ShareToExpenseModal({
             placeholder="Enter amount"
             className="w-full text-2xl font-extrabold bg-transparent text-slate-900 dark:text-white outline-none"
           />
+          {Array.isArray(extraction.amountCandidates) && extraction.amountCandidates.length > 1 && (
+            <div className="flex items-center gap-1.5 flex-wrap pt-1">
+              <span className="text-[10px] text-slate-400 font-medium">Detected values:</span>
+              {extraction.amountCandidates.map((cand) => (
+                <button
+                  key={cand}
+                  type="button"
+                  onClick={() => setAmount(String(cand))}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border cursor-pointer transition-colors ${
+                    parseFloat(amount) === cand
+                      ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
+                      : 'bg-slate-100 dark:bg-white/10 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {currency}{cand}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Merchant / Description */}
         <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-[#111B2E]/90 border border-slate-200/70 dark:border-white/10 space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">Merchant / Description</label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">Merchant / Recipient</label>
             <FieldBadge detected={detected.merchant} />
           </div>
           <input
@@ -231,6 +260,25 @@ export default function ShareToExpenseModal({
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g., Swiggy, Uber, Store name"
             className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-900 dark:text-white"
+          />
+        </div>
+
+        {/* Payment Note (if user added a note during payment) */}
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-[#111B2E]/90 border border-slate-200/70 dark:border-white/10 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-200">Payment Note</label>
+            {detected.note ? (
+              <FieldBadge detected={true} />
+            ) : (
+              <span className="text-[10px] font-medium text-slate-400">Optional</span>
+            )}
+          </div>
+          <input
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="e.g., Dinner, Auto fare, Rent"
+            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
           />
         </div>
 

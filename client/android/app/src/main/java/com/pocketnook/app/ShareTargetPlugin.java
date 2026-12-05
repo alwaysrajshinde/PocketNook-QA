@@ -2,7 +2,6 @@ package com.pocketnook.app;
 
 import android.content.ContentResolver;
 import android.content.Intent;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -37,8 +36,8 @@ public class ShareTargetPlugin extends Plugin {
 
     private static final long MAX_IMAGE_BYTES = 10L * 1024L * 1024L; // 10 MB safety cap
     private static final int MAX_TEXT_CHARS = 6000;
-    private static final int MAX_OCR_DIM = 1400;
-    private static final int MAX_PREVIEW_DIM = 480;
+    private static final int MAX_OCR_DIM = 1024;
+    private static final int MAX_PREVIEW_DIM = 280;
 
     private final List<JSObject> pendingShares = Collections.synchronizedList(new ArrayList<>());
     private TextRecognizer textRecognizer;
@@ -112,34 +111,36 @@ public class ShareTargetPlugin extends Plugin {
     }
 
     private void processSharedImageAsync(Uri uri, String mimeType, boolean emitToJs) {
+        final String shareId = "share_" + UUID.randomUUID().toString();
+        if (emitToJs) {
+            JSObject processing = new JSObject();
+            processing.put("shareId", shareId);
+            processing.put("type", "image");
+            notifyListeners("shareProcessing", processing);
+        }
+
         new Thread(() -> {
             JSObject payload = new JSObject();
-            payload.put("shareId", "share_" + UUID.randomUUID().toString());
+            payload.put("shareId", shareId);
             payload.put("type", "image");
             payload.put("mimeType", mimeType);
             payload.put("receivedAt", System.currentTimeMillis());
 
             Bitmap ocrBitmap = null;
-            Bitmap previewBitmap = null;
             try {
                 ContentResolver resolver = getContext().getContentResolver();
-                if (!isImageSizeAcceptable(resolver, uri)) {
+                byte[] imageBytes = readBoundedBytes(resolver, uri);
+                if (imageBytes == null || imageBytes.length == 0) {
                     payload.put("ocrText", "");
                     enqueuePayload(payload, emitToJs);
                     return;
                 }
 
-                ocrBitmap = decodeSampledBitmap(resolver, uri, MAX_OCR_DIM);
+                ocrBitmap = decodeSampledBitmapFromBytes(imageBytes, MAX_OCR_DIM);
                 if (ocrBitmap == null) {
                     payload.put("ocrText", "");
                     enqueuePayload(payload, emitToJs);
                     return;
-                }
-
-                previewBitmap = scaleBitmap(ocrBitmap, MAX_PREVIEW_DIM);
-                String previewDataUrl = bitmapToDataUrl(previewBitmap);
-                if (previewDataUrl != null) {
-                    payload.put("previewDataUrl", previewDataUrl);
                 }
 
                 InputImage inputImage = InputImage.fromBitmap(ocrBitmap, 0);
@@ -157,6 +158,10 @@ public class ShareTargetPlugin extends Plugin {
                             recognized = recognized.substring(0, MAX_TEXT_CHARS);
                         }
                         payload.put("ocrText", recognized);
+                        String preview = createLightweightPreview(bitmapToRecycle);
+                        if (preview != null) {
+                            payload.put("previewDataUrl", preview);
+                        }
                         bitmapToRecycle.recycle();
                         enqueuePayload(payload, emitToJs);
                     })
@@ -172,31 +177,34 @@ public class ShareTargetPlugin extends Plugin {
                 if (ocrBitmap != null && !ocrBitmap.isRecycled()) {
                     ocrBitmap.recycle();
                 }
-                if (previewBitmap != null && !previewBitmap.isRecycled()) {
-                    previewBitmap.recycle();
-                }
             }
         }).start();
     }
 
-    private boolean isImageSizeAcceptable(ContentResolver resolver, Uri uri) {
-        try (AssetFileDescriptor afd = resolver.openAssetFileDescriptor(uri, "r")) {
-            if (afd != null && afd.getLength() > MAX_IMAGE_BYTES) {
-                return false;
+    private byte[] readBoundedBytes(ContentResolver resolver, Uri uri) {
+        try (InputStream is = resolver.openInputStream(uri);
+             ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+            if (is == null) return null;
+            byte[] chunk = new byte[16384];
+            long total = 0;
+            int read;
+            while ((read = is.read(chunk)) != -1) {
+                total += read;
+                if (total > MAX_IMAGE_BYTES) {
+                    return null;
+                }
+                buffer.write(chunk, 0, read);
             }
-        } catch (Exception ignored) {
-            // Some content providers report unknown length (-1); enforce during decode
+            return buffer.toByteArray();
+        } catch (Exception e) {
+            return null;
         }
-        return true;
     }
 
-    private Bitmap decodeSampledBitmap(ContentResolver resolver, Uri uri, int maxDim) throws Exception {
+    private Bitmap decodeSampledBitmapFromBytes(byte[] bytes, int maxDim) {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
-        try (InputStream is = resolver.openInputStream(uri)) {
-            if (is == null) return null;
-            BitmapFactory.decodeStream(is, null, bounds);
-        }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
 
         int sampleSize = 1;
         int w = bounds.outWidth;
@@ -207,27 +215,29 @@ public class ShareTargetPlugin extends Plugin {
 
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = sampleSize;
-        try (InputStream is = resolver.openInputStream(uri)) {
-            if (is == null) return null;
-            return BitmapFactory.decodeStream(is, null, opts);
-        }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
     }
 
-    private Bitmap scaleBitmap(Bitmap src, int maxDim) {
-        int w = src.getWidth();
-        int h = src.getHeight();
-        if (w <= maxDim && h <= maxDim) return src;
-        float ratio = Math.min((float) maxDim / w, (float) maxDim / h);
-        return Bitmap.createScaledBitmap(src, Math.round(w * ratio), Math.round(h * ratio), true);
-    }
-
-    private String bitmapToDataUrl(Bitmap bmp) {
+    private String createLightweightPreview(Bitmap src) {
+        if (src == null || src.isRecycled()) return null;
+        Bitmap scaled = null;
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            bmp.compress(Bitmap.CompressFormat.JPEG, 75, baos);
-            String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
-            return "data:image/jpeg;base64," + b64;
+            int w = src.getWidth();
+            int h = src.getHeight();
+            Bitmap target = src;
+            if (w > MAX_PREVIEW_DIM || h > MAX_PREVIEW_DIM) {
+                float ratio = Math.min((float) MAX_PREVIEW_DIM / w, (float) MAX_PREVIEW_DIM / h);
+                scaled = Bitmap.createScaledBitmap(src, Math.round(w * ratio), Math.round(h * ratio), true);
+                target = scaled;
+            }
+            target.compress(Bitmap.CompressFormat.JPEG, 55, baos);
+            return "data:image/jpeg;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
         } catch (Exception e) {
             return null;
+        } finally {
+            if (scaled != null && scaled != src && !scaled.isRecycled()) {
+                scaled.recycle();
+            }
         }
     }
 

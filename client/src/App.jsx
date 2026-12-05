@@ -8,6 +8,7 @@ import Transactions from './pages/Transactions';
 import Settings from './pages/Settings';
 import AddExpenseModal from './components/AddExpenseModal';
 import BudgetModal from './components/BudgetModal';
+import ExpenseAddedCelebration from './components/ExpenseAddedCelebration';
 const Reports = lazy(() => import('./pages/Reports'));
 const SpeedChipsModal = lazy(() => import('./components/SpeedChipsModal'));
 const NotificationsModal = lazy(() => import('./components/NotificationsModal'));
@@ -658,11 +659,14 @@ function MainApp() {
           id: Date.now(),
           amount: data.amount,
           description: data.description || data.category || 'Expense',
-          category: data.category || ''
+          category: data.category || '',
+          paymentMode: data.payment_mode || data.payment_method || '',
+          budget: parseFloat(dashboardData?.budget || settings?.monthly_budget || 0),
+          previousSpent: parseFloat(dashboardData?.total_spent || 0)
         });
         celebrationTimerRef.current = setTimeout(() => {
           setExpenseCelebration(null);
-        }, 1600);
+        }, 2300);
       }
     } catch (err) {
       console.warn('Direct API save error, retained in sync queue:', err);
@@ -1541,34 +1545,15 @@ function MainApp() {
       />
       </Suspense>
 
-      {/* Cool Non-Blocking Celebration Overlay when adding a new expense */}
-      {expenseCelebration && (
-        <div
-          key={expenseCelebration.id}
-          data-testid="expense-added-celebration"
-          className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center p-4"
-        >
-          <div className="relative animate-expense-pop flex flex-col items-center gap-2 px-6 py-4 rounded-3xl bg-[#0B1220]/92 dark:bg-[#111B2E]/95 text-white shadow-2xl border border-emerald-400/40 backdrop-blur-md">
-            <span className="absolute inset-0 rounded-3xl border-2 border-emerald-400/50 animate-ring-expand" />
-            <span className="absolute w-2 h-2 rounded-full bg-emerald-400 animate-particle-burst" style={{ '--tx': '-58px', '--ty': '-46px' }} />
-            <span className="absolute w-2 h-2 rounded-full bg-sky-400 animate-particle-burst" style={{ '--tx': '60px', '--ty': '-44px' }} />
-            <span className="absolute w-2 h-2 rounded-full bg-amber-400 animate-particle-burst" style={{ '--tx': '-52px', '--ty': '42px' }} />
-            <span className="absolute w-2 h-2 rounded-full bg-pink-400 animate-particle-burst" style={{ '--tx': '54px', '--ty': '44px' }} />
-            <div className="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
-              <ShieldCheck size={24} />
-            </div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-              Expense Saved
-            </div>
-            <div className="text-xl font-black text-white">
-              {formatCurrency(expenseCelebration.amount)}
-            </div>
-            <div className="text-[11px] text-slate-300 max-w-[200px] truncate">
-              {expenseCelebration.description}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Senior-grade Celebration Overlay when adding a new expense */}
+      <ExpenseAddedCelebration
+        celebration={expenseCelebration}
+        formatCurrency={formatCurrency}
+        onDismiss={() => {
+          if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
+          setExpenseCelebration(null);
+        }}
+      />
     </div>
   );
 }

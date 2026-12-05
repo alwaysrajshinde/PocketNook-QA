@@ -123,7 +123,9 @@ export function detectPaymentStatus(text) {
   return { status: 'unknown', isExpenseCandidate: true, statusWarning: null };
 }
 
-const PROMO_OR_NOISE_LINE = /(?:cashback|reward|scratch|win\s+up|upto|earn|offer|coupon|discount|avl\.?\s*bal|available\s*balance|clear\s*bal|current\s*balance|a\/c|acct|xx|\*{2,}|utr|rrn|upi\s*ref|ref\s*(?:no|id)|txn\s*id|transaction\s*id|order\s*id|upi\s*id|@|\+\s*91|\b20\d{2}\b)/i;
+const PROMO_OR_NOISE_LINE = /(?:cashback|reward|scratch|win\s+up|upto|earn|offer|coupon|discount|avl\.?\s*bal|available\s*balance|clear\s*bal|current\s*balance|a\/c|acct|xx|\*{2,}|utr|rrn|upi\s*ref|ref\s*(?:no|id)|txn\s*id|transaction\s*id|order\s*id|upi\s*id|@|\+\s*91|\b20\d{2}\b|battery|%\s*$)/i;
+const PREV_LINE_NOISE_LABEL = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|account|bank|from|mobile|phone|\+91)/i;
+const PREV_LINE_PAYMENT_CUE = /(?:paid\s+to|sent\s+to|payment\s+(?:to|successful|completed)|completed|paid\s+successfully|you\s+paid|money\s+sent)/i;
 
 /**
  * Scores and extracts transaction amount + plausible alternatives across
@@ -146,9 +148,14 @@ export function extractAmountDetails(text) {
   };
 
   lines.forEach((line, idx) => {
-    const isNoise = PROMO_OR_NOISE_LINE.test(line);
-    const upperHalfBonus = idx / totalLines <= 0.6 ? 20 : 0;
+    const prevLine = idx > 0 ? lines[idx - 1] : '';
+    const isNoise = PROMO_OR_NOISE_LINE.test(line) || PREV_LINE_NOISE_LABEL.test(prevLine);
+    const upperHalfBonus = idx / totalLines <= 0.65 ? 20 : 0;
+    const paymentCueBonus = PREV_LINE_PAYMENT_CUE.test(prevLine) ? 35 : 0;
     const basePenalty = isNoise ? -120 : 0;
+
+    // Skip status-bar battery/time/signal numbers on the very first line
+    if (idx === 0 && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
     // 1. Explicit action or currency symbol on this line
     const actionCurrRegex = /(?:paid|debited(?:\s+by)?|spent|sent|amount|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\b/gi;
@@ -160,7 +167,7 @@ export function extractAmountDetails(text) {
       if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
         const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
-        addCandidate(val, (hasCurr ? 60 : 40) + upperHalfBonus + basePenalty);
+        addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + basePenalty);
       }
     }
 
@@ -171,8 +178,19 @@ export function extractAmountDetails(text) {
         const val = parseAmountNumber(standalone[1]);
         const hasDecimal = /\.\d/.test(standalone[1]);
         const looksLikeYear = !hasDecimal && val >= 2015 && val <= 2035;
-        if (val !== null && !looksLikeYear && (hasDecimal || val < 200000)) {
-          addCandidate(val, 45 + upperHalfBonus);
+        // Skip split 5-digit phone half (e.g., "98765" or "43210") when not decimal
+        const looksLikePhoneHalf = !hasDecimal && /^\d{5}$/.test(standalone[1]) && /\+?\s*91|\b[6-9]\d{4}\b/.test(prevLine);
+        if (val !== null && !looksLikeYear && !looksLikePhoneHalf && (hasDecimal || val < 200000)) {
+          addCandidate(val, 45 + upperHalfBonus + paymentCueBonus);
+
+          // If ML Kit misread '₹' as leading '2' or '7' on a standalone integer (e.g. ₹50 -> 250),
+          // offer the stripped value as a secondary 1-tap candidate chip
+          if (!hasDecimal && /^[27]\d{2,4}$/.test(standalone[1]) && !/[₹¥?FtRr]/.test(line)) {
+            const stripped = parseAmountNumber(standalone[1].slice(1));
+            if (stripped !== null && stripped > 0) {
+              addCandidate(stripped, 25 + upperHalfBonus);
+            }
+          }
         }
       }
     }

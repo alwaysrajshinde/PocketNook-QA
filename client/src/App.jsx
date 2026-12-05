@@ -209,6 +209,7 @@ function MainApp() {
     user?.emailVerified ||
     user?.isGoogleUser ||
     cleanUserEmail === 'raaajshinde@gmail.com' ||
+    (import.meta.env.VITE_IS_QA === 'true' && cleanUserEmail === 'rajmailtemp@gmail.com') ||
     (cleanUserEmail && typeof window !== 'undefined' && localStorage.getItem(`et_email_verified_${cleanUserEmail}`) === 'true')
   );
 
@@ -225,6 +226,7 @@ function MainApp() {
       if (clean) localStorage.setItem(`et_dismiss_verify_banner_${clean}`, 'true');
       sessionStorage.setItem('et_dismiss_verify_banner', 'true');
     }
+    api.updateSettings({ email_verify_dismissed: 'true' }).catch(() => {});
   };
 
   const [settings, setSettings] = useState({
@@ -486,16 +488,30 @@ function MainApp() {
         ai_data_consent: sett.ai_data_consent === 'true' ? 'true' : 'false'
       };
       setSettings(updatedSettings);
+      if (sett.email_verify_dismissed === 'true') {
+        setDismissedEmailBanner(true);
+      }
 
-      // First-time onboarding tour check for new accounts
+      // First-time onboarding tour check for genuinely new accounts only
       const tourKey = 'et_tour_completed_' + (user?.uid || user?.email || 'guest');
       const alreadySeen = localStorage.getItem(tourKey) === 'true' ||
         (user?.email && localStorage.getItem('et_tour_completed_' + user.email) === 'true') ||
-        localStorage.getItem('et_tour_completed_all') === 'true';
+        localStorage.getItem('et_tour_completed_all') === 'true' ||
+        sett.onboarding_completed === 'true';
       const budgetZero = (parseFloat(updatedSettings.monthly_budget) || 0) === 0;
 
-      if (!isRaj && !alreadySeen && (budgetZero || !sett.onboarding_completed)) {
-        setIsOnboardingTourOpen(true);
+      if (!isRaj && !alreadySeen) {
+        let hasExistingHistory = api.getLocalTransactions().length > 0;
+        if (!hasExistingHistory) {
+          const remoteCheck = await api.getTransactions({ limit: 1 }).catch(() => []);
+          hasExistingHistory = Array.isArray(remoteCheck) && remoteCheck.length > 0;
+        }
+        if (hasExistingHistory) {
+          localStorage.setItem(tourKey, 'true');
+          api.updateSettings({ onboarding_completed: 'true' }).catch(() => {});
+        } else if (budgetZero || !sett.onboarding_completed) {
+          setIsOnboardingTourOpen(true);
+        }
       }
     } catch (err) {
       console.error('Error loading initial data:', err);
@@ -1266,12 +1282,14 @@ function MainApp() {
           setIsOnboardingTourOpen(false);
           const tourKey = 'et_tour_completed_' + (user?.uid || user?.email || 'guest');
           localStorage.setItem(tourKey, 'true');
+          api.updateSettings({ onboarding_completed: 'true' }).catch(() => {});
         }}
         onSaveBudget={async (numericBudget) => {
           await api.updateBudget(selectedMonth, numericBudget);
           setSettings(prev => ({ ...prev, monthly_budget: String(numericBudget) }));
           const tourKey = 'et_tour_completed_' + (user?.uid || user?.email || 'guest');
           localStorage.setItem(tourKey, 'true');
+          api.updateSettings({ onboarding_completed: 'true' }).catch(() => {});
           loadMonthData(selectedMonth);
           showToast(`Monthly budget set to ${formatCurrency(numericBudget)}!`, 'success');
         }}

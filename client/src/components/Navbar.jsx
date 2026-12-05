@@ -1,8 +1,8 @@
 import React from 'react';
-import { Home, ReceiptText, Plus, BarChart2, User } from 'lucide-react';
+import { Home, ReceiptText, Plus, BarChart2, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
+export default function Navbar({ activeTab, onTabChange, onOpenAddExpense, onOpenAskAi, isAiOpen = false }) {
   const { t } = useLanguage();
 
   const items = [
@@ -10,7 +10,7 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
     { id: 'transactions', label: t('transactions', 'Transactions'), icon: ReceiptText },
     { id: 'add', label: t('add', 'Add'), icon: Plus, isAction: true },
     { id: 'reports', label: t('reports', 'Insights'), icon: BarChart2 },
-    { id: 'settings', label: t('account', 'Account'), icon: User }
+    { id: 'ask-ai', label: t('askAi', 'Ask AI'), icon: Sparkles, isAi: true }
   ];
 
   return (
@@ -33,6 +33,26 @@ export default function Navbar({ activeTab, onTabChange, onOpenAddExpense }) {
                 className="w-11 h-11 rounded-full bg-[#1D72B8] hover:bg-[#19629E] text-white flex items-center justify-center shadow-md shadow-blue-900/40 active:scale-90 transition-all cursor-pointer"
               >
                 <Icon size={21} strokeWidth={2.5} />
+              </button>
+            );
+          }
+
+          if (item.isAi) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => (onOpenAskAi ? onOpenAskAi() : onTabChange(item.id))}
+                data-testid="navbar-ask-ai"
+                aria-label={item.label}
+                title={item.label}
+                className={`relative h-11 px-3.5 rounded-full flex items-center justify-center gap-1.5 font-extrabold text-[11px] tracking-tight text-white bg-gradient-to-tr from-[#1D72B8] via-[#38BDF8] to-[#6366F1] shadow-md shadow-sky-500/35 ring-1 ring-white/25 hover:brightness-110 active:scale-90 transition-all cursor-pointer ${
+                  isAiOpen ? 'ring-2 ring-white scale-105' : ''
+                }`}
+              >
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0B1220] dark:border-white animate-pulse" />
+                <Icon size={15} strokeWidth={2.4} className="shrink-0" />
+                <span>AI</span>
               </button>
             );
           }

@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { recordBackupCompleted } from './notificationService';
 
 /**
  * Universal Client-Side Export Service for GitHub Pages
@@ -33,6 +34,7 @@ export function exportTransactionsToExcel(transactions = [], filename = 'Daily_E
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Transactions');
 
   XLSX.writeFile(workbook, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
+  recordBackupCompleted();
 }
 
 export function exportTransactionsToCsv(transactions = [], filename = 'Daily_Expenses_Export.csv') {
@@ -58,6 +60,7 @@ export function exportTransactionsToCsv(transactions = [], filename = 'Daily_Exp
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+  recordBackupCompleted();
 }
 
 export function exportDataToJson(data, filename = 'expense_tracker_backup.json') {
@@ -71,4 +74,5 @@ export function exportDataToJson(data, filename = 'expense_tracker_backup.json')
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+  recordBackupCompleted();
 }

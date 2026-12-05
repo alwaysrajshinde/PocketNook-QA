@@ -2,10 +2,12 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, CopyCheck
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
+import { getLocalTransactions } from '../services/api';
+import { detectDuplicateExpense } from '../services/shareDuplicateService';
 
 export default function AddExpenseModal({
   isOpen,
@@ -15,6 +17,7 @@ export default function AddExpenseModal({
   editingTransaction = null,
   currency = '₹',
   initialDate = new Date().toISOString().slice(0, 10),
+  initialPrefill = null,
   onSaveAnotherSuccess
 }) {
   const { t } = useLanguage();
@@ -28,6 +31,7 @@ export default function AddExpenseModal({
   const [description, setDescription] = useState(editingTransaction ? (editingTransaction.description || '') : '');
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showCatSearch, setShowCatSearch] = useState(false);
+  const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
@@ -42,6 +46,13 @@ export default function AddExpenseModal({
       setPaymentMode(editingTransaction.payment_mode || 'UPI');
       setDate(editingTransaction.date || initialDate);
       setDescription(editingTransaction.description || '');
+    } else if (initialPrefill) {
+      setIsRefund(Boolean(initialPrefill.is_refund));
+      setAmount(initialPrefill.amount ? String(initialPrefill.amount) : '');
+      setCategory(initialPrefill.category || 'Food');
+      setPaymentMode(initialPrefill.payment_mode || initialPrefill.paymentMode || 'UPI');
+      setDate(initialPrefill.date || initialDate);
+      setDescription(initialPrefill.description || initialPrefill.label || '');
     } else {
       setIsRefund(false);
       setAmount('');
@@ -53,8 +64,9 @@ export default function AddExpenseModal({
     setSearchCat('');
     setShowAllCategories(false);
     setShowCatSearch(false);
+    setDuplicateConfirmed(false);
     setError('');
-  }, [isOpen, editingTransaction, initialDate]);
+  }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -70,33 +82,60 @@ export default function AddExpenseModal({
   }, [categories]);
 
   const quickCategories = useMemo(() => {
-    if (!activeCategories || activeCategories.length === 0) {
-      return [
-        { name: 'Food', icon: 'Utensils', color: '#1D72B8' },
-        { name: 'Groceries', icon: 'ShoppingBasket', color: '#10B981' },
-        { name: 'Transportation', icon: 'Car', color: '#F59E0B' },
-        { name: 'Shopping', icon: 'ShoppingBag', color: '#EC4899' },
-        { name: 'Bills', icon: 'Lightbulb', color: '#3B82F6' },
-        { name: 'Entertainment', icon: 'Film', color: '#8B5CF6' },
-        { name: 'Health', icon: 'HeartPulse', color: '#EF4444' },
-        { name: 'Other', icon: 'MoreHorizontal', color: '#64748B' }
-      ];
-    }
-    const quick = activeCategories.filter((c) => Boolean(c.is_quick));
-    const base = quick.length >= 4 ? quick : activeCategories;
-    const hasSelected = base.some((c) => c.name === category);
-    if (!hasSelected && category) {
-      const selectedObj = activeCategories.find((c) => c.name === category);
-      if (selectedObj) return [selectedObj, ...base.slice(0, 9)];
+    const fallback = [
+      { name: 'Food', icon: 'Utensils', color: '#1D72B8' },
+      { name: 'Groceries', icon: 'ShoppingBasket', color: '#10B981' },
+      { name: 'Transportation', icon: 'Car', color: '#F59E0B' },
+      { name: 'Shopping', icon: 'ShoppingBag', color: '#EC4899' },
+      { name: 'Bills', icon: 'Lightbulb', color: '#3B82F6' },
+      { name: 'Entertainment', icon: 'Film', color: '#8B5CF6' },
+      { name: 'Health', icon: 'HeartPulse', color: '#EF4444' },
+      { name: 'Other', icon: 'MoreHorizontal', color: '#64748B' }
+    ];
+    const source = activeCategories && activeCategories.length > 0 ? activeCategories : fallback;
+    const quick = source.filter((c) => Boolean(c.is_quick));
+    const base = quick.length >= 4 ? quick : source;
+    if (category) {
+      const selectedObj = source.find((c) => c.name === category);
+      if (selectedObj) {
+        const rest = base.filter((c) => c.name !== category);
+        return [selectedObj, ...rest].slice(0, 10);
+      }
     }
     return base.slice(0, 10);
   }, [activeCategories, category]);
 
   const filteredCategories = useMemo(() => {
-    return activeCategories.filter((c) =>
+    const matched = activeCategories.filter((c) =>
       (c.name || '').toLowerCase().includes(searchCat.toLowerCase())
     );
-  }, [activeCategories, searchCat]);
+    if (category && !searchCat.trim()) {
+      const selectedObj = matched.find((c) => c.name === category);
+      if (selectedObj) {
+        return [selectedObj, ...matched.filter((c) => c.name !== category)];
+      }
+    }
+    return matched;
+  }, [activeCategories, searchCat, category]);
+
+  const duplicateWarning = useMemo(() => {
+    if (!isOpen || isRefund) return { isDuplicate: false };
+    const parsedAmt = parseFloat(amount);
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0 || !date || !description.trim()) {
+      return { isDuplicate: false };
+    }
+    const existing = getLocalTransactions().filter(
+      (tx) => !editingTransaction || String(tx.id) !== String(editingTransaction.id)
+    );
+    return detectDuplicateExpense(
+      { amount: parsedAmt, date, merchant: description.trim(), paymentMode },
+      existing
+    );
+  }, [isOpen, isRefund, amount, date, description, paymentMode, editingTransaction]);
+
+  useEffect(() => {
+    setDuplicateConfirmed(false);
+  }, [amount, date, description, paymentMode]);
 
   if (!isOpen) return null;
 
@@ -128,6 +167,10 @@ export default function AddExpenseModal({
     }
     if (!date) {
       setError('Please choose a date');
+      return;
+    }
+    if (duplicateWarning.isDuplicate && !duplicateConfirmed) {
+      setDuplicateConfirmed(true);
       return;
     }
 
@@ -234,6 +277,19 @@ export default function AddExpenseModal({
 
         {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
         <form id="add-expense-form" noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 pb-3 space-y-3">
+          {duplicateWarning.isDuplicate && (
+            <div
+              data-testid="add-expense-duplicate-warning"
+              className="px-3.5 py-2.5 bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-700/50 rounded-2xl text-amber-900 dark:text-amber-200 text-[11px] flex items-start gap-2"
+            >
+              <CopyCheck size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div>
+                <div className="font-bold">Possible Duplicate Expense</div>
+                <p>{duplicateWarning.matchReason} Tap Save again to confirm if intentional.</p>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="px-3.5 py-2 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-2xl text-rose-600 dark:text-rose-300 text-xs font-semibold">
               {error}
@@ -355,58 +411,13 @@ export default function AddExpenseModal({
                 </div>
               )}
 
-              {/* Category Pills (live-filtered when searching, otherwise quick strip) */}
-              <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
-                {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
-                  (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
-                    const isSelected = category === cat.name;
-                    const catColor = cat.color || '#1D72B8';
-                    return (
-                      <button
-                        key={cat.id || cat.name}
-                        type="button"
-                        onClick={() => {
-                          setCategory(cat.name);
-                          if (searchCat) {
-                            setSearchCat('');
-                            setShowCatSearch(false);
-                          }
-                        }}
-                        className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
-                          isSelected
-                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
-                            : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
-                        }`}
-                      >
-                        <span
-                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
-                          style={{
-                            backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15`
-                          }}
-                        >
-                          <CategoryIcon
-                            name={cat.name}
-                            icon={cat.icon}
-                            color={isSelected ? '#FFFFFF' : catColor}
-                            size={13}
-                          />
-                        </span>
-                        <span>{cat.name}</span>
-                      </button>
-                    );
-                  })
-                ) : (
-                  <span className="text-xs text-slate-400 py-1 px-1">
-                    No matching categories
-                  </span>
-                )}
-              </div>
-
-              {showAllCategories && !searchCat.trim() && (
-                <div className="pt-2 border-t border-slate-100 dark:border-white/5 animate-fade-in">
-                  <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto pr-0.5">
+              {/* Category Picker: either complete grid (when More/All is open) or single horizontal slider */}
+              {showAllCategories && !searchCat.trim() ? (
+                <div className="pt-1 animate-fade-in">
+                  <div className="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
                     {filteredCategories.map((c) => {
                       const isSelected = category === c.name;
+                      const catColor = c.color || '#1D72B8';
                       return (
                         <button
                           key={c.id || c.name}
@@ -415,18 +426,69 @@ export default function AddExpenseModal({
                             setCategory(c.name);
                             setShowAllCategories(false);
                           }}
-                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold truncate text-left border cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs font-semibold truncate text-left border cursor-pointer transition-colors ${
                             isSelected
-                              ? 'border-[#1D72B8] bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
-                              : 'border-slate-200/80 dark:border-white/10 hover:border-slate-300 text-slate-700 dark:text-slate-300'
+                              ? 'border-[#1D72B8] bg-[#1D72B8] text-white shadow-xs'
+                              : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8]/50 text-slate-700 dark:text-slate-200'
                           }`}
                         >
-                          <CategoryIcon name={c.name} icon={c.icon} color={c.color || '#1D72B8'} size={13} />
+                          <span
+                            className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{ backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15` }}
+                          >
+                            <CategoryIcon name={c.name} icon={c.icon} color={isSelected ? '#FFFFFF' : catColor} size={12} />
+                          </span>
                           <span className="truncate">{c.name}</span>
                         </button>
                       );
                     })}
                   </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+                  {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
+                    (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
+                      const isSelected = category === cat.name;
+                      const catColor = cat.color || '#1D72B8';
+                      return (
+                        <button
+                          key={cat.id || cat.name}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat.name);
+                            if (searchCat) {
+                              setSearchCat('');
+                              setShowCatSearch(false);
+                            }
+                          }}
+                          className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
+                            isSelected
+                              ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                              : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
+                          }`}
+                        >
+                          <span
+                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                            style={{
+                              backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : `${catColor}15`
+                            }}
+                          >
+                            <CategoryIcon
+                              name={cat.name}
+                              icon={cat.icon}
+                              color={isSelected ? '#FFFFFF' : catColor}
+                              size={13}
+                            />
+                          </span>
+                          <span>{cat.name}</span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <span className="text-xs text-slate-400 py-1 px-1">
+                      No matching categories
+                    </span>
+                  )}
                 </div>
               )}
             </div>

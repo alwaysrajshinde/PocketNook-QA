@@ -18,6 +18,12 @@
   --app-font-scale: 1;
   --app-font-size-num: 16;
 
+  /* Dynamic Safe Area Insets (Native Android Edge-to-Edge SystemBars + Mobile PWA) */
+  --pn-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --pn-safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --pn-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --pn-safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+
   /* Centralized Motion Tokens (100% Offline-First) */
   --motion-duration-fast: 140ms;
   --motion-duration-standard: 220ms;
@@ -57,13 +63,26 @@ html.dark, html.theme-dark {
   --accent-purple: #3b82f6;
 }
 
-/* Safe Area Insets for Mobile PWA */
+/* Safe Area Insets for Native Android Edge-to-Edge & Mobile PWA */
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 12px));
+  padding-bottom: max(0.5rem, var(--pn-safe-bottom, 0px));
 }
 
 .pt-safe {
-  padding-top: max(0.75rem, env(safe-area-inset-top, 12px));
+  padding-top: var(--pn-safe-top, 0px);
+}
+
+.pt-safe-header {
+  padding-top: calc(0.875rem + var(--pn-safe-top, 0px));
+}
+
+.pb-safe-main {
+  padding-bottom: calc(6.5rem + var(--pn-safe-bottom, 0px));
+}
+
+.modal-safe-overlay {
+  padding-top: max(0.75rem, var(--pn-safe-top, 0px));
+  padding-bottom: max(0.75rem, var(--pn-safe-bottom, 0px));
 }
 
 /* Polished styling for native select dropdowns and options across light & dark themes */
@@ -518,6 +537,103 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
 
 .aura-orb-secondary {
   animation: auraDrift 10s ease-in-out infinite;
+}
+
+/* 11.6 Expense Added Celebration Animation */
+@keyframes expensePopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ringExpand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes particleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -36px)) rotate(var(--rot, 45deg)) scale(0.35);
+  }
+}
+
+@keyframes svgCircleDraw {
+  0% {
+    stroke-dasharray: 140;
+    stroke-dashoffset: 140;
+  }
+  100% {
+    stroke-dasharray: 140;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes svgCheckDraw {
+  0%, 30% {
+    stroke-dasharray: 42;
+    stroke-dashoffset: 42;
+  }
+  100% {
+    stroke-dasharray: 42;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-120%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(360%) skewX(-22deg);
+  }
+}
+
+.animate-expense-pop {
+  animation: expensePopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ring-expand {
+  animation: ringExpand 0.85s ease-out forwards;
+}
+
+.animate-particle-burst {
+  animation: particleBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-svg-circle {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: svgCircleDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-svg-check {
+  stroke-dasharray: 42;
+  stroke-dashoffset: 42;
+  animation: svgCheckDraw 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sheen-sweep {
+  animation: sheenSweep 1.1s ease-out 0.15s forwards;
 }
 
 /* 12. Accessibility: Strictly Respect Reduced Motion */

@@ -146,25 +146,31 @@ export default function ShareToExpenseModal({
       data-testid="share-to-expense-modal"
     >
       <div className="fixed inset-0" onClick={onCancel} />
-      <div className="relative w-full sm:max-w-md z-10">
+      <div className="relative w-full sm:max-w-md z-10 mt-6 sm:mt-0">
         {/* Stacked Background Card Deck when multiple transactions are queued */}
         {queueLength > 2 && (
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-2"
-            className="pointer-events-none absolute inset-x-4 -bottom-4 h-16 rounded-3xl bg-white/55 dark:bg-[#111B2E]/60 border border-white/40 dark:border-white/10 shadow-lg scale-[0.92] transition-transform"
-          />
+            className="pointer-events-none absolute inset-x-5 -top-5 h-12 rounded-t-3xl bg-white/60 dark:bg-[#16223A]/75 border border-white/50 dark:border-white/10 shadow-md flex items-start justify-center pt-1.5"
+          >
+            <span className="w-8 h-1 rounded-full bg-slate-300/80 dark:bg-white/20" />
+          </div>
         )}
         {queueLength > 1 && (
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-1"
-            className="pointer-events-none absolute inset-x-2 -bottom-2 h-16 rounded-3xl bg-white/75 dark:bg-[#111B2E]/80 border border-white/50 dark:border-white/15 shadow-xl scale-[0.96] transition-transform"
-          />
+            className="pointer-events-none absolute inset-x-2.5 -top-2.5 h-12 rounded-t-3xl bg-white/80 dark:bg-[#131E34]/90 border border-white/60 dark:border-white/15 shadow-lg flex items-start justify-end pr-5 pt-1"
+          >
+            <span className="text-[9.5px] font-extrabold text-[#1D72B8] dark:text-[#93C5FD]">
+              Next in queue
+            </span>
+          </div>
         )}
         <form
           onSubmit={handleSubmit}
-          className="relative w-full max-h-[88vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/40 dark:border-white/10"
+          className="relative w-full max-h-[86vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/50 dark:border-white/10"
         >
         {/* Header */}
         <div className="flex items-center justify-between">

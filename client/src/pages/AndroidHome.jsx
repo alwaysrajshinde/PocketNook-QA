@@ -55,9 +55,9 @@ export default function AndroidHome({
         category: chip.category || 'Food & Dining',
         payment_mode: chip.paymentMode || 'UPI',
         date: new Date().toISOString().slice(0, 10),
-        is_refund: false
+        is_refund: false,
+        isSpeedChip: true
       });
-      showToast(`Logged ${chip.icon} ${chip.label} ${formatCurrency(chip.amount)}`, 'success');
     } catch (err) {
       showToast(err.message || 'Failed to log expense', 'error');
     } finally {

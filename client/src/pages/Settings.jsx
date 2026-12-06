@@ -414,74 +414,96 @@ export default function Settings({
         Send Test Notification
       </button>
 
-      <div className="space-y-2">
-        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
-          <div className="pr-3">
-            <div className="text-xs font-bold text-slate-900 dark:text-white">System Notifications</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Show alerts in your device notification tray</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">System Tray Alerts</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Android notification bar</div>
           </div>
-          <input
-            type="checkbox"
-            checked={Boolean(notifPrefs.systemEnabled)}
-            onChange={(e) => handleUpdateNotifPref({ systemEnabled: e.target.checked })}
-            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-          />
-        </label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(notifPrefs.systemEnabled)}
+            onClick={() => handleUpdateNotifPref({ systemEnabled: !notifPrefs.systemEnabled })}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+              notifPrefs.systemEnabled ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+            }`}
+          >
+            <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${notifPrefs.systemEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+          </button>
+        </div>
 
-        <div className="p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 space-y-2">
-          <label className="flex items-center justify-between cursor-pointer">
-            <div className="pr-3">
-              <div className="text-xs font-bold text-slate-900 dark:text-white">Daily Expense Reminder</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Daily nudge to log your expenses</div>
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-bold text-slate-900 dark:text-white">80% Budget Warning</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Early overspend alert</div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(notifPrefs.notify80)}
+            onClick={() => handleUpdateNotifPref({ notify80: !notifPrefs.notify80 })}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+              notifPrefs.notify80 ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+            }`}
+          >
+            <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${notifPrefs.notify80 ? 'translate-x-5' : 'translate-x-0'}`} />
+          </button>
+        </div>
+
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2 sm:col-span-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-slate-900 dark:text-white">Daily Expense Check-in</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Gentle evening reminder to review &amp; log today&apos;s spend</div>
             </div>
-            <input
-              type="checkbox"
-              checked={Boolean(notifPrefs.dailyReminder)}
-              onChange={(e) => handleUpdateNotifPref({ dailyReminder: e.target.checked })}
-              className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-            />
-          </label>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(notifPrefs.dailyReminder)}
+              onClick={() => handleUpdateNotifPref({ dailyReminder: !notifPrefs.dailyReminder })}
+              className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                notifPrefs.dailyReminder ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+              }`}
+            >
+              <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${notifPrefs.dailyReminder ? 'translate-x-5' : 'translate-x-0'}`} />
+            </button>
+          </div>
           {notifPrefs.dailyReminder && (
-            <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/50 dark:border-white/5">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                <Clock size={12} /> Reminder time
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/10">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <Clock size={12} className="text-[#1D72B8]" /> Reminder time
               </span>
               <input
                 type="time"
                 value={notifPrefs.dailyReminderTime || '20:00'}
                 onChange={(e) => handleUpdateNotifPref({ dailyReminderTime: e.target.value })}
-                className="px-2 py-1 rounded-lg bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-800 dark:text-slate-200"
               />
             </div>
           )}
         </div>
 
-        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
-          <div className="pr-3">
-            <div className="text-xs font-bold text-slate-900 dark:text-white">80% Spending Alert</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Warn when monthly expenses reach 80% of budget</div>
-          </div>
-          <input
-            type="checkbox"
-            checked={Boolean(notifPrefs.notify80)}
-            onChange={(e) => handleUpdateNotifPref({ notify80: e.target.checked })}
-            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-          />
-        </label>
-
-        <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
-          <div className="pr-3">
+        <div className="p-3.5 rounded-2xl bg-white/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2 sm:col-span-2">
+          <div className="min-w-0">
             <div className="text-xs font-bold text-slate-900 dark:text-white">100% Budget Reached Alert</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Notify immediately when spending touches or exceeds budget</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">Notify immediately when monthly limit is reached</div>
           </div>
-          <input
-            type="checkbox"
-            checked={Boolean(notifPrefs.notify100)}
-            onChange={(e) => handleUpdateNotifPref({ notify100: e.target.checked })}
-            className="w-4 h-4 accent-[#1D72B8] rounded cursor-pointer"
-          />
-        </label>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(notifPrefs.notify100)}
+            onClick={() => handleUpdateNotifPref({ notify100: !notifPrefs.notify100 })}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+              notifPrefs.notify100 ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+            }`}
+          >
+            <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${notifPrefs.notify100 ? 'translate-x-5' : 'translate-x-0'}`} />
+          </button>
+        </div>
+      </div>
 
+      <div className="space-y-2">
         <label className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 cursor-pointer">
           <div className="pr-3">
             <div className="text-xs font-bold text-slate-900 dark:text-white">Weekly Spending Summary</div>
@@ -2183,19 +2205,6 @@ export default function Settings({
           <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
             <button
               type="button"
-              data-testid="mobile-install-pwa-btn"
-              onClick={() => setIsInstallModalOpen(true)}
-              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <Smartphone size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Install App</span>
-              </div>
-              <span className="text-[11px] font-semibold text-[#1D72B8] dark:text-blue-400">PWA</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setActiveModal('help')}
               className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
             >
@@ -2225,7 +2234,7 @@ export default function Settings({
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Info size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">About &amp; What's New</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">About PocketNook</span>
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <span className="text-xs text-slate-400 font-mono">{APP_VERSION}</span>

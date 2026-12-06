@@ -75,7 +75,7 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  What's New in PocketNook
+                  About PocketNook
                 </h3>
                 <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#1D72B8] dark:text-[#60A5FA] text-[10px] font-black tracking-wide">
                   {APP_VERSION}
@@ -88,11 +88,23 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            aria-label="Close"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
           >
             <X size={16} />
           </button>
+        </div>
+
+        {/* Mission & Privacy Summary */}
+        <div className="dark-matte-card rounded-2xl p-4 text-white space-y-1.5 flex-shrink-0">
+          <div className="text-xs font-extrabold text-[#93C5FD] uppercase tracking-wider">
+            Your Private Daily Money Companion
+          </div>
+          <p className="text-xs text-slate-200 leading-relaxed">
+            PocketNook helps you build an effortless daily expense habit — log via 1-tap Speed Chips, Share to Expense from GPay/PhonePe/Paytm/Kotak, or ask the on-device AI Copilot for forecasts, insights, and weekly recaps.
+          </p>
         </div>
 
         {/* Scrollable list */}

@@ -1339,6 +1339,19 @@ export default function WhatsAppChatboxModal({
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
+              type="button"
+              onClick={handleToggleConsentInChat}
+              data-testid="chat-ai-consent-pill"
+              title="Toggle Cloud AI Summary Sharing"
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
+                effectiveAiConsent
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : 'bg-white/90 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10'
+              }`}
+            >
+              Cloud: {effectiveAiConsent ? 'ON' : 'OFF'}
+            </button>
+            <button
               onClick={handleClearChat}
               data-testid="copilot-clear-chat-btn"
               title="Clear Chat History"
@@ -1365,25 +1378,6 @@ export default function WhatsAppChatboxModal({
           aria-live="polite"
           aria-relevant="additions"
         >
-          {/* Compact Privacy & Consent Pill */}
-          <div className="mx-auto max-w-md flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-2xl bg-white/75 dark:bg-[#111B2E]/80 border border-white/60 dark:border-white/10 text-[10.5px] text-slate-600 dark:text-slate-300 font-medium shadow-2xs select-none">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-[#1D72B8] dark:text-[#93C5FD] flex-shrink-0" />
-              <span>On-device privacy masking active</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleToggleConsentInChat}
-              data-testid="chat-ai-consent-pill"
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
-                effectiveAiConsent
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
-              }`}
-            >
-              Cloud AI: {effectiveAiConsent ? 'ON' : 'OFF'}
-            </button>
-          </div>
 
           {messages.map((msg) => {
             const isUser = msg.sender === 'user';

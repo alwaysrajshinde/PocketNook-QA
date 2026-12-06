@@ -213,8 +213,8 @@ export function extractAmountDetails(text, ocrLines = null) {
     // Skip status-bar battery/time/signal numbers on the very first line unless hero font
     if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
-    // 1. Explicit action or currency symbol on this line (supports "Rs.450", "INR 1,500", "₹250", "500/-", "Transfer Amount: 250", "Paid Amount ₹250")
-    const actionCurrRegex = /(?:paid(?:\s+amount)?|transfer\s+amount|txn\s+amount|debited(?:\s+(?:by|for|amount))?|spent|sent|transferred|amount(?:\s*\(?(?:₹|rs\.?|inr)\)?)?|total|rs\.?|inr|₹|¥)\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
+    // 1. Explicit action or currency symbol on this line (supports "-₹60", "-₹3,500", "Rs.450", "INR 1,500", "₹250", "500/-")
+    const actionCurrRegex = /(?:paid(?:\s+amount)?|transfer\s+amount|txn\s+amount|debited(?:\s+(?:by|for|amount))?|spent|sent|transferred|amount(?:\s*\(?(?:₹|rs\.?|inr)\)?)?|total|[-+]?\s*(?:rs\.?|inr|₹|¥))\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
     let m;
     while ((m = actionCurrRegex.exec(line)) !== null) {
       const raw = m[0];
@@ -237,7 +237,7 @@ export function extractAmountDetails(text, ocrLines = null) {
     const isStrictIdPrevLine = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|mobile|phone|\+91)/i.test(prevLine);
     const isStandaloneNoise = isLinePromoNoise || (hasExplicitCurrOnLine ? isStrictIdPrevLine : isPrevNoise) || PROMO_OR_NOISE_LINE.test(line);
     if ((hasPaymentContext || isHeroFont) && !isStandaloneNoise && !/\b(?:am|pm)\b/i.test(line)) {
-      const standalone = line.match(/^(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?]?$/i);
+      const standalone = line.match(/^[-+]?\s*(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?]?$/i);
       if (standalone && standalone[1]) {
         const val = parseAmountNumber(standalone[1]);
         const hasDecimal = /\.\d/.test(standalone[1]);
@@ -266,8 +266,8 @@ export function extractAmount(text, ocrLines = null) {
  */
 export function extractReferenceId(text) {
   const patterns = [
-    /(?:upi\s*ref(?:erence)?(?:\s*(?:no|id|number))?|utr(?:\s*(?:no|id|number))?|rrn)\s*[:.#\- ]*\s*([A-Z0-9]{8,24})\b/i,
-    /(?:google\s*pay\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|txn\s*id|order\s*id|ref(?:erence)?\s*(?:no|id))\s*[:.#\- ]*\s*([A-Z0-9]{8,28})\b/i
+    /(?:upi\s*ref(?:erence)?(?:\s*(?:no|id|number))?|utr(?:\s*(?:no|id|number))?|rrn)\s*[:.#\- ]*\s*([A-Z0-9]{8,42})\b/i,
+    /(?:google\s*pay\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|kotak\s*txn\s*id|transaction\s*id|txn\s*id|order\s*id|ref(?:erence)?\s*(?:no|id))\s*[:.#\- ]*\s*([A-Z0-9]{8,42})\b/i
   ];
 
   for (const regex of patterns) {

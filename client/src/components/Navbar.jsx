@@ -4,15 +4,23 @@ import { useLanguage } from '../context/LanguageContext';
 
 const NAVBAR_INTRO_STORAGE_KEY = 'pocketnook_navbar_intro_seen';
 const NAVBAR_INTRO_DURATION_MS = 3300;
+const RESUME_MIN_BACKGROUND_MS = 10000; // Re-play on app reopen if backgrounded >= 10s
 let introShownThisLoad = false;
+
+function isReducedMotionPreferred() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  } catch {
+    return false;
+  }
+}
 
 function shouldPlayNavbarIntro() {
   if (introShownThisLoad) return false;
   if (typeof window === 'undefined') return false;
+  if (isReducedMotionPreferred()) return false;
   try {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
-      return false;
-    }
     return window.sessionStorage.getItem(NAVBAR_INTRO_STORAGE_KEY) !== 'true';
   } catch {
     return true;
@@ -28,16 +36,20 @@ export default function Navbar({
   introReady = true
 }) {
   const { t } = useLanguage();
-  const [introPending] = useState(() => shouldPlayNavbarIntro());
+  const [introPending, setIntroPending] = useState(() => shouldPlayNavbarIntro());
   const [showBrandIntro, setShowBrandIntro] = useState(false);
+  const [introKey, setIntroKey] = useState(0);
 
+  // 1. Initial launch sequence: plays once after WelcomeGreetingOverlay closes
   useEffect(() => {
     if (!introPending || !introReady) return undefined;
     introShownThisLoad = true;
+    setIntroPending(false);
     try {
       window.sessionStorage.setItem(NAVBAR_INTRO_STORAGE_KEY, 'true');
     } catch {}
 
+    setIntroKey((k) => k + 1);
     setShowBrandIntro(true);
     const timer = setTimeout(() => {
       setShowBrandIntro(false);
@@ -45,6 +57,38 @@ export default function Navbar({
 
     return () => clearTimeout(timer);
   }, [introPending, introReady]);
+
+  // 2. App reopen without closing: replay smoothly when returning from background (>= 10s)
+  useEffect(() => {
+    if (typeof document === 'undefined' || isReducedMotionPreferred()) return undefined;
+    let hiddenAt = null;
+    let resumeTimer = null;
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+        return;
+      }
+      if (document.visibilityState === 'visible' && hiddenAt !== null) {
+        const awayMs = Date.now() - hiddenAt;
+        hiddenAt = null;
+        if (awayMs >= RESUME_MIN_BACKGROUND_MS && introReady) {
+          if (resumeTimer) clearTimeout(resumeTimer);
+          setIntroKey((k) => k + 1);
+          setShowBrandIntro(true);
+          resumeTimer = setTimeout(() => {
+            setShowBrandIntro(false);
+          }, NAVBAR_INTRO_DURATION_MS);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (resumeTimer) clearTimeout(resumeTimer);
+    };
+  }, [introReady]);
 
   const items = [
     { id: 'home', label: t('home', 'Home'), icon: Home },
@@ -62,6 +106,7 @@ export default function Navbar({
       >
         {showBrandIntro && (
           <div
+            key={introKey}
             aria-hidden="true"
             data-testid="navbar-brand-intro"
             className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden"

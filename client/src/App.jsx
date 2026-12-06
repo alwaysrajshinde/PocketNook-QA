@@ -1298,6 +1298,7 @@ function MainApp() {
             onOpenAddExpense={() => openAddModal(null)}
             onOpenAskAi={() => setIsWhatsAppChatOpen(true)}
             isAiOpen={isWhatsAppChatOpen}
+            introReady={!showWelcomeOverlay}
           />
         </div>
       )}

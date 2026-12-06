@@ -838,6 +838,30 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: batchBarSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes navbarBrandRtl {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  76% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+.animate-navbar-brand-rtl {
+  animation: navbarBrandRtl 3.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 .animate-coin-drop {
   animation: coinDropIntoPocket 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

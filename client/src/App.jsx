@@ -124,7 +124,9 @@ function MainApp() {
   const [shareQueue, setShareQueue] = useState([]);
   const [isProcessingShare, setIsProcessingShare] = useState(false);
   const [expenseCelebration, setExpenseCelebration] = useState(null);
+  const [speedChipFlash, setSpeedChipFlash] = useState(null);
   const celebrationTimerRef = useRef(null);
+  const speedChipTimerRef = useRef(null);
 
   // Android Home Screen Widget deep-link handler (pocketnook://quick-add?...)
   useEffect(() => {
@@ -192,26 +194,30 @@ function MainApp() {
     };
   }, [user?.uid]);
 
-  // Notify user whenever a new version / push is deployed (ONCE per version release, never on every refresh)
+  // Track version silently without irritating startup toast popup
   useEffect(() => {
     try {
-      const lastNotified = localStorage.getItem('expense_tracker_update_toast_version');
       const lastSeen = localStorage.getItem('expense_tracker_last_seen_version');
-
-      // Keep unread notification dot visible if user hasn't visited notifications
       if (lastSeen !== APP_VERSION) {
         setHasUnreadNotifs(true);
       }
-
-      if (lastNotified !== APP_VERSION) {
-        localStorage.setItem('expense_tracker_update_toast_version', APP_VERSION);
-        const timer = setTimeout(() => {
-          showToast(`🚀 App updated to ${APP_VERSION} (${APP_SHORT_DATE}, ${APP_RELEASE_TIME})!`, 'info', 4000);
-        }, 3500);
-        return () => clearTimeout(timer);
-      }
     } catch (e) { }
   }, []);
+
+  // Ask system permissions once on first app open (after Welcome Back dismisses)
+  useEffect(() => {
+    if (showWelcomeOverlay) return;
+    try {
+      const key = 'pn_first_open_perms_asked';
+      if (localStorage.getItem(key) === 'true') return;
+      localStorage.setItem(key, 'true');
+      const permTimer = setTimeout(() => {
+        notificationService.requestSystemPermission().catch(() => {});
+      }, 900);
+      return () => clearTimeout(permTimer);
+    } catch {}
+    return undefined;
+  }, [showWelcomeOverlay]);
 
   // Track user interaction heartbeat to identify extended absence / session return
   useEffect(() => {
@@ -712,7 +718,7 @@ function MainApp() {
   };
 
   const handleSaveTransaction = async (data) => {
-    const { skipCelebration, ...txPayload } = data || {};
+    const { skipCelebration, isSpeedChip, ...txPayload } = data || {};
     let savedTx = null;
     try {
       if (txPayload.id) {
@@ -720,8 +726,15 @@ function MainApp() {
         showToast('Expense updated successfully!', 'success');
       } else {
         savedTx = await api.createTransaction(txPayload);
-        showToast('Expense added successfully!', 'success');
-        if (!skipCelebration) {
+        if (isSpeedChip) {
+          if (speedChipTimerRef.current) clearTimeout(speedChipTimerRef.current);
+          setSpeedChipFlash({
+            id: Date.now(),
+            amount: txPayload.amount,
+            label: txPayload.description || txPayload.category || 'Quick Expense'
+          });
+          speedChipTimerRef.current = setTimeout(() => setSpeedChipFlash(null), 1700);
+        } else if (!skipCelebration) {
           if (celebrationTimerRef.current) clearTimeout(celebrationTimerRef.current);
           setExpenseCelebration({
             id: Date.now(),
@@ -735,6 +748,8 @@ function MainApp() {
           celebrationTimerRef.current = setTimeout(() => {
             setExpenseCelebration(null);
           }, 2500);
+        } else {
+          showToast('Expense added successfully!', 'success');
         }
       }
     } catch (err) {
@@ -1631,6 +1646,24 @@ function MainApp() {
         userName={settings?.user_name || user?.name || ''}
       />
       </Suspense>
+
+      {/* Dedicated Speed Chip Zap Animation (distinct from full Add Expense celebration) */}
+      {speedChipFlash && (
+        <div
+          key={speedChipFlash.id}
+          data-testid="speed-chip-flash"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] pointer-events-none px-4"
+        >
+          <div className="animate-add-another-pill flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0B1220] via-[#13284A] to-[#1D72B8] text-white border border-sky-300/40 shadow-[0_14px_34px_-6px_rgba(29,114,184,0.55)]">
+            <span className="w-6 h-6 rounded-full bg-amber-400 text-[#0B1220] font-black text-xs flex items-center justify-center animate-spin-once">
+              ⚡
+            </span>
+            <span className="text-xs font-extrabold whitespace-nowrap">
+              {formatCurrency(speedChipFlash.amount)} · {speedChipFlash.label}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Senior-grade Celebration Overlay when adding a new expense */}
       <ExpenseAddedCelebration

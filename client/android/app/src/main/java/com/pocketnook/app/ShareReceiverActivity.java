@@ -8,12 +8,13 @@ import android.net.Uri;
 import android.os.Bundle;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 
 /**
- * Dedicated translucent receiver for Android ACTION_SEND intents.
+ * Dedicated translucent receiver for Android ACTION_SEND and ACTION_SEND_MULTIPLE intents.
  *
  * Supports text/plain, text/*, image/*, and generic wildcard MIME shares used by
- * Paytm, PhonePe, GPay, Kotak Bank, and other Indian banking/UPI apps.
+ * GPay, PhonePe, Paytm, Kotak Bank, and other Indian banking/UPI apps.
  */
 public class ShareReceiverActivity extends Activity {
 
@@ -24,16 +25,36 @@ public class ShareReceiverActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Intent intent = getIntent();
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
+        String action = intent != null ? intent.getAction() : null;
+        if (intent != null && (Intent.ACTION_SEND.equals(action) || Intent.ACTION_SEND_MULTIPLE.equals(action))) {
             String mimeType = intent.getType();
             String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
             String extraText = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if ((extraText == null || extraText.trim().isEmpty()) && intent.getCharSequenceExtra(Intent.EXTRA_TEXT) != null) {
+                extraText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT).toString();
+            }
 
-            Uri streamUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-            if (streamUri == null && intent.getClipData() != null && intent.getClipData().getItemCount() > 0) {
-                ClipData.Item item = intent.getClipData().getItemAt(0);
-                if (item != null) {
-                    streamUri = item.getUri();
+            ArrayList<Uri> uris = new ArrayList<>();
+            if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+                ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                if (list != null) {
+                    for (Uri u : list) {
+                        if (u != null) uris.add(u);
+                    }
+                }
+            } else {
+                Uri single = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (single != null) uris.add(single);
+            }
+
+            if (uris.isEmpty() && intent.getClipData() != null) {
+                ClipData clip = intent.getClipData();
+                for (int i = 0; i < clip.getItemCount(); i++) {
+                    ClipData.Item item = clip.getItemAt(i);
+                    if (item == null) continue;
+                    if (item.getUri() != null) {
+                        uris.add(item.getUri());
+                    }
                     if ((extraText == null || extraText.trim().isEmpty()) && item.getText() != null) {
                         extraText = item.getText().toString();
                     }
@@ -41,25 +62,29 @@ public class ShareReceiverActivity extends Activity {
             }
 
             ContentResolver resolver = getContentResolver();
-            String resolvedMime = (streamUri != null && (mimeType == null || "*/*".equals(mimeType)))
-                ? resolver.getType(streamUri)
-                : mimeType;
-
-            boolean isImage = streamUri != null && (
-                (resolvedMime != null && resolvedMime.startsWith("image/")) ||
-                (mimeType != null && mimeType.startsWith("image/")) ||
-                resolvedMime == null
-            );
-
-            if (isImage) {
-                byte[] bytes = readBoundedBytes(resolver, streamUri);
-                if (bytes != null && bytes.length > 0) {
-                    ShareTargetPlugin.enqueueSharedImageBytes(getApplicationContext(), bytes, resolvedMime != null ? resolvedMime : "image/*", subject, extraText);
-                } else if (extraText != null && !extraText.trim().isEmpty()) {
-                    ShareTargetPlugin.enqueueSharedText(subject, extraText, "text/plain");
+            boolean enqueuedAnyImage = false;
+            for (Uri streamUri : uris) {
+                String resolvedMime = (mimeType == null || "*/*".equals(mimeType))
+                    ? resolver.getType(streamUri)
+                    : mimeType;
+                boolean explicitlyText = resolvedMime != null && resolvedMime.startsWith("text/");
+                if (!explicitlyText) {
+                    byte[] bytes = readBoundedBytes(resolver, streamUri);
+                    if (bytes != null && bytes.length > 0) {
+                        ShareTargetPlugin.enqueueSharedImageBytes(
+                            getApplicationContext(),
+                            bytes,
+                            resolvedMime != null ? resolvedMime : "image/*",
+                            subject,
+                            extraText
+                        );
+                        enqueuedAnyImage = true;
+                    }
                 }
-            } else if (extraText != null && !extraText.trim().isEmpty()) {
-                ShareTargetPlugin.enqueueSharedText(subject, extraText, resolvedMime != null ? resolvedMime : "text/plain");
+            }
+
+            if (!enqueuedAnyImage && extraText != null && !extraText.trim().isEmpty()) {
+                ShareTargetPlugin.enqueueSharedText(subject, extraText, mimeType != null ? mimeType : "text/plain");
             }
         }
 

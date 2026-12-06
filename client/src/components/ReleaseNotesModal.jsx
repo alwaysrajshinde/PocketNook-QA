@@ -97,14 +97,33 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
           </button>
         </div>
 
-        {/* Mission & Privacy Summary */}
-        <div className="dark-matte-card rounded-2xl p-4 text-white space-y-1.5 flex-shrink-0">
-          <div className="text-xs font-extrabold text-[#93C5FD] uppercase tracking-wider">
-            Your Private Daily Money Companion
+        {/* Mission & 3-Pillar Architecture Summary */}
+        <div className="dark-matte-card rounded-2xl p-4 text-white space-y-3 flex-shrink-0">
+          <div>
+            <div className="text-xs font-extrabold text-[#93C5FD] uppercase tracking-wider">
+              Your Private Daily Money Companion
+            </div>
+            <p className="text-xs text-slate-200 leading-relaxed mt-1">
+              PocketNook helps you build an effortless daily expense habit — log via 1-tap Speed Chips, Share to Expense from GPay/PhonePe/Paytm/Kotak, or ask the on-device AI Copilot.
+            </p>
           </div>
-          <p className="text-xs text-slate-200 leading-relaxed">
-            PocketNook helps you build an effortless daily expense habit — log via 1-tap Speed Chips, Share to Expense from GPay/PhonePe/Paytm/Kotak, or ask the on-device AI Copilot for forecasts, insights, and weekly recaps.
-          </p>
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
+            <div className="rounded-xl bg-white/[0.06] p-2 text-center">
+              <ShieldCheck size={14} className="mx-auto text-emerald-400 mb-1" />
+              <div className="text-[10px] font-bold text-white">On-Device OCR</div>
+              <div className="text-[9.5px] text-slate-400">Zero image upload</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.06] p-2 text-center">
+              <WifiOff size={14} className="mx-auto text-sky-400 mb-1" />
+              <div className="text-[10px] font-bold text-white">Offline-First</div>
+              <div className="text-[9.5px] text-slate-400">Auto background sync</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.06] p-2 text-center">
+              <Zap size={14} className="mx-auto text-amber-400 mb-1" />
+              <div className="text-[10px] font-bold text-white">1-Tap Logging</div>
+              <div className="text-[9.5px] text-slate-400">Chips &amp; Share</div>
+            </div>
+          </div>
         </div>
 
         {/* Scrollable list */}

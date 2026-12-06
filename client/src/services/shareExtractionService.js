@@ -16,7 +16,7 @@ const MAX_INPUT_CHARS = 6000;
 const CATEGORY_RULES = [
   {
     category: 'Food & Dining',
-    pattern: /\b(?:swiggy|zomato|eatsure|dominos|domino's|pizza|burger|kfc|mcdonald|starbucks|cafe|coffee|chai|tea|restaurant|bistro|bakery|biryani|dhaba|food|dining|dinner|lunch|breakfast|brunch|snack|snacks|meal|tiffin|kitchen|hotel)\b/i
+    pattern: /\b(?:swiggy|zomato|eatsure|dominos|domino's|pizza|burger|kfc|mcdonald|starbucks|cafe|coffee|chai|tea|restaurant|bistro|bakery|biryani|dhaba|food|dining|dinner|lunch|breakfast|brunch|snack|snacks|meal|tiffin|kitchen|hotel|ice\s*cream|icecream|dessert|juice|shake|cake|pastry|sweet|sweets)\b/i
   },
   {
     category: 'Groceries',

@@ -152,28 +152,29 @@ export default function ShareToExpenseModal({
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-2"
-            className="pointer-events-none absolute inset-x-6 -top-6 h-14 rounded-t-3xl bg-[#1D72B8]/55 border-2 border-sky-300/65 shadow-lg flex items-start justify-center pt-1.5"
+            className="pointer-events-none absolute inset-x-7 -top-5 h-12 rounded-t-3xl bg-white/60 dark:bg-slate-800/65 backdrop-blur-md border border-slate-200/70 dark:border-white/10 shadow-md transition-all duration-300 ease-out flex items-start justify-center pt-1.5"
           >
-            <span className="w-10 h-1 rounded-full bg-white/50" />
+            <span className="w-8 h-1 rounded-full bg-slate-400/40 dark:bg-white/25" />
           </div>
         )}
         {queueLength > 1 && (
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-1"
-            className="pointer-events-none absolute inset-x-3 -top-3.5 h-14 rounded-t-3xl bg-[#0F1B33] border-2 border-[#38BDF8]/80 shadow-xl flex items-start justify-between px-4 pt-1.5"
+            className="pointer-events-none absolute inset-x-3.5 -top-3 h-12 rounded-t-3xl bg-white/85 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200/90 dark:border-white/15 shadow-lg transition-all duration-300 ease-out flex items-start justify-between px-4 pt-1.5"
           >
-            <span className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">
-              Queued Next
+            <span className="text-[10px] font-bold text-[#1D72B8] dark:text-sky-300 uppercase tracking-wider">
+              Up Next
             </span>
-            <span className="text-[10px] font-extrabold text-white">
-              +{queueLength - 1} waiting
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-300">
+              {queueLength - 1} more in queue
             </span>
           </div>
         )}
         <form
+          key={`${payload?.receivedAt || ''}-${queueLength}`}
           onSubmit={handleSubmit}
-          className="relative w-full max-h-[86vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/50 dark:border-white/10"
+          className="relative w-full max-h-[86vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/50 dark:border-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] animate-slide-up"
         >
         {/* Header */}
         <div className="flex items-center justify-between">

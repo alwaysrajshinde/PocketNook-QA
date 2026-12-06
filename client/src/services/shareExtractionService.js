@@ -134,13 +134,9 @@ function normalizeOcrNumbers(str) {
     .replace(/(\d)\s*\.\s*(\d{1,2})\b/g, '$1.$2');
 }
 
-function mergeSplitOcrLines(ocrLines) {
-  if (!Array.isArray(ocrLines) || ocrLines.length === 0) return null;
-  // Group into horizontal bands first (handling minor vertical jitter), then sort left-to-right within each band
-  const byTop = [...ocrLines]
-    .filter((l) => l && typeof l.text === 'string' && l.text.trim())
-    .sort((a, b) => (a.top || 0) - (b.top || 0));
-
+function mergePassIntoBands(lines, passNum) {
+  if (!lines.length) return [];
+  const byTop = [...lines].sort((a, b) => (a.top || 0) - (b.top || 0));
   const bands = [];
   for (const line of byTop) {
     const lastBand = bands[bands.length - 1];
@@ -152,15 +148,54 @@ function mergeSplitOcrLines(ocrLines) {
       bands.push([line]);
     }
   }
-
   return bands.map((band) => {
     band.sort((a, b) => (a.left || 0) - (b.left || 0));
+    const deduped = [];
+    for (const item of band) {
+      const txt = item.text.trim();
+      if (!deduped.some((d) => d.toLowerCase() === txt.toLowerCase())) {
+        deduped.push(txt);
+      }
+    }
     return {
-      text: band.map((l) => l.text.trim()).join(' '),
+      text: deduped.join(' '),
       height: Math.max(...band.map((l) => Number(l.height) || 0)),
-      top: Math.min(...band.map((l) => Number(l.top) || 0))
+      top: Math.min(...band.map((l) => Number(l.top) || 0)),
+      pass: passNum
     };
   });
+}
+
+function mergeSplitOcrLines(ocrLines) {
+  if (!Array.isArray(ocrLines) || ocrLines.length === 0) return null;
+  const valid = ocrLines.filter((l) => l && typeof l.text === 'string' && l.text.trim());
+  const pass1 = valid.filter((l) => l.pass !== 2);
+  const pass2 = valid.filter((l) => l.pass === 2);
+
+  const bands1 = mergePassIntoBands(pass1, 1);
+  const bands2 = mergePassIntoBands(pass2, 2);
+  if (bands2.length === 0) return bands1;
+
+  // Keep Pass 1 bands, and only append Pass 2 bands that are not exact duplicates
+  // or ₹-misread-as-7 duplicates (e.g. Pass 1 "-3,500" vs Pass 2 "-73,500" at same top)
+  const seenLower = new Set(bands1.map((b) => b.text.toLowerCase()));
+  const filteredPass2 = bands2.filter((b2) => {
+    const t2 = b2.text.trim();
+    if (seenLower.has(t2.toLowerCase())) return false;
+    const m7 = t2.match(/^[-+]?\s*7(\d[\d,.\s]*)$/);
+    if (m7) {
+      const stripped = m7[1].replace(/\s+/g, '');
+      const hasCleanPass1 = bands1.some((b1) => (
+        Math.abs(b1.top - b2.top) <= 35 &&
+        b1.text.replace(/\s+/g, '').endsWith(stripped) &&
+        !/7\d/.test(b1.text.replace(/\s+/g, ''))
+      ));
+      if (hasCleanPass1) return false;
+    }
+    return true;
+  });
+
+  return [...bands1, ...filteredPass2].sort((a, b) => (a.top || 0) - (b.top || 0));
 }
 
 function computeMedianHeight(lines) {
@@ -210,6 +245,7 @@ export function extractAmountDetails(text, ocrLines = null) {
     const paymentCueBonus = PREV_LINE_PAYMENT_CUE.test(prevLine) ? 35 : 0;
     const isHeroFont = medianHeight > 0 && lineObj.height >= medianHeight * 1.45;
     const heroBonus = isHeroFont && !isLinePromoNoise && !isPrevNoise ? 120 : 0;
+    const passBonus = lineObj.pass === 2 ? 0 : 10;
 
     // Skip status-bar battery/time/signal numbers on the very first line unless hero font
     if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
@@ -229,7 +265,7 @@ export function extractAmountDetails(text, ocrLines = null) {
       const basePenalty = isLocalNoise ? -150 : 0;
       if (/(?:₹|rs\.?|inr|¥|€|£|paid|debited|spent|sent|transferred|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
-        addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + heroBonus + basePenalty);
+        addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + heroBonus + passBonus + basePenalty);
       }
     }
 
@@ -245,7 +281,7 @@ export function extractAmountDetails(text, ocrLines = null) {
         const looksLikeYear = !hasDecimal && val >= 2015 && val <= 2035;
         const looksLikePhoneHalf = !hasDecimal && /^\d{5}$/.test(standalone[1]) && /\+?\s*91|\b[6-9]\d{4}\b/.test(prevLine);
         if (val !== null && !looksLikeYear && !looksLikePhoneHalf && (hasDecimal || val < 200000)) {
-          addCandidate(val, 45 + upperHalfBonus + paymentCueBonus + heroBonus);
+          addCandidate(val, 45 + upperHalfBonus + paymentCueBonus + heroBonus + passBonus);
         }
       }
     }

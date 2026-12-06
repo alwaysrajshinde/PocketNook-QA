@@ -150,7 +150,7 @@ public class ShareTargetPlugin extends Plugin {
                 recognizerRef.process(inputImage)
                     .addOnSuccessListener(visionText -> {
                         final String baseRecognized = visionText != null ? visionText.getText() : "";
-                        final JSArray linesArr = extractOcrLines(visionText);
+                        final JSArray linesArr = extractOcrLines(visionText, 1);
 
                         // Dual-pass OCR: PhonePe (white-on-purple header), Paytm/Kotak (dark headers) often have
                         // readable white body text (UTR/bank) while Pass 1 misses the white-on-color hero ₹ amount.
@@ -173,7 +173,7 @@ public class ShareTargetPlugin extends Plugin {
                                         for (int i = 0; i < linesArr.length(); i++) {
                                             try { mergedLines.put(linesArr.get(i)); } catch (Exception ignored) {}
                                         }
-                                        JSArray invLines = extractOcrLines(invText);
+                                        JSArray invLines = extractOcrLines(invText, 2);
                                         for (int i = 0; i < invLines.length(); i++) {
                                             try { mergedLines.put(invLines.get(i)); } catch (Exception ignored) {}
                                         }
@@ -261,7 +261,7 @@ public class ShareTargetPlugin extends Plugin {
         }
     }
 
-    private static JSArray extractOcrLines(Text visionText) {
+    private static JSArray extractOcrLines(Text visionText, int pass) {
         JSArray linesArr = new JSArray();
         if (visionText == null) return linesArr;
 
@@ -275,6 +275,7 @@ public class ShareTargetPlugin extends Plugin {
                 obj.put("height", box != null ? box.height() : 0);
                 obj.put("top", box != null ? box.top : 0);
                 obj.put("left", box != null ? box.left : 0);
+                obj.put("pass", pass);
                 linesArr.put(obj);
             }
         }

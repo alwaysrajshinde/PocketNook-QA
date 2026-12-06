@@ -254,20 +254,20 @@ export default function AndroidHome({
 
       {/* 3. TODAY & THIS WEEK COMPACT PILL STRIP */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-white dark:bg-[#111B2E] rounded-2xl px-4 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('today', 'Today')}</span>
-          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums">{maskAmount(today_spent)}</span>
+        <div className="bg-white dark:bg-[#111B2E] rounded-2xl px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1.5 min-w-0">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('today', 'Today')}</span>
+          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums truncate">{maskAmount(today_spent)}</span>
         </div>
         <button
           type="button"
           onClick={onOpenWeeklyRecap}
           data-testid="home-weekly-recap-card"
-          className="bg-white dark:bg-[#111B2E] rounded-2xl px-4 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+          className="bg-white dark:bg-[#111B2E] rounded-2xl px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1.5 min-w-0 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
         >
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('thisWeek', 'This Week')}</span>
-          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums flex items-center gap-0.5">
-            <span>{maskAmount(week_spent)}</span>
-            <ChevronRight size={13} className="text-[#1D72B8]" />
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('thisWeek', 'This Week')}</span>
+          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums flex items-center gap-0.5 min-w-0">
+            <span className="truncate">{maskAmount(week_spent)}</span>
+            <ChevronRight size={13} className="text-[#1D72B8] shrink-0" />
           </span>
         </button>
       </div>
@@ -333,7 +333,7 @@ export default function AndroidHome({
                 type="button"
                 onClick={onOpenDailyCheckin}
                 data-testid="home-daily-checkin-tile"
-                className="p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
               >
                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                   isTodayReviewed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD]'
@@ -354,7 +354,7 @@ export default function AndroidHome({
                 type="button"
                 onClick={onOpenCalendar}
                 data-testid="home-calendar-tile"
-                className="p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
                   <Calendar size={16} />
@@ -371,7 +371,7 @@ export default function AndroidHome({
                 type="button"
                 onClick={onOpenSavingsGoals}
                 data-testid="home-savings-goals-tile"
-                className="p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <Target size={16} />
@@ -388,7 +388,7 @@ export default function AndroidHome({
                 type="button"
                 onClick={onOpenRecurring}
                 data-testid="home-recurring-tile"
-                className="p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <CalendarClock size={16} />

@@ -129,6 +129,7 @@ const PREV_LINE_PAYMENT_CUE = /(?:paid\s+to|sent\s+to|payment\s+(?:to|successful
 
 function normalizeOcrNumbers(str) {
   return String(str || '')
+    .replace(/[–—−]/g, '-')
     .replace(/(\d),\s+(\d{2,3})/g, '$1,$2')
     .replace(/(\d)\s*\.\s*(\d{1,2})\b/g, '$1.$2');
 }
@@ -214,30 +215,30 @@ export function extractAmountDetails(text, ocrLines = null) {
     if (idx === 0 && !isHeroFont && /^\d{1,2}(?::\d{2})?$/.test(line)) return;
 
     // 1. Explicit action or currency symbol on this line (supports "-₹60", "-₹3,500", "Rs.450", "INR 1,500", "₹250", "500/-")
-    const actionCurrRegex = /(?:paid(?:\s+amount)?|transfer\s+amount|txn\s+amount|debited(?:\s+(?:by|for|amount))?|spent|sent|transferred|amount(?:\s*\(?(?:₹|rs\.?|inr)\)?)?|total|[-+]?\s*(?:rs\.?|inr|₹|¥))\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
+    const actionCurrRegex = /(?:paid(?:\s+amount)?|transfer\s+amount|txn\s+amount|debited(?:\s+(?:by|for|amount))?|spent|sent|transferred|amount(?:\s*\(?(?:₹|rs\.?|inr)\)?)?|total|[-+]?\s*(?:rs\.?|inr|₹|¥|€|£))\s*[:=\-]?\s*(?:₹|rs\.?|inr|¥|€|£)?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*\/\-|\b)/gi;
     let m;
     while ((m = actionCurrRegex.exec(line)) !== null) {
       const raw = m[0];
       const numStr = m[1];
       if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
       // Check local window around match for promo/ref/account noise
-      const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
+      const hasCurr = /(?:₹|rs\.?|inr|¥|€|£)/i.test(raw);
       const localBefore = line.slice(Math.max(0, m.index - 18), m.index);
       const isStrictIdPrev = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|mobile|phone|\+91)/i.test(prevLine);
       const isLocalNoise = isLinePromoNoise || (hasCurr ? isStrictIdPrev : isPrevNoise) || /(?:utr|rrn|ref\s*(?:no|id)|txn\s*id|order\s*id)\s*[:.#\- ]*$/i.test(localBefore);
       const basePenalty = isLocalNoise ? -150 : 0;
-      if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|sent|transferred|amount|total)/i.test(raw)) {
+      if (/(?:₹|rs\.?|inr|¥|€|£|paid|debited|spent|sent|transferred|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
         addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + heroBonus + basePenalty);
       }
     }
 
-    // 2. Standalone amount line (handles OCR dropping or misreading '₹' as R/¥/?/F/t)
-    const hasExplicitCurrOnLine = /(?:₹|rs\.?|inr|¥)/i.test(line);
+    // 2. Standalone amount line (handles OCR dropping or misreading '₹' as R/¥/?/F/t/€/£/% and trailing checkmarks)
+    const hasExplicitCurrOnLine = /(?:₹|rs\.?|inr|¥|€|£)/i.test(line);
     const isStrictIdPrevLine = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|mobile|phone|\+91)/i.test(prevLine);
     const isStandaloneNoise = isLinePromoNoise || (hasExplicitCurrOnLine ? isStrictIdPrevLine : isPrevNoise) || PROMO_OR_NOISE_LINE.test(line);
     if ((hasPaymentContext || isHeroFont) && !isStandaloneNoise && !/\b(?:am|pm)\b/i.test(line)) {
-      const standalone = line.match(/^[-+]?\s*(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?]?$/i);
+      const standalone = line.match(/^[-+]?\s*(?:[₹¥?Ft€£%]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?€£✓✔☑v]?$/i);
       if (standalone && standalone[1]) {
         const val = parseAmountNumber(standalone[1]);
         const hasDecimal = /\.\d/.test(standalone[1]);
@@ -286,8 +287,9 @@ export function extractReferenceId(text) {
  */
 export function extractMerchant(text) {
   const patterns = [
-    /(?:paid\s+to|sent\s+to|transfer(?:red)?\s+to|payment\s+to|money\s+sent\s+to|to\s+vpa\s+[a-z0-9._-]+@[a-z]+\s+\(?|to)\s+([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|from|upi|ref|utr|txn|for|at|₹|rs\.?|inr|\d{1,2}[:/\-]\d{1,2})|\n|$)/i,
+    /(?:paid\s+to|sent\s+to|transfer(?:red)?\s+to|payment\s+to|money\s+sent\s+to|to\s+vpa\s+[a-z0-9._-]+@[a-z]+\s+\(?|\bto\s*[:\-]?)\s*(?:\n\s*)?([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|from|upi|ref|utr|txn|for|at|₹|rs\.?|inr|\d{1,2}[:/\-]\d{1,2})|\n|$)/i,
     /\bUPI\/(?:DR|P2M|P2A)\/[0-9A-Za-z]+\/([A-Za-z0-9 &'.\-]{2,40}?)(?:\/|\s|$)/i,
+    /\bUPI\/([A-Za-z][A-Za-z0-9 .'-]{2,35}?)\s*\/[A-Z]{4}\/\d+/i,
     /(?:spent\s+(?:on\s+[^@]+?\s+)?at|debited\s+(?:for|at)|beneficiary|merchant|payee)\s*[:\-]?\s*([A-Za-z0-9&'.,\- ]{2,45}?)(?=\s+(?:on|via|using|upi|ref|utr|₹|rs\.?|inr)|\n|$)/i
   ];
 
@@ -298,7 +300,7 @@ export function extractMerchant(text) {
         .replace(/\b(?:completed|successful|verified|banking\s+name)\b/gi, '')
         .replace(/\s+/g, ' ')
         .trim();
-      if (cleaned.length >= 2 && !/^(?:your|the|upi|bank|account|a\/c)$/i.test(cleaned)) {
+      if (cleaned.length >= 2 && !/^(?:your|the|upi|bank|account|a\/c|from|kotak|phonepe|paytm|gpay)$/i.test(cleaned)) {
         return cleaned;
       }
     }
@@ -446,10 +448,11 @@ export function suggestCategory(text, merchant, availableCategories = [], note =
  */
 export function extractSharedExpense(payload = {}, availableCategories = []) {
   const sourceType = payload.type === 'image' ? 'image' : 'text';
-  const ocrLinesText = Array.isArray(payload.ocrLines)
-    ? payload.ocrLines.map((l) => l?.text || '').filter(Boolean).join('\n')
+  const mergedOcrLines = mergeSplitOcrLines(payload.ocrLines || null);
+  const ocrLinesText = Array.isArray(mergedOcrLines) && mergedOcrLines.length > 0
+    ? mergedOcrLines.map((l) => l.text).filter(Boolean).join('\n')
     : '';
-  const combinedImageText = [payload.text, payload.ocrText || ocrLinesText].filter(Boolean).join('\n');
+  const combinedImageText = [payload.text, ocrLinesText || payload.ocrText].filter(Boolean).join('\n');
   const rawText = sanitizeInput(sourceType === 'image' ? combinedImageText : (payload.text || ''));
 
   if (!rawText) {

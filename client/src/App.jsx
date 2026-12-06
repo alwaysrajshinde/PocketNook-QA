@@ -177,14 +177,19 @@ function MainApp() {
       setHasUnreadNotifs((snapshot.unreadCount || 0) > 0);
     });
     notificationService.initializeNotifications().catch(() => {});
-    notificationService.recordAppUpdateIfNeeded({
-      version: APP_VERSION,
-      shortDate: APP_SHORT_DATE,
-      releaseTime: APP_RELEASE_TIME,
-      changelog: APP_CHANGELOG_SUMMARY
-    }).catch(() => {});
-    notificationService.evaluateBackupReminder().catch(() => {});
-    return () => unsub();
+    const timer = setTimeout(() => {
+      notificationService.recordAppUpdateIfNeeded({
+        version: APP_VERSION,
+        shortDate: APP_SHORT_DATE,
+        releaseTime: APP_RELEASE_TIME,
+        changelog: APP_CHANGELOG_SUMMARY
+      }).catch(() => {});
+      notificationService.evaluateBackupReminder().catch(() => {});
+    }, 1500);
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
   }, [user?.uid]);
 
   // Notify user whenever a new version / push is deployed (ONCE per version release, never on every refresh)
@@ -486,6 +491,66 @@ function MainApp() {
       window.removeEventListener('hashchange', handleLocationChange);
     };
   }, [isAddModalOpen, isImportModalOpen, isImportHistoryOpen, isNotificationsOpen, isReleaseNotesOpen, isOnboardingTourOpen]);
+
+  // Standard Android Hardware Back Button handler: close open modal -> return to Home -> double-press to exit
+  const backHandlerRef = useRef(null);
+  const lastBackExitAttemptRef = useRef(0);
+
+  backHandlerRef.current = () => {
+    if (shareQueue.length > 0) {
+      setShareQueue((q) => q.slice(1));
+      return;
+    }
+    if (isWhatsAppChatOpen) { setIsWhatsAppChatOpen(false); return; }
+    if (isAddModalOpen) { setIsAddModalOpen(false); return; }
+    if (isBudgetModalOpen) { setIsBudgetModalOpen(false); return; }
+    if (isSpeedChipsOpen) { setIsSpeedChipsOpen(false); return; }
+    if (isNotificationsOpen) { setIsNotificationsOpen(false); return; }
+    if (isSmsParserOpen) { setIsSmsParserOpen(false); return; }
+    if (isReceiptScannerOpen) { setIsReceiptScannerOpen(false); return; }
+    if (isRecurringModalOpen) { setIsRecurringModalOpen(false); return; }
+    if (isDailyCheckinOpen) { setIsDailyCheckinOpen(false); return; }
+    if (isWeeklyRecapOpen) { setIsWeeklyRecapOpen(false); return; }
+    if (isCalendarOpen) { setIsCalendarOpen(false); return; }
+    if (isSavingsGoalsOpen) { setIsSavingsGoalsOpen(false); return; }
+    if (isImportModalOpen) { setIsImportModalOpen(false); return; }
+    if (isImportHistoryOpen) { setIsImportHistoryOpen(false); return; }
+    if (isReleaseNotesOpen) { setIsReleaseNotesOpen(false); return; }
+    if (isOnboardingTourOpen) { setIsOnboardingTourOpen(false); return; }
+    if (isDesktopSettingsOpen) { setIsDesktopSettingsOpen(false); return; }
+
+    if (activeTab !== 'home') {
+      handleNavigate({ tab: 'home', section: null });
+      return;
+    }
+
+    const nowMs = Date.now();
+    if (nowMs - lastBackExitAttemptRef.current < 2000) {
+      import('@capacitor/app').then(({ App: CapApp }) => CapApp.exitApp()).catch(() => {});
+    } else {
+      lastBackExitAttemptRef.current = nowMs;
+      showToast('Press back again to exit', 'info', 1800);
+    }
+  };
+
+  useEffect(() => {
+    let listenerHandle = null;
+    let active = true;
+    if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
+      import('@capacitor/app')
+        .then(async ({ App: CapApp }) => {
+          if (!active) return;
+          listenerHandle = await CapApp.addListener('backButton', () => {
+            if (backHandlerRef.current) backHandlerRef.current();
+          });
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+      listenerHandle?.remove?.();
+    };
+  }, []);
 
   const openAddModal = (tx = null, dateStr = null) => {
     setEditingTransaction(tx);

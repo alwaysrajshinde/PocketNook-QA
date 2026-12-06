@@ -109,29 +109,35 @@ export default function NotificationsModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-white dark:bg-[#111B2E] rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-100 dark:border-white/10 animate-scale-in">
+      <div className="relative w-full sm:max-w-md soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 pb-safe z-10 space-y-4 border border-white/50 dark:border-white/10 animate-scale-in">
         {/* Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
-          <div className="flex items-center gap-2">
-            <Bell size={18} className="text-[#2563EB] dark:text-[#3B82F6]" />
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notifications</h3>
-            {hasUnread && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2563EB] text-white">
-                {unreadNotifications.length}
-              </span>
-            )}
+        <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/60 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
+              <Bell size={16} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Notifications</h3>
+                {hasUnread && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1D72B8] text-white">
+                    {unreadNotifications.length}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {hasUnread && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 text-[11px] font-bold text-[#1D72B8] dark:text-[#93C5FD] hover:bg-white flex items-center gap-1 cursor-pointer"
               >
-                <CheckCheck size={13} />
-                <span>Mark all read</span>
+                <CheckCheck size={12} />
+                <span>Read all</span>
               </button>
             )}
             {notifications.length > 0 && (
@@ -140,16 +146,16 @@ export default function NotificationsModal({
                 onClick={handleClearAll}
                 title="Clear all notifications"
                 aria-label="Clear all notifications"
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-50 dark:bg-white/10 dark:hover:bg-rose-500/20 flex items-center justify-center text-slate-500 hover:text-rose-600 dark:text-slate-300 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/80 hover:bg-rose-50 dark:bg-white/10 dark:hover:bg-rose-500/20 flex items-center justify-center text-slate-500 hover:text-rose-600 dark:text-slate-300 transition-colors cursor-pointer"
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close notifications"
-              className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white/80 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
             >
               <X size={15} />
             </button>
@@ -157,7 +163,7 @@ export default function NotificationsModal({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
           {[
             { id: 'all', label: 'All' },
             { id: 'alerts', label: 'Alerts' },
@@ -168,10 +174,10 @@ export default function NotificationsModal({
               key={tab.id}
               type="button"
               onClick={() => setNotifFilter(tab.id)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 notifFilter === tab.id
-                  ? 'bg-[#1D72B8] text-white'
-                  : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
+                  ? 'bg-[#0B1220] dark:bg-[#1D72B8] text-white shadow-xs'
+                  : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-white'
               }`}
             >
               {tab.label}
@@ -180,7 +186,7 @@ export default function NotificationsModal({
         </div>
 
         {/* Notifications List */}
-        <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+        <div className="space-y-2.5 max-h-[56vh] overflow-y-auto pr-0.5">
           {loadError ? (
             <div className="py-8 text-center space-y-1.5">
               <AlertTriangle size={28} className="mx-auto text-amber-500" />

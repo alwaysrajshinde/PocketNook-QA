@@ -8,6 +8,45 @@ import {
   computeGoalProgress
 } from '../services/savingsGoalsService';
 
+const GOAL_PRESETS = ['Emergency Fund', 'New Phone', 'Vacation', 'Bike / Car'];
+
+function GoalRing({ pct = 0, achieved = false }) {
+  const r = 19;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const offset = c - (clamped / 100) * c;
+  return (
+    <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
+      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          className="text-slate-200 dark:text-white/10"
+        />
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          className={`transition-all duration-500 ${achieved ? 'text-emerald-500' : 'text-[#1D72B8] dark:text-[#60A5FA]'}`}
+        />
+      </svg>
+      <span className={`absolute text-[10px] font-extrabold tabular-nums ${achieved ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#0B1220] dark:text-white'}`}>
+        {clamped}%
+      </span>
+    </div>
+  );
+}
+
 export default function SavingsGoalsModal({
   isOpen,
   onClose,
@@ -110,8 +149,24 @@ export default function SavingsGoalsModal({
         </div>
 
         {showAdd && (
-          <form onSubmit={handleCreate} className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#111B2E] border border-slate-200 dark:border-white/10 space-y-2.5">
+          <form onSubmit={handleCreate} className="p-4 rounded-3xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-3">
             {error && <div className="text-[11px] font-semibold text-rose-600">{error}</div>}
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              {GOAL_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setTitle(preset)}
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border whitespace-nowrap cursor-pointer transition-colors ${
+                    title === preset
+                      ? 'bg-[#1D72B8] text-white border-[#1D72B8]'
+                      : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
             <input
               type="text"
               value={title}
@@ -190,39 +245,34 @@ export default function SavingsGoalsModal({
             goals.map((g) => {
               const prog = computeGoalProgress(g);
               return (
-                <div key={g.id} className="p-3.5 rounded-2xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
-                        <span>{g.title}</span>
-                        {prog.achieved && <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {formatCurrency(g.savedAmount)} of {formatCurrency(g.targetAmount)} ({prog.pct}%)
+                <div key={g.id} className="p-4 rounded-3xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <GoalRing pct={prog.pct} achieved={prog.achieved} />
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                          <span className="truncate">{g.title}</span>
+                          {prog.achieved && <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                          {formatCurrency(g.savedAmount)} <span className="text-slate-400">/ {formatCurrency(g.targetAmount)}</span>
+                        </div>
+                        {prog.monthlyNeeded && !prog.achieved && (
+                          <div className="text-[10px] text-[#1D72B8] dark:text-[#93C5FD] font-semibold mt-0.5">
+                            ~{formatCurrency(prog.monthlyNeeded)}/mo by {g.targetDate}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setGoals(deleteSavingsGoal(g.id))}
                       aria-label={`Delete ${g.title}`}
-                      className="w-7 h-7 rounded-full hover:bg-rose-500/10 flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
+                      className="w-8 h-8 rounded-full hover:bg-rose-500/10 flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer shrink-0"
                     >
                       <Trash2 size={14} />
                     </button>
                   </div>
-
-                  <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${prog.achieved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#1D72B8] to-[#3B82F6]'}`}
-                      style={{ width: `${prog.pct}%` }}
-                    />
-                  </div>
-
-                  {prog.monthlyNeeded && !prog.achieved && (
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Pace needed: ~{formatCurrency(prog.monthlyNeeded)}/month by {g.targetDate}
-                    </div>
-                  )}
 
                   {!prog.achieved && (
                     <div className="flex items-center gap-1.5">

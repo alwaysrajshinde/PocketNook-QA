@@ -838,28 +838,45 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: batchBarSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes navbarBrandRtl {
+@keyframes navbarBrandReveal {
   0% {
     opacity: 0;
-    transform: translateX(100%);
+    filter: blur(4px);
+    transform: translateX(36px) scale(0.94);
   }
-  20% {
+  24% {
     opacity: 1;
-    transform: translateX(0%);
+    filter: blur(0px);
+    transform: translateX(0px) scale(1);
   }
-  76% {
+  78% {
     opacity: 1;
-    transform: translateX(0%);
+    filter: blur(0px);
+    transform: translateX(0px) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(-100%);
+    filter: blur(2px);
+    transform: translateX(-18px) scale(0.95);
   }
 }
 
-.animate-navbar-brand-rtl {
-  animation: navbarBrandRtl 3.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes brandShimmer {
+  0%, 24% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  68%, 100% {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+.animate-navbar-brand-reveal {
+  animation: navbarBrandReveal 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
+}
+
+.animate-brand-shimmer {
+  animation: brandShimmer 2.1s ease-out forwards;
 }
 
 .animate-coin-drop {

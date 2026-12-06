@@ -3,8 +3,7 @@ import { Home, ReceiptText, Plus, BarChart2, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const NAVBAR_INTRO_STORAGE_KEY = 'pocketnook_navbar_intro_seen';
-const NAVBAR_INTRO_DURATION_MS = 3300;
-const RESUME_MIN_BACKGROUND_MS = 10000; // Re-play on app reopen if backgrounded >= 10s
+const NAVBAR_INTRO_DURATION_MS = 2300;
 let introShownThisLoad = false;
 
 function isReducedMotionPreferred() {
@@ -16,6 +15,7 @@ function isReducedMotionPreferred() {
   }
 }
 
+// Mirrors Production Welcome Back session logic: strictly once per session / cold launch
 function shouldPlayNavbarIntro() {
   if (introShownThisLoad) return false;
   if (typeof window === 'undefined') return false;
@@ -37,23 +37,8 @@ export default function Navbar({
 }) {
   const { t } = useLanguage();
   const [showBrandIntro, setShowBrandIntro] = useState(false);
-  const [introKey, setIntroKey] = useState(0);
   const hasPlayedInitialRef = useRef(!shouldPlayNavbarIntro());
   const introTimerRef = useRef(null);
-
-  const triggerBrandIntro = () => {
-    if (isReducedMotionPreferred()) {
-      setShowBrandIntro(false);
-      return;
-    }
-    if (introTimerRef.current) clearTimeout(introTimerRef.current);
-    setIntroKey((k) => k + 1);
-    setShowBrandIntro(true);
-    introTimerRef.current = setTimeout(() => {
-      setShowBrandIntro(false);
-      introTimerRef.current = null;
-    }, NAVBAR_INTRO_DURATION_MS);
-  };
 
   useEffect(() => {
     return () => {
@@ -61,7 +46,7 @@ export default function Navbar({
     };
   }, []);
 
-  // 1. Initial launch sequence: plays once after WelcomeGreetingOverlay closes
+  // Plays strictly once per session right after WelcomeGreetingOverlay dismisses
   useEffect(() => {
     if (hasPlayedInitialRef.current || !introReady) return;
     hasPlayedInitialRef.current = true;
@@ -69,32 +54,12 @@ export default function Navbar({
     try {
       window.sessionStorage.setItem(NAVBAR_INTRO_STORAGE_KEY, 'true');
     } catch {}
-    triggerBrandIntro();
-  }, [introReady]);
 
-  // 2. App reopen without closing: replay smoothly when returning from background (>= 10s)
-  useEffect(() => {
-    if (typeof document === 'undefined' || isReducedMotionPreferred()) return undefined;
-    let hiddenAt = null;
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        hiddenAt = Date.now();
-        return;
-      }
-      if (document.visibilityState === 'visible' && hiddenAt !== null) {
-        const awayMs = Date.now() - hiddenAt;
-        hiddenAt = null;
-        if (awayMs >= RESUME_MIN_BACKGROUND_MS && introReady) {
-          triggerBrandIntro();
-        }
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
+    setShowBrandIntro(true);
+    introTimerRef.current = setTimeout(() => {
+      setShowBrandIntro(false);
+      introTimerRef.current = null;
+    }, NAVBAR_INTRO_DURATION_MS);
   }, [introReady]);
 
   const items = [
@@ -113,15 +78,15 @@ export default function Navbar({
       >
         {showBrandIntro && (
           <div
-            key={introKey}
             aria-hidden="true"
             data-testid="navbar-brand-intro"
             className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none overflow-hidden"
           >
-            <div className="w-full flex items-center justify-center animate-navbar-brand-rtl">
-              <span className="text-base font-extrabold tracking-tight text-white dark:text-[#0B1220] select-none whitespace-nowrap">
+            <div className="relative px-4 py-1 overflow-hidden rounded-full animate-navbar-brand-reveal">
+              <span className="relative z-10 text-[15px] font-extrabold tracking-tight text-white dark:text-[#0B1220] select-none whitespace-nowrap">
                 Pocket<span className="text-[#60A5FA] dark:text-[#1D72B8]">Nook</span>
               </span>
+              <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-brand-shimmer" />
             </div>
           </div>
         )}
@@ -130,8 +95,8 @@ export default function Navbar({
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           const navVisibilityClass = showBrandIntro
-            ? 'opacity-0 pointer-events-none'
-            : 'opacity-100 transition-opacity duration-300 ease-out';
+            ? 'opacity-0 scale-90 pointer-events-none'
+            : 'opacity-100 scale-100 transition-all duration-300 ease-out';
 
           if (item.isAction) {
             return (

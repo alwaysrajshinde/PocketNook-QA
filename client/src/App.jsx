@@ -301,6 +301,7 @@ function MainApp() {
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [isSpeedChipsOpen, setIsSpeedChipsOpen] = useState(false);
   const [isDesktopSettingsOpen, setIsDesktopSettingsOpen] = useState(false);
+  const [desktopTab, setDesktopTab] = useState('overview');
   const [budgetCardRect, setBudgetCardRect] = useState(null);
   const [tabSlideDir, setTabSlideDir] = useState(null);
   const [swipeDragX, setSwipeDragX] = useState(0);
@@ -839,11 +840,34 @@ function MainApp() {
               setIsDesktopSettingsOpen(true);
             }}
             hasUnreadNotifications={hasUnreadNotifs}
+            activeTab={desktopTab}
+            onTabChange={setDesktopTab}
           />
 
           {/* Single-Page Pro Bento Workspace */}
           <main className="flex-1 px-6 py-6 pb-12 max-w-7xl mx-auto w-full">
             <div className="page-enter">
+              {desktopTab === 'analytics' ? (
+                <Suspense fallback={null}>
+                  <Reports
+                    reportsData={reportsData}
+                    selectedMonth={selectedMonth}
+                    availableMonths={availableMonths}
+                    onSelectMonth={setSelectedMonth}
+                    formatCurrency={formatCurrency}
+                    activeTab={reportsActiveTab}
+                    onTabChange={handleReportsTabChange}
+                    isMobileScreen={false}
+                    onOpenDailyCheckin={() => {
+                      setCheckinDate(new Date().toISOString().slice(0, 10));
+                      setIsDailyCheckinOpen(true);
+                    }}
+                    onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
+                    onOpenCalendar={() => setIsCalendarOpen(true)}
+                    onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
+                  />
+                </Suspense>
+              ) : (
               <Home
                 dashboardData={dashboardData}
                 reportsData={reportsData}
@@ -865,10 +889,18 @@ function MainApp() {
                   setIsBudgetModalOpen(true);
                 }}
                 onManageSpeedChips={() => setIsSpeedChipsOpen(true)}
+                onOpenDailyCheckin={() => {
+                  setCheckinDate(new Date().toISOString().slice(0, 10));
+                  setIsDailyCheckinOpen(true);
+                }}
+                onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
+                onOpenCalendar={() => setIsCalendarOpen(true)}
+                onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
+                onOpenRecurring={() => setIsRecurringModalOpen(true)}
                 formatCurrency={formatCurrency}
                 onSelectMonth={setSelectedMonth}
                 transactionsSlot={(
-                  <div className="bg-white dark:bg-[#0F172A] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4">
+                  <div className="bg-white/95 dark:bg-[#0F172A]/95 rounded-3xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
                     <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/[0.06]">
                       <div>
                         <h2 className="text-base font-bold text-[#0B1220] dark:text-white tracking-tight">
@@ -900,6 +932,7 @@ function MainApp() {
                   </div>
                 )}
               />
+              )}
             </div>
           </main>
 
@@ -1512,21 +1545,6 @@ function MainApp() {
         categories={categories}
         onRefreshAll={handleRefreshAll}
       />
-
-      {/* Desktop Floating AI Chatbox Launcher (mobile uses Ask AI in bottom Navbar) */}
-      {isDesktopScreen && !isAnyOverlayOpen && (
-        <button
-          type="button"
-          onClick={() => setIsWhatsAppChatOpen(true)}
-          data-testid="ai-assistant-fab"
-          aria-label="Open PocketNook AI Chatbox"
-          title="PocketNook AI Chatbox"
-          className="fixed z-30 bottom-6 right-6 px-4 py-3 text-xs font-bold flex items-center gap-2 rounded-full bg-[#0B1220] hover:bg-slate-800 dark:bg-[#1D72B8] dark:hover:bg-[#165C96] text-white shadow-lg shadow-slate-900/25 border border-white/15 active:scale-95 transition-all cursor-pointer"
-        >
-          <MessageCircle size={16} className="text-sky-300 dark:text-white" />
-          <span>AI Chat</span>
-        </button>
-      )}
 
       {/* QA-Only: PocketNook AI Assistant Chatbox */}
       <WhatsAppChatboxModal

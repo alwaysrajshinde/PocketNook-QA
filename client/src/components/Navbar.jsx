@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Home, ReceiptText, Plus, BarChart2, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -36,33 +36,46 @@ export default function Navbar({
   introReady = true
 }) {
   const { t } = useLanguage();
-  const [introPending, setIntroPending] = useState(() => shouldPlayNavbarIntro());
   const [showBrandIntro, setShowBrandIntro] = useState(false);
   const [introKey, setIntroKey] = useState(0);
+  const hasPlayedInitialRef = useRef(!shouldPlayNavbarIntro());
+  const introTimerRef = useRef(null);
+
+  const triggerBrandIntro = () => {
+    if (isReducedMotionPreferred()) {
+      setShowBrandIntro(false);
+      return;
+    }
+    if (introTimerRef.current) clearTimeout(introTimerRef.current);
+    setIntroKey((k) => k + 1);
+    setShowBrandIntro(true);
+    introTimerRef.current = setTimeout(() => {
+      setShowBrandIntro(false);
+      introTimerRef.current = null;
+    }, NAVBAR_INTRO_DURATION_MS);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (introTimerRef.current) clearTimeout(introTimerRef.current);
+    };
+  }, []);
 
   // 1. Initial launch sequence: plays once after WelcomeGreetingOverlay closes
   useEffect(() => {
-    if (!introPending || !introReady) return undefined;
+    if (hasPlayedInitialRef.current || !introReady) return;
+    hasPlayedInitialRef.current = true;
     introShownThisLoad = true;
-    setIntroPending(false);
     try {
       window.sessionStorage.setItem(NAVBAR_INTRO_STORAGE_KEY, 'true');
     } catch {}
-
-    setIntroKey((k) => k + 1);
-    setShowBrandIntro(true);
-    const timer = setTimeout(() => {
-      setShowBrandIntro(false);
-    }, NAVBAR_INTRO_DURATION_MS);
-
-    return () => clearTimeout(timer);
-  }, [introPending, introReady]);
+    triggerBrandIntro();
+  }, [introReady]);
 
   // 2. App reopen without closing: replay smoothly when returning from background (>= 10s)
   useEffect(() => {
     if (typeof document === 'undefined' || isReducedMotionPreferred()) return undefined;
     let hiddenAt = null;
-    let resumeTimer = null;
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
@@ -73,12 +86,7 @@ export default function Navbar({
         const awayMs = Date.now() - hiddenAt;
         hiddenAt = null;
         if (awayMs >= RESUME_MIN_BACKGROUND_MS && introReady) {
-          if (resumeTimer) clearTimeout(resumeTimer);
-          setIntroKey((k) => k + 1);
-          setShowBrandIntro(true);
-          resumeTimer = setTimeout(() => {
-            setShowBrandIntro(false);
-          }, NAVBAR_INTRO_DURATION_MS);
+          triggerBrandIntro();
         }
       }
     };
@@ -86,7 +94,6 @@ export default function Navbar({
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      if (resumeTimer) clearTimeout(resumeTimer);
     };
   }, [introReady]);
 

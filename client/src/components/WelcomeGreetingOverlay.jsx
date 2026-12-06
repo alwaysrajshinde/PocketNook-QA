@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { markWelcomeGreetingShown } from '../services/welcomeSessionService';
 
@@ -48,6 +48,9 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
   const quoteKey = `positiveQuote_${quoteIndex}`;
   const quote = t(quoteKey, t('positiveQuote', POSITIVE_QUOTES[quoteIndex] || POSITIVE_QUOTES[0]));
 
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
   useEffect(() => {
     // Immediately record session flag so duplicate reloads during display never re-trigger
     markWelcomeGreetingShown();
@@ -59,7 +62,7 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
     const dismissTimer = setTimeout(() => {
       setFadingOut(true);
       setTimeout(() => {
-        if (onDismiss) onDismiss();
+        if (onDismissRef.current) onDismissRef.current();
       }, 600);
     }, 3800);
 
@@ -67,7 +70,7 @@ export default function WelcomeGreetingOverlay({ userName = 'Raj', onDismiss }) 
       clearTimeout(showTimer);
       clearTimeout(dismissTimer);
     };
-  }, [onDismiss]);
+  }, []);
 
   const handleManualDismiss = () => {
     setFadingOut(true);

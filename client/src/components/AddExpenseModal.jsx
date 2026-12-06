@@ -244,8 +244,8 @@ export default function AddExpenseModal({
 
   return createPortal(
     <div
-      className={`fixed left-0 right-0 z-50 flex justify-center px-3 pt-4 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in ${
-        viewportBox ? 'items-end pb-2 sm:items-center' : 'items-end pb-12 sm:items-center'
+      className={`fixed left-0 right-0 z-50 flex justify-center px-3.5 pt-4 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in ${
+        viewportBox ? 'items-end pb-2 sm:items-center' : 'items-end pb-16 sm:items-center'
       }`}
       style={viewportBox ? { top: viewportBox.top, height: viewportBox.height, touchAction: 'none' } : { top: 0, bottom: 0, touchAction: 'none' }}
     >
@@ -257,32 +257,40 @@ export default function AddExpenseModal({
         role="dialog"
         aria-modal="true"
         aria-label={editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
-        className={`relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-[78dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden border transition-all ${
+        className={`relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-[76dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden border transition-all ${
           addAnotherFlash
-            ? 'border-emerald-400/70 ring-2 ring-emerald-400/35 animate-add-another-pulse'
+            ? 'border-emerald-400/75 ring-2 ring-emerald-400/35 animate-add-another-pulse'
             : 'border-white/60 dark:border-white/10 animate-slide-up'
         }`}
         style={{ overscrollBehavior: 'contain' }}
       >
+        {/* Top emerald shimmer progress sweep on Add Another */}
+        {addAnotherFlash && (
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-400 via-sky-400 to-emerald-400 animate-batch-bar z-30" />
+        )}
+
         {/* Distinct "Add Another" Quick-Tuck Banner */}
         {addAnotherFlash && (
           <div
             key={addAnotherFlash.id}
             data-testid="add-another-flash"
-            className="mx-4 mt-2.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-[#0B1220] via-[#111B2E] to-[#0E3F6B] text-white border border-emerald-400/40 shadow-md flex items-center justify-between gap-2 animate-add-another-pill"
+            className="mx-4 mt-2.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-[#0B1220] via-[#111B2E] to-[#0E3F6B] text-white border border-emerald-400/45 shadow-lg flex items-center justify-between gap-2 animate-add-another-pill"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-[#0B1220] font-black text-xs flex items-center justify-center shrink-0 animate-spin-once">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 text-[#0B1220] font-black text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-400/40 animate-spin-once">
                 ₹
               </span>
               <div className="min-w-0">
-                <div className="text-[11px] font-extrabold text-emerald-300 truncate">
-                  Tucked {currency}{addAnotherFlash.amount.toLocaleString('en-IN')} · {addAnotherFlash.category}
+                <div className="text-[11.5px] font-extrabold text-emerald-300 truncate">
+                  Tucked {currency}{addAnotherFlash.amount.toLocaleString('en-IN')}
+                </div>
+                <div className="text-[10px] text-slate-300 truncate">
+                  {addAnotherFlash.category} · Ready for next
                 </div>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-sky-200 shrink-0">
-              Next #{addAnotherFlash.count + 1}
+            <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 shrink-0">
+              #{addAnotherFlash.count} Saved
             </span>
           </div>
         )}
@@ -336,7 +344,13 @@ export default function AddExpenseModal({
         </div>
 
         {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
-        <form id="add-expense-form" noValidate onSubmit={(e) => handleSubmit(e, false)} className="flex-1 overflow-y-auto px-4 pb-3 space-y-3">
+        <form
+          id="add-expense-form"
+          key={batchAddedCount}
+          noValidate
+          onSubmit={(e) => handleSubmit(e, false)}
+          className={`flex-1 overflow-y-auto px-4 pb-3 space-y-3 ${batchAddedCount > 0 ? 'animate-batch-reset' : ''}`}
+        >
           {duplicateWarning.isDuplicate && (
             <div
               data-testid="add-expense-duplicate-warning"

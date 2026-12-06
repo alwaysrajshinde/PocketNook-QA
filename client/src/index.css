@@ -802,6 +802,42 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
   animation: spinOnce 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes batchResetSlide {
+  0% {
+    opacity: 0.35;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes batchBarSweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    transform-origin: left;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.animate-batch-reset {
+  animation: batchResetSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-batch-bar {
+  animation: batchBarSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-coin-drop {
   animation: coinDropIntoPocket 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

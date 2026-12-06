@@ -108,7 +108,7 @@ export default function ExpenseCalendarModal({
                     onClose();
                     if (onSelectDate) onSelectDate(day.dateStr);
                   }}
-                  className={`h-11 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border ${
+                  className={`h-12 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border ${
                     isFuture
                       ? 'opacity-35 border-transparent text-slate-400 cursor-default'
                       : isLogged
@@ -120,7 +120,7 @@ export default function ExpenseCalendarModal({
                 >
                   <span>{day.dayNum}</span>
                   {isLogged && (
-                    <span className="text-[8px] font-extrabold leading-none truncate max-w-[90%]">
+                    <span className="text-[9.5px] font-extrabold leading-none tabular-nums truncate max-w-[92%] mt-0.5">
                       {formatCurrency(day.totalSpent)}
                     </span>
                   )}

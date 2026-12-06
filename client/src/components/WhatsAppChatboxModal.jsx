@@ -1341,7 +1341,7 @@ export default function WhatsAppChatboxModal({
             <div className="min-w-0 flex-1">
               <h3 id="pocketnook-chat-title" className="font-extrabold text-[15px] tracking-tight text-slate-900 dark:text-white leading-tight flex items-center gap-1.5">
                 <span>{CHAT_DISPLAY_NAME}</span>
-                <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD]">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD]">
                   Smart
                 </span>
               </h3>
@@ -1414,6 +1414,88 @@ export default function WhatsAppChatboxModal({
             const isUser = msg.sender === 'user';
             const isEditingThis = editingMsgId === msg.id;
 
+            const isWelcome = msg.type === 'onboarding_welcome';
+
+            if (isWelcome) {
+              const spentVal = Number(dashboardData?.total_spent || 0);
+              const remVal = Number(dashboardData?.remaining_budget || 0);
+              const todayVal = Number(dashboardData?.today_spent || 0);
+              return (
+                <div key={msg.id} className="animate-fade-in space-y-2.5" data-testid={`whatsapp-bubble-${msg.sender}`}>
+                  {/* Senior-Designer PocketNook AI Intelligence Hero Card */}
+                  <div className="dark-matte-card rounded-3xl p-4 text-white shadow-xl border border-white/10 space-y-3.5 relative overflow-hidden">
+                    <div className="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-[#38BDF8]/15 blur-2xl" />
+                    <div className="flex items-center gap-3 relative">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#1D72B8] via-[#38BDF8] to-[#6366F1] flex items-center justify-center shadow-md shadow-sky-500/30 shrink-0">
+                        <Sparkles size={18} className="text-white" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold tracking-tight text-white truncate">
+                          Hi {userName || 'there'}, ask me anything
+                        </div>
+                        <div className="text-[11px] text-slate-300">
+                          Forecasts, insights, merchant totals &amp; instant logging
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Live 3-stat Financial Pulse Strip */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Spent</div>
+                        <div className="text-xs font-extrabold text-white tabular-nums mt-0.5 truncate">{formatCurrency(spentVal)}</div>
+                      </div>
+                      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Left</div>
+                        <div className={`text-xs font-extrabold tabular-nums mt-0.5 truncate ${remVal < 0 ? 'text-rose-400' : 'text-emerald-300'}`}>
+                          {formatCurrency(remVal)}
+                        </div>
+                      </div>
+                      <div className="rounded-2xl bg-white/[0.06] border border-white/10 px-2.5 py-2 text-center">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today</div>
+                        <div className="text-xs font-extrabold text-sky-300 tabular-nums mt-0.5 truncate">{formatCurrency(todayVal)}</div>
+                      </div>
+                    </div>
+
+                    {/* Curated Smart Action Tiles */}
+                    <div className="grid grid-cols-2 gap-2" data-testid="onboarding-examples">
+                      {[
+                        { id: 'forecast', label: 'Monthly Forecast', sub: 'Month-end projection', query: 'What is my monthly spending forecast?' },
+                        { id: 'insights', label: 'Smart Insights', sub: 'Trends & anomalies', query: 'Give me smart spending insights' },
+                        { id: 'recap', label: 'Weekly Recap', sub: 'This week vs last', query: 'Show my weekly money recap' },
+                        { id: 'modes', label: 'Payment Modes', sub: 'UPI vs Card vs Cash', query: 'Show my payment mode breakdown' }
+                      ].map((tile) => (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          onClick={() => handleSendMessage(tile.query)}
+                          data-testid={`onboarding-example-${tile.id}`}
+                          className="p-2.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 text-left transition-all cursor-pointer active:scale-[0.98]"
+                        >
+                          <div className="text-xs font-bold text-white truncate">{tile.label}</div>
+                          <div className="text-[10px] text-slate-400 truncate mt-0.5">{tile.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Quick Tap Log Examples */}
+                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/10">
+                      {ONBOARDING_EXAMPLES.slice(0, 3).map((ex) => (
+                        <button
+                          key={ex.id}
+                          type="button"
+                          onClick={() => handleSendMessage(ex.query)}
+                          className="px-2.5 py-1 rounded-full bg-[#1D72B8]/25 hover:bg-[#1D72B8]/40 text-sky-200 text-[10.5px] font-semibold border border-sky-400/25 cursor-pointer"
+                        >
+                          &ldquo;{ex.label}&rdquo;
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
             return (
               <div
                 key={msg.id}
@@ -1423,30 +1505,19 @@ export default function WhatsAppChatboxModal({
                   className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-4 py-3 relative text-[13px] leading-relaxed transition-all ${
                     isUser
                       ? 'bg-[#0B1220] dark:bg-[#1D72B8] text-white font-medium rounded-tr-xs shadow-md shadow-slate-900/15 whitespace-pre-wrap'
-                      : 'bg-white/95 dark:bg-[#111B2E]/95 text-slate-800 dark:text-slate-100 rounded-tl-xs border border-white/80 dark:border-white/10 shadow-sm'
+                      : 'bg-white/95 dark:bg-[#111B2E]/95 text-slate-800 dark:text-slate-100 rounded-tl-xs border border-white/80 dark:border-white/10 border-l-[3px] border-l-[#1D72B8] shadow-sm'
                   }`}
                   data-testid={`whatsapp-bubble-${msg.sender}`}
                 >
+                  {!isUser && (
+                    <div className="flex items-center gap-1.5 mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1D72B8] dark:text-[#93C5FD]">
+                      <Sparkles size={11} />
+                      <span>PocketNook AI</span>
+                    </div>
+                  )}
                   <div className="space-y-0.5">
                     {isUser ? msg.text : formatBotMessage(msg.text, msg, (targetMsg) => setEditingMsgId(targetMsg.id))}
                   </div>
-
-                  {/* Tappable Onboarding Example Pills on Welcome Card */}
-                  {msg.type === 'onboarding_welcome' && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-white/[0.08] flex flex-wrap gap-1.5" data-testid="onboarding-examples">
-                      {ONBOARDING_EXAMPLES.map((ex) => (
-                        <button
-                          key={ex.id}
-                          type="button"
-                          onClick={() => handleSendMessage(ex.query)}
-                          data-testid={`onboarding-example-${ex.id}`}
-                          className="px-3 py-1.5 min-h-[36px] rounded-xl bg-blue-50 dark:bg-blue-900/35 hover:bg-blue-100 dark:hover:bg-blue-900/55 text-[#0B1220] dark:text-[#C4B5FD] font-semibold text-[11.5px] border border-blue-300/70 dark:border-blue-400/30 cursor-pointer"
-                        >
-                          &ldquo;{ex.label}&rdquo;
-                        </button>
-                      ))}
-                    </div>
-                  )}
 
                   {/* Inline Expense Editor (for corrections, low-confidence confirm, or category learning) */}
                   {isEditingThis && (msg.savedTransaction || msg.parsed || msg.pendingToolCall?.args) && (

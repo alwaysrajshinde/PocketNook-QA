@@ -172,7 +172,7 @@ export default function ShareToExpenseModal({
           </div>
         )}
         <form
-          key={`${payload?.receivedAt || ''}-${queueLength}`}
+          key={`${sharePayload?.receivedAt || ''}-${queueLength}`}
           onSubmit={handleSubmit}
           className="relative w-full max-h-[86vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/50 dark:border-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] animate-slide-up"
         >

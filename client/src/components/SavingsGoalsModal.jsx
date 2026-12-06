@@ -10,6 +10,25 @@ import {
 
 const GOAL_PRESETS = ['Emergency Fund', 'New Phone', 'Vacation', 'Bike / Car'];
 
+function getGoalEmoji(title = '') {
+  const lower = String(title).toLowerCase();
+  if (/emergency|rainy|medical|health|safety/.test(lower)) return '🛡️';
+  if (/phone|laptop|mac|ipad|tech|watch|gadget/.test(lower)) return '📱';
+  if (/vacation|trip|travel|flight|holiday|goa/.test(lower)) return '✈️';
+  if (/bike|car|scooter|vehicle|ev/.test(lower)) return '🚗';
+  if (/home|house|rent|furniture/.test(lower)) return '🏠';
+  return '🎯';
+}
+
+function getDaysLeftLabel(targetDate) {
+  if (!targetDate) return null;
+  const diff = Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000);
+  if (!Number.isFinite(diff)) return null;
+  if (diff < 0) return 'Target date passed';
+  if (diff === 0) return 'Due today';
+  return `${diff}d left`;
+}
+
 function GoalRing({ pct = 0, achieved = false }) {
   const r = 19;
   const c = 2 * Math.PI * r;
@@ -244,6 +263,7 @@ export default function SavingsGoalsModal({
           ) : (
             goals.map((g) => {
               const prog = computeGoalProgress(g);
+              const daysLeftLabel = getDaysLeftLabel(g.targetDate);
               return (
                 <div key={g.id} className="p-4 rounded-3xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
                   <div className="flex items-center justify-between gap-3">
@@ -251,17 +271,25 @@ export default function SavingsGoalsModal({
                       <GoalRing pct={prog.pct} achieved={prog.achieved} />
                       <div className="min-w-0">
                         <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                          <span aria-hidden="true">{getGoalEmoji(g.title)}</span>
                           <span className="truncate">{g.title}</span>
                           {prog.achieved && <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />}
                         </div>
                         <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
                           {formatCurrency(g.savedAmount)} <span className="text-slate-400">/ {formatCurrency(g.targetAmount)}</span>
                         </div>
-                        {prog.monthlyNeeded && !prog.achieved && (
-                          <div className="text-[10px] text-[#1D72B8] dark:text-[#93C5FD] font-semibold mt-0.5">
-                            ~{formatCurrency(prog.monthlyNeeded)}/mo by {g.targetDate}
-                          </div>
-                        )}
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                          {daysLeftLabel && !prog.achieved && (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                              {daysLeftLabel}
+                            </span>
+                          )}
+                          {prog.monthlyNeeded && !prog.achieved && (
+                            <span className="text-[10px] text-[#1D72B8] dark:text-[#93C5FD] font-bold">
+                              ~{formatCurrency(prog.monthlyNeeded)}/mo
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <button
@@ -272,6 +300,27 @@ export default function SavingsGoalsModal({
                     >
                       <Trash2 size={14} />
                     </button>
+                  </div>
+
+                  {/* Milestone Stepper */}
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[25, 50, 75, 100].map((m) => {
+                      const reached = prog.pct >= m;
+                      return (
+                        <div
+                          key={m}
+                          className={`text-center py-1 rounded-lg text-[10px] font-extrabold border transition-colors ${
+                            reached
+                              ? m === 100
+                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-[#1D72B8]/12 border-[#1D72B8]/25 text-[#1D72B8] dark:text-[#93C5FD]'
+                              : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/60 dark:border-white/5 text-slate-400'
+                          }`}
+                        >
+                          {m}%
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {!prog.achieved && (

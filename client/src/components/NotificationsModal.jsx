@@ -219,28 +219,25 @@ export default function NotificationsModal({
                   }}
                   className={`p-3.5 rounded-2xl border transition-all space-y-1.5 cursor-pointer ${
                     isFeatured
-                      ? 'dark-matte-card text-white border-white/10'
+                      ? 'dark-matte-card text-white border-white/10 shadow-md'
                       : isRead
-                      ? 'border-slate-100 dark:border-white/5 bg-slate-50/40 dark:bg-white/[0.02] opacity-75'
-                      : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#111B2E] shadow-xs hover:border-blue-300/60'
+                      ? 'border-white/50 dark:border-white/5 bg-white/55 dark:bg-white/[0.03] opacity-75'
+                      : 'border-white/80 dark:border-white/10 border-l-[3px] border-l-[#1D72B8] bg-white/95 dark:bg-[#111B2E] shadow-xs hover:border-blue-300/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Icon
-                        size={15}
-                        className={
-                          isFeatured
-                            ? 'text-blue-300 shrink-0'
-                            : n.type === 'update'
-                            ? 'text-[#1D72B8] dark:text-[#93C5FD] shrink-0'
-                            : n.type === 'success'
-                            ? 'text-emerald-600 dark:text-emerald-400 shrink-0'
-                            : n.type === 'warning'
-                            ? 'text-amber-600 dark:text-amber-400 shrink-0'
-                            : 'text-[#1D72B8] dark:text-[#3B82F6] shrink-0'
-                        }
-                      />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                        isFeatured
+                          ? 'bg-white/15 text-sky-300'
+                          : n.type === 'warning'
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                          : n.type === 'success'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#93C5FD]'
+                      }`}>
+                        <Icon size={14} />
+                      </span>
                       <span
                         className={`text-xs font-bold truncate ${
                           isFeatured

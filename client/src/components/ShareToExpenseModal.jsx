@@ -146,25 +146,28 @@ export default function ShareToExpenseModal({
       data-testid="share-to-expense-modal"
     >
       <div className="fixed inset-0" onClick={onCancel} />
-      <div className="relative w-full sm:max-w-md z-10 mt-6 sm:mt-0">
+      <div className="relative w-full sm:max-w-md z-10 mt-8 sm:mt-0">
         {/* Stacked Background Card Deck when multiple transactions are queued */}
         {queueLength > 2 && (
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-2"
-            className="pointer-events-none absolute inset-x-5 -top-5 h-12 rounded-t-3xl bg-white/60 dark:bg-[#16223A]/75 border border-white/50 dark:border-white/10 shadow-md flex items-start justify-center pt-1.5"
+            className="pointer-events-none absolute inset-x-6 -top-6 h-14 rounded-t-3xl bg-[#1D72B8]/55 border-2 border-sky-300/65 shadow-lg flex items-start justify-center pt-1.5"
           >
-            <span className="w-8 h-1 rounded-full bg-slate-300/80 dark:bg-white/20" />
+            <span className="w-10 h-1 rounded-full bg-white/50" />
           </div>
         )}
         {queueLength > 1 && (
           <div
             aria-hidden="true"
             data-testid="share-queue-deck-1"
-            className="pointer-events-none absolute inset-x-2.5 -top-2.5 h-12 rounded-t-3xl bg-white/80 dark:bg-[#131E34]/90 border border-white/60 dark:border-white/15 shadow-lg flex items-start justify-end pr-5 pt-1"
+            className="pointer-events-none absolute inset-x-3 -top-3.5 h-14 rounded-t-3xl bg-[#0F1B33] border-2 border-[#38BDF8]/80 shadow-xl flex items-start justify-between px-4 pt-1.5"
           >
-            <span className="text-[9.5px] font-extrabold text-[#1D72B8] dark:text-[#93C5FD]">
-              Next in queue
+            <span className="text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">
+              Queued Next
+            </span>
+            <span className="text-[10px] font-extrabold text-white">
+              +{queueLength - 1} waiting
             </span>
           </div>
         )}

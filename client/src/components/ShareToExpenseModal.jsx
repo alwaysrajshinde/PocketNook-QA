@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { extractSharedExpense } from '../services/shareExtractionService';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
+import { IS_QA } from '../utils/appBrand';
 
 const PAYMENT_MODES = ['UPI', 'Card', 'Cash', 'Net Banking'];
 
@@ -50,6 +51,7 @@ export default function ShareToExpenseModal({
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [referenceId, setReferenceId] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+  const [showOcrDebug, setShowOcrDebug] = useState(false);
   const [saving, setSaving] = useState(false);
   const [validationError, setValidationError] = useState('');
 
@@ -144,10 +146,26 @@ export default function ShareToExpenseModal({
       data-testid="share-to-expense-modal"
     >
       <div className="fixed inset-0" onClick={onCancel} />
-      <form
-        onSubmit={handleSubmit}
-        className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-white/40 dark:border-white/10"
-      >
+      <div className="relative w-full sm:max-w-md z-10">
+        {/* Stacked Background Card Deck when multiple transactions are queued */}
+        {queueLength > 2 && (
+          <div
+            aria-hidden="true"
+            data-testid="share-queue-deck-2"
+            className="pointer-events-none absolute inset-x-4 -bottom-4 h-16 rounded-3xl bg-white/55 dark:bg-[#111B2E]/60 border border-white/40 dark:border-white/10 shadow-lg scale-[0.92] transition-transform"
+          />
+        )}
+        {queueLength > 1 && (
+          <div
+            aria-hidden="true"
+            data-testid="share-queue-deck-1"
+            className="pointer-events-none absolute inset-x-2 -bottom-2 h-16 rounded-3xl bg-white/75 dark:bg-[#111B2E]/80 border border-white/50 dark:border-white/15 shadow-xl scale-[0.96] transition-transform"
+          />
+        )}
+        <form
+          onSubmit={handleSubmit}
+          className="relative w-full max-h-[88vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 space-y-4 border border-white/40 dark:border-white/10"
+        >
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -358,6 +376,22 @@ export default function ShareToExpenseModal({
                     {extraction.rawPreview}
                   </pre>
                 )}
+                {IS_QA && (sharePayload.ocrText || sharePayload.text) && (
+                  <div className="pt-1 border-t border-slate-200/40 dark:border-white/5">
+                    <button
+                      type="button"
+                      onClick={() => setShowOcrDebug((v) => !v)}
+                      className="text-[10px] font-bold text-[#1D72B8] dark:text-[#93C5FD] hover:underline cursor-pointer"
+                    >
+                      {showOcrDebug ? 'Hide Raw OCR Debug' : 'Show Raw OCR Debug (QA)'}
+                    </button>
+                    {showOcrDebug && (
+                      <pre className="mt-1 p-2 rounded-xl bg-slate-900 text-slate-100 text-[10px] whitespace-pre-wrap break-words max-h-28 overflow-y-auto">
+                        {`mime=${sharePayload.mimeType || 'unknown'} | lines=${Array.isArray(sharePayload.ocrLines) ? sharePayload.ocrLines.length : 0}\n${sharePayload.ocrText || sharePayload.text || ''}`}
+                      </pre>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -381,6 +415,7 @@ export default function ShareToExpenseModal({
           </button>
         </div>
       </form>
+      </div>
     </div>
   );
 }

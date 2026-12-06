@@ -221,18 +221,21 @@ export function extractAmountDetails(text, ocrLines = null) {
       const numStr = m[1];
       if (!/\.\d/.test(numStr) && numStr.replace(/,/g, '').length >= 8) continue;
       // Check local window around match for promo/ref/account noise
+      const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
       const localBefore = line.slice(Math.max(0, m.index - 18), m.index);
-      const isLocalNoise = isLinePromoNoise || isPrevNoise || /(?:utr|rrn|ref\s*(?:no|id)|txn\s*id|order\s*id)\s*[:.#\- ]*$/i.test(localBefore);
+      const isStrictIdPrev = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|mobile|phone|\+91)/i.test(prevLine);
+      const isLocalNoise = isLinePromoNoise || (hasCurr ? isStrictIdPrev : isPrevNoise) || /(?:utr|rrn|ref\s*(?:no|id)|txn\s*id|order\s*id)\s*[:.#\- ]*$/i.test(localBefore);
       const basePenalty = isLocalNoise ? -150 : 0;
-      if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|amount|total)/i.test(raw)) {
+      if (/(?:₹|rs\.?|inr|¥|paid|debited|spent|sent|transferred|amount|total)/i.test(raw)) {
         const val = parseAmountNumber(numStr);
-        const hasCurr = /(?:₹|rs\.?|inr|¥)/i.test(raw);
         addCandidate(val, (hasCurr ? 65 : 40) + upperHalfBonus + paymentCueBonus + heroBonus + basePenalty);
       }
     }
 
     // 2. Standalone amount line (handles OCR dropping or misreading '₹' as R/¥/?/F/t)
-    const isStandaloneNoise = isLinePromoNoise || isPrevNoise || PROMO_OR_NOISE_LINE.test(line);
+    const hasExplicitCurrOnLine = /(?:₹|rs\.?|inr|¥)/i.test(line);
+    const isStrictIdPrevLine = /(?:upi\s*transaction\s*id|google\s*transaction\s*id|phonepe\s*transaction\s*id|paytm\s*order\s*id|transaction\s*id|utr|rrn|ref(?:erence)?\s*(?:no|id)|upi\s*id|mobile|phone|\+91)/i.test(prevLine);
+    const isStandaloneNoise = isLinePromoNoise || (hasExplicitCurrOnLine ? isStrictIdPrevLine : isPrevNoise) || PROMO_OR_NOISE_LINE.test(line);
     if ((hasPaymentContext || isHeroFont) && !isStandaloneNoise && !/\b(?:am|pm)\b/i.test(line)) {
       const standalone = line.match(/^(?:[₹¥?Ft]|r(?=\d))?\s*(\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)\s*[₹¥?]?$/i);
       if (standalone && standalone[1]) {
@@ -443,7 +446,10 @@ export function suggestCategory(text, merchant, availableCategories = [], note =
  */
 export function extractSharedExpense(payload = {}, availableCategories = []) {
   const sourceType = payload.type === 'image' ? 'image' : 'text';
-  const combinedImageText = [payload.text, payload.ocrText].filter(Boolean).join('\n');
+  const ocrLinesText = Array.isArray(payload.ocrLines)
+    ? payload.ocrLines.map((l) => l?.text || '').filter(Boolean).join('\n')
+    : '';
+  const combinedImageText = [payload.text, payload.ocrText || ocrLinesText].filter(Boolean).join('\n');
   const rawText = sanitizeInput(sourceType === 'image' ? combinedImageText : (payload.text || ''));
 
   if (!rawText) {

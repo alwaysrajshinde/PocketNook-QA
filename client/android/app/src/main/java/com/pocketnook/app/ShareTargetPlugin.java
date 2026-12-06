@@ -152,18 +152,32 @@ public class ShareTargetPlugin extends Plugin {
                         final String baseRecognized = visionText != null ? visionText.getText() : "";
                         final JSArray linesArr = extractOcrLines(visionText);
 
-                        // Dual-pass OCR: if white-on-purple/dark header (PhonePe/Paytm/Kotak) yielded weak/no digits, retry inverted
-                        boolean needsInvertedPass = baseRecognized.trim().length() < 35 || !baseRecognized.matches("(?s).*\\d+.*");
+                        // Dual-pass OCR: PhonePe (white-on-purple header), Paytm/Kotak (dark headers) often have
+                        // readable white body text (UTR/bank) while Pass 1 misses the white-on-color hero ₹ amount.
+                        boolean hasExplicitCurrency = baseRecognized.matches("(?s).*(?:₹|Rs\\.?|INR)\\s*\\d+.*");
+                        boolean needsInvertedPass = baseRecognized.trim().length() < 35
+                            || !baseRecognized.matches("(?s).*\\d+.*")
+                            || !hasExplicitCurrency;
                         if (needsInvertedPass) {
                             Bitmap inverted = createInvertedBitmap(bitmapToRecycle);
                             if (inverted != null) {
                                 recognizerRef.process(InputImage.fromBitmap(inverted, 0))
                                     .addOnSuccessListener(invText -> {
                                         String invStr = invText != null ? invText.getText() : "";
-                                        String mergedText = (invStr.length() > baseRecognized.length()) ? (baseRecognized + "\n" + invStr).trim() : baseRecognized;
+                                        String mergedText = !invStr.trim().isEmpty()
+                                            ? (baseRecognized + "\n" + invStr).trim()
+                                            : baseRecognized;
                                         if (mergedText.length() > MAX_TEXT_CHARS) mergedText = mergedText.substring(0, MAX_TEXT_CHARS);
                                         payload.put("ocrText", mergedText);
-                                        payload.put("ocrLines", invStr.length() > baseRecognized.length() ? extractOcrLines(invText) : linesArr);
+                                        JSArray mergedLines = new JSArray();
+                                        for (int i = 0; i < linesArr.length(); i++) {
+                                            try { mergedLines.put(linesArr.get(i)); } catch (Exception ignored) {}
+                                        }
+                                        JSArray invLines = extractOcrLines(invText);
+                                        for (int i = 0; i < invLines.length(); i++) {
+                                            try { mergedLines.put(invLines.get(i)); } catch (Exception ignored) {}
+                                        }
+                                        payload.put("ocrLines", mergedLines);
                                         String preview = createLightweightPreview(bitmapToRecycle);
                                         if (preview != null) payload.put("previewDataUrl", preview);
                                         inverted.recycle();

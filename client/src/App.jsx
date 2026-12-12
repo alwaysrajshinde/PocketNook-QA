@@ -25,7 +25,6 @@ const DailyCheckinModal = lazy(() => import('./components/DailyCheckinModal'));
 const WeeklyRecapModal = lazy(() => import('./components/WeeklyRecapModal'));
 const ExpenseCalendarModal = lazy(() => import('./components/ExpenseCalendarModal'));
 const SavingsGoalsModal = lazy(() => import('./components/SavingsGoalsModal'));
-import WelcomeGreetingOverlay from './components/WelcomeGreetingOverlay';
 import SyncProgressIndicator from './components/SyncProgressIndicator';
 import AuthGate from './components/AuthGate';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -48,8 +47,6 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import {
-  shouldShowWelcomeGreeting,
-  markWelcomeGreetingShown,
   resetSessionGreeting,
   recordSessionActivity
 } from './services/welcomeSessionService';
@@ -103,7 +100,7 @@ function MainApp() {
   const [dashboardData, setDashboardData] = useState(null);
   const [reportsData, setReportsData] = useState(null);
   const [categories, setCategories] = useState([]);
-  const [showWelcomeOverlay, setShowWelcomeOverlay] = useState(() => shouldShowWelcomeGreeting(user?.uid));
+  const [showWelcomeOverlay] = useState(false);
   const [hasUnreadNotifs, setHasUnreadNotifs] = useState(() => {
     return notificationService.getUnreadCount() > 0;
   });
@@ -532,7 +529,7 @@ function MainApp() {
 
     const nowMs = Date.now();
     if (nowMs - lastBackExitAttemptRef.current < 2000) {
-      import('@capacitor/app').then(({ App: CapApp }) => CapApp.exitApp()).catch(() => {});
+      CapacitorApp.exitApp().catch(() => {});
     } else {
       lastBackExitAttemptRef.current = nowMs;
       showToast('Press back again to exit', 'info', 1800);
@@ -543,12 +540,14 @@ function MainApp() {
     let listenerHandle = null;
     let active = true;
     if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
-      import('@capacitor/app')
-        .then(async ({ App: CapApp }) => {
-          if (!active) return;
-          listenerHandle = await CapApp.addListener('backButton', () => {
-            if (backHandlerRef.current) backHandlerRef.current();
-          });
+      Promise.resolve(
+        CapacitorApp.addListener('backButton', () => {
+          if (backHandlerRef.current) backHandlerRef.current();
+        })
+      )
+        .then((handle) => {
+          if (active) listenerHandle = handle;
+          else handle?.remove?.();
         })
         .catch(() => {});
     }
@@ -684,6 +683,9 @@ function MainApp() {
   };
 
   useEffect(() => {
+    if (user && navigator.onLine && syncService.triggerAutoSync) {
+      syncService.triggerAutoSync(user.uid || user.id).catch(() => {});
+    }
     loadInitialData();
   }, [user]);
 
@@ -877,7 +879,7 @@ function MainApp() {
           <SyncProgressIndicator syncState={syncState} isDesktop={true} />
 
           {/* Unverified Email Warning Banner (Desktop) */}
-          {user && !isEmailVerified && !dismissedEmailBanner && (
+          {user?.is_new_user && !isEmailVerified && !dismissedEmailBanner && (
             <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-4 transition-colors">
               <div className="flex items-center gap-2 flex-1 min-w-0">
                 <ShieldCheck size={16} className="text-amber-600 dark:text-amber-400 flex-shrink-0" />
@@ -913,7 +915,7 @@ function MainApp() {
             availableMonths={availableMonths}
             onSelectMonth={setSelectedMonth}
             onOpenAddExpense={() => openAddModal(null)}
-            onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
+            onOpenWhatsAppAssistant={null}
             onOpenNotifications={openNotificationsModal}
             onOpenSettings={() => {
               setSettingsSection('account');
@@ -1058,7 +1060,7 @@ function MainApp() {
                     }}
                     onOpenTour={() => setIsOnboardingTourOpen(true)}
                     onOpenReleaseNotes={openReleaseNotesModal}
-                    onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
+                    onOpenWhatsAppAssistant={null}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
                     onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
                     onSectionChange={(sec) => setSettingsSection(sec)}
@@ -1142,7 +1144,7 @@ function MainApp() {
           <SyncProgressIndicator syncState={syncState} isDesktop={false} />
 
           {/* Unverified Email Warning Banner (Mobile) */}
-          {user && !isEmailVerified && !dismissedEmailBanner && (
+          {user?.is_new_user && !isEmailVerified && !dismissedEmailBanner && (
             <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-2 transition-colors">
               <div className="flex-1 min-w-0 pr-1">
                 <span className="font-semibold block truncate">Please verify your email ({user.email})</span>
@@ -1245,7 +1247,7 @@ function MainApp() {
                   formatCurrency={formatCurrency}
                   categories={categories}
                   onOpenSmsParser={() => setIsSmsParserOpen(true)}
-                  onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
+                  onOpenWhatsAppAssistant={null}
                   onOpenReceiptScanner={() => setIsReceiptScannerOpen(true)}
                   onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
                   onOpenRecurring={() => setIsRecurringModalOpen(true)}
@@ -1311,7 +1313,7 @@ function MainApp() {
                     onLogout={handleLogout}
                     onOpenTour={() => setIsOnboardingTourOpen(true)}
                     onOpenReleaseNotes={openReleaseNotesModal}
-                    onOpenWhatsAppAssistant={() => setIsWhatsAppChatOpen(true)}
+                    onOpenWhatsAppAssistant={null}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
                     onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
                     onSectionChange={(sec) => handleNavigate({ tab: 'settings', section: sec }, true)}
@@ -1394,9 +1396,9 @@ function MainApp() {
             </div>
           </main>
 
-          {/* Android Mobile Bottom Navigation Bar with Center FAB & Ask AI */}
+          {/* Android Mobile Bottom Navigation Bar with Center FAB & More */}
           <Navbar
-            activeTab={activeTab === 'not_found' ? 'home' : (activeTab === 'settings' && settingsSection === 'app-settings' ? 'app-settings' : activeTab)}
+            activeTab={activeTab === 'not_found' ? 'home' : activeTab}
             onTabChange={(tab) => {
               const curIdx = MOBILE_TAB_ORDER.indexOf(activeTab);
               const nextIdx = MOBILE_TAB_ORDER.indexOf(tab);
@@ -1406,11 +1408,9 @@ function MainApp() {
                 setTabSlideDir(null);
               }
               setSettingsSearch('');
-              handleNavigate({ tab, section: tab === 'settings' ? 'account' : null });
+              handleNavigate({ tab, section: null });
             }}
             onOpenAddExpense={() => openAddModal(null)}
-            onOpenAskAi={() => setIsWhatsAppChatOpen(true)}
-            isAiOpen={isWhatsAppChatOpen}
             introReady={!showWelcomeOverlay}
           />
         </div>
@@ -1588,16 +1588,6 @@ function MainApp() {
           showToast('Import batch reverted successfully!', 'info');
         }}
       />
-      {/* User's Custom Welcome Back Motivational Overlay */}
-      {showWelcomeOverlay && (
-        <WelcomeGreetingOverlay
-          userName={user?.displayName || user?.name || settings?.user_name || (user?.email ? user.email.split('@')[0] : 'Raj')}
-          onDismiss={() => {
-            markWelcomeGreetingShown();
-            setShowWelcomeOverlay(false);
-          }}
-        />
-      )}
 
       {/* Feature 1: SMS & UPI Smart Parser Modal */}
       <SmsParserModal

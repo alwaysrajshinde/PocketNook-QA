@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import {
   DollarSign, User, Tag, Download, Upload, Database, Check, AlertCircle,
@@ -25,8 +25,8 @@ import syncService from '../services/syncService';
 import notificationService from '../services/notificationService';
 import { APP_VERSION, APP_RELEASE_DATE, APP_INKED_VERSION, APP_SHORT_DATE } from '../constants/version';
 import GoogleSheetsExportModal from '../components/export/GoogleSheetsExportModal';
-import RecurringSubscriptionsModal from '../components/RecurringSubscriptionsModal';
-import ReceiptScannerModal from '../components/ReceiptScannerModal';
+const RecurringSubscriptionsModal = lazy(() => import('../components/RecurringSubscriptionsModal'));
+const ReceiptScannerModal = lazy(() => import('../components/ReceiptScannerModal'));
 import { getLocalTransactions, getTransactions } from '../services/api';
 import { loadCopilotPreferences, saveAiDataConsent } from '../services/chatStorageService';
 import { buildMoreSearchIndex, searchMoreIndex } from '../services/moreSearchService';
@@ -2941,23 +2941,25 @@ export default function Settings({
         formatCurrency={formatCurrency}
       />
 
-      {/* Recurring Subscriptions & Bills Modal */}
-      <RecurringSubscriptionsModal
-        isOpen={isRecurringModalOpen}
-        onClose={() => setIsRecurringModalOpen(false)}
-        formatCurrency={formatCurrency}
-        categories={categories}
-        onRefreshAll={onRefreshAll}
-      />
+      <Suspense fallback={null}>
+        {/* Recurring Subscriptions & Bills Modal */}
+        <RecurringSubscriptionsModal
+          isOpen={isRecurringModalOpen}
+          onClose={() => setIsRecurringModalOpen(false)}
+          formatCurrency={formatCurrency}
+          categories={categories}
+          onRefreshAll={onRefreshAll}
+        />
 
-      {/* Smart Receipt Scanner & OCR Modal */}
-      <ReceiptScannerModal
-        isOpen={isReceiptScannerModalOpen}
-        onClose={() => setIsReceiptScannerModalOpen(false)}
-        formatCurrency={formatCurrency}
-        categories={categories}
-        onRefreshAll={onRefreshAll}
-      />
+        {/* Smart Receipt Scanner & OCR Modal */}
+        <ReceiptScannerModal
+          isOpen={isReceiptScannerModalOpen}
+          onClose={() => setIsReceiptScannerModalOpen(false)}
+          formatCurrency={formatCurrency}
+          categories={categories}
+          onRefreshAll={onRefreshAll}
+        />
+      </Suspense>
 
       {/* Global Coming Soon Feature Preview Modal */}
       <ComingSoonPreviewModal

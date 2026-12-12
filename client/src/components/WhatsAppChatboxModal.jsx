@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import DOMPurify from 'dompurify';
+import PocketNookLogo from './PocketNookLogo';
 import {
   X, Send, CheckCheck, Mic, Sparkles,
   Trash2, ArrowLeft, ShieldCheck, Scale, Users,
@@ -1312,8 +1313,8 @@ export default function WhatsAppChatboxModal({
             </button>
 
             <div className="relative flex-shrink-0">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#1D72B8] via-[#38BDF8] to-[#6366F1] flex items-center justify-center shadow-md shadow-sky-500/30 ring-2 ring-white/80 dark:ring-white/15">
-                <Sparkles size={16} className="text-white" />
+              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#0B1220] via-[#1D72B8] to-[#38BDF8] flex items-center justify-center shadow-xs ring-1 ring-white/20">
+                <PocketNookLogo size={18} className="text-white" />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-white dark:border-[#0B1220] rounded-full" />
             </div>

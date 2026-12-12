@@ -10,15 +10,19 @@ export default defineConfig({
     tailwindcss()
   ],
   build: {
-    rollupOptions: {
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: {
       output: {
         manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined;
-          if (id.includes('firebase')) return 'vendor-firebase';
-          if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
-          if (id.includes('lucide-react')) return 'vendor-icons';
-          if (id.includes('react-dom') || id.includes('react/')) return 'vendor-react';
-          return undefined;
+          if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+            return 'vendor-firebase';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
+            return 'vendor-react';
+          }
         }
       }
     }

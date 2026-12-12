@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  ArrowLeft,
+  X,
   Plus,
   Check,
   Pause,
@@ -37,7 +37,6 @@ export default function RecurringSubscriptionsModal({
   const [subscriptions, setSubscriptions] = useState([]);
   const [dismissedKeys, setDismissedKeys] = useState([]);
   const [showForm, setShowForm] = useState(false);
-  const [expandedId, setExpandedId] = useState(null);
   const [editingSub, setEditingSub] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -47,14 +46,12 @@ export default function RecurringSubscriptionsModal({
   const [formFrequency, setFormFrequency] = useState('monthly');
   const [formBillingDay, setFormBillingDay] = useState(1);
   const [formPaymentMethod, setFormPaymentMethod] = useState('UPI');
-  const [formNotes, setFormNotes] = useState('');
 
   useEffect(() => {
     if (isOpen) {
       setSubscriptions(getRecurringSubscriptions());
       setShowForm(false);
       setEditingSub(null);
-      setExpandedId(null);
     }
   }, [isOpen]);
 
@@ -90,7 +87,6 @@ export default function RecurringSubscriptionsModal({
     setFormFrequency('monthly');
     setFormBillingDay(new Date().getDate());
     setFormPaymentMethod('UPI');
-    setFormNotes('');
     setShowForm(true);
   };
 
@@ -102,7 +98,6 @@ export default function RecurringSubscriptionsModal({
     setFormFrequency(sub.frequency || 'monthly');
     setFormBillingDay(sub.billingDay || 1);
     setFormPaymentMethod(sub.paymentMethod || 'UPI');
-    setFormNotes(sub.notes || '');
     setShowForm(true);
   };
 
@@ -126,7 +121,6 @@ export default function RecurringSubscriptionsModal({
       frequency: formFrequency,
       billingDay: parseInt(formBillingDay, 10) || 1,
       paymentMethod: formPaymentMethod,
-      notes: formNotes.trim(),
       status: editingSub ? editingSub.status : 'active',
       nextDueDate: calculateNextDueDate(formFrequency, formBillingDay)
     });
@@ -144,7 +138,6 @@ export default function RecurringSubscriptionsModal({
 
   const handleDelete = (subId, name) => {
     deleteRecurringSubscription(subId);
-    setExpandedId(null);
     showToast(`Removed "${name}"`, 'success');
   };
 
@@ -171,67 +164,52 @@ export default function RecurringSubscriptionsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 sm:backdrop-blur-xs flex justify-center animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
       data-testid="recurring-subscriptions-modal"
     >
-      <div className="w-full sm:max-w-lg sm:my-6 sm:rounded-3xl bg-[#F4F7FB] dark:bg-[#070B14] sm:border sm:border-slate-200/80 dark:sm:border-white/10 flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl">
-        {/* Top Bar */}
-        <div className="px-4 pt-4 pb-3 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Back"
-            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs cursor-pointer"
-          >
-            <ArrowLeft size={17} />
-          </button>
-          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tracking-tight">
-            Recurring &amp; Bills
-          </span>
-          <button
-            type="button"
-            data-testid="btn-add-subscription"
-            onClick={() => (showForm ? setShowForm(false) : handleStartAdd())}
-            className="px-3.5 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
-          >
-            <Plus size={13} />
-            <span>{showForm ? 'Close' : 'Add Bill'}</span>
-          </button>
+      <div className="fixed inset-0" onClick={onClose} />
+      <div className="relative z-10 w-full sm:max-w-md max-h-[88vh] flex flex-col bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+        {/* Drag Handle + Header */}
+        <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10">
+          <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white">Recurring &amp; Bills</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums" data-testid="monthly-burn-rate-amount">
+                {formatCurrency(burnRate.monthlyTotal)}/mo · {burnRate.activeCount} active
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="btn-add-subscription"
+                onClick={() => (showForm ? setShowForm(false) : handleStartAdd())}
+                className="px-3 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+              >
+                <Plus size={13} />
+                <span>{showForm ? 'Cancel' : 'Add Bill'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close Modal"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-4">
-          {/* Hero Summary Card */}
-          {!showForm && (
-            <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D4E89] text-white shadow-md flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-medium text-blue-100/80">Monthly Fixed Bills</div>
-                <div
-                  className="text-3xl font-extrabold tabular-nums mt-0.5"
-                  data-testid="monthly-burn-rate-amount"
-                >
-                  {formatCurrency(burnRate.monthlyTotal)}
-                </div>
-              </div>
-              <div className="text-right text-xs text-blue-100/80 tabular-nums space-y-0.5">
-                <div>
-                  <strong className="text-white">{formatCurrency(burnRate.yearlyTotal)}</strong>/yr
-                </div>
-                <div>
-                  <strong className="text-white">{burnRate.activeCount}</strong> active
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Add / Edit Form */}
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {showForm ? (
             <form
               onSubmit={handleSaveForm}
-              className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3"
+              className="p-4 rounded-2xl bg-[#F4F7FB] dark:bg-[#162033] space-y-3"
             >
-              <div className="text-sm font-extrabold text-[#0B1220] dark:text-white">
-                {editingSub ? 'Edit Recurring Bill' : 'New Recurring Bill'}
+              <div className="text-sm font-bold text-[#0B1220] dark:text-white">
+                {editingSub ? 'Edit Bill' : 'New Recurring Bill'}
               </div>
 
               <input
@@ -240,11 +218,11 @@ export default function RecurringSubscriptionsModal({
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="Bill name (e.g., Netflix, Rent, Wi-Fi)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                 required
               />
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="number"
                   step="0.01"
@@ -252,14 +230,14 @@ export default function RecurringSubscriptionsModal({
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value)}
                   placeholder="Amount (₹)"
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                   required
                 />
                 <select
                   data-testid="select-sub-frequency"
                   value={formFrequency}
                   onChange={(e) => setFormFrequency(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                 >
                   <option value="monthly">Monthly</option>
                   <option value="yearly">Yearly</option>
@@ -267,7 +245,7 @@ export default function RecurringSubscriptionsModal({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="number"
                   min="1"
@@ -276,13 +254,13 @@ export default function RecurringSubscriptionsModal({
                   value={formBillingDay}
                   onChange={(e) => setFormBillingDay(e.target.value)}
                   placeholder={formFrequency === 'weekly' ? 'Weekday (1-7)' : 'Day of month'}
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                 />
                 <select
                   data-testid="select-sub-payment-method"
                   value={formPaymentMethod}
                   onChange={(e) => setFormPaymentMethod(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                 >
                   <option value="UPI">UPI</option>
                   <option value="Credit Card">Credit Card</option>
@@ -295,7 +273,7 @@ export default function RecurringSubscriptionsModal({
               <select
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
               >
                 {categories.length > 0 ? (
                   categories.map((cat) => (
@@ -314,227 +292,197 @@ export default function RecurringSubscriptionsModal({
                 )}
               </select>
 
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="submit"
-                  data-testid="btn-save-subscription"
-                  className="flex-1 py-2.5 rounded-xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
-                >
-                  {editingSub ? 'Update Bill' : 'Save Bill'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
+              <button
+                type="submit"
+                data-testid="btn-save-subscription"
+                className="w-full py-2.5 rounded-xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+              >
+                {editingSub ? 'Update Bill' : 'Save Bill'}
+              </button>
             </form>
           ) : (
             <>
-              {/* Due Within 7 Days */}
               {upcomingRenewals.length > 0 && (
                 <div className="space-y-2">
-                  <div className="px-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+                  <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
                     Due within 7 days ({upcomingRenewals.length})
                   </div>
-                  <div className="space-y-2">
-                    {upcomingRenewals.map((sub) => (
-                      <div
-                        key={sub.id}
-                        data-testid={`upcoming-item-${sub.id}`}
-                        className="p-3.5 rounded-2xl bg-amber-500/8 dark:bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sub.name}</div>
-                          <div className="text-xs text-amber-700 dark:text-amber-300">
-                            {sub.daysRemaining === 0 ? 'Due today' : `Due in ${sub.daysRemaining}d`} · {sub.nextDueDate}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
-                            {formatCurrency(sub.amount)}
-                          </span>
-                          <button
-                            type="button"
-                            data-testid={`btn-log-expense-${sub.id}`}
-                            disabled={isSubmitting}
-                            onClick={() => handleLogExpense(sub)}
-                            className="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold cursor-pointer"
-                          >
-                            Mark Paid
-                          </button>
+                  {upcomingRenewals.map((sub) => (
+                    <div
+                      key={sub.id}
+                      data-testid={`upcoming-item-${sub.id}`}
+                      className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sub.name}</div>
+                        <div className="text-xs text-amber-700 dark:text-amber-300">
+                          {sub.daysRemaining === 0 ? 'Due today' : `Due in ${sub.daysRemaining}d`} · {formatCurrency(sub.amount)}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                      <button
+                        type="button"
+                        data-testid={`btn-log-expense-${sub.id}`}
+                        disabled={isSubmitting}
+                        onClick={() => handleLogExpense(sub)}
+                        className="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold cursor-pointer shrink-0"
+                      >
+                        Mark Paid
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {/* Auto-Detected Repeats */}
               {suggestions.length > 0 && (
                 <div className="space-y-2" data-testid="detected-recurring-banner">
-                  <div className="px-1 flex items-center gap-1.5 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA]">
                     <Sparkles size={13} />
                     <span>Detected from your spending</span>
                   </div>
-                  <div className="space-y-2">
-                    {suggestions.map((sug) => (
-                      <div
-                        key={sug.patternKey}
-                        className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-[#1D72B8]/25 shadow-xs flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sug.name}</div>
-                          <div className="text-xs text-slate-400 capitalize">
-                            {formatCurrency(sug.amount)} · {sug.frequency}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = saveRecurringSubscription({
-                                name: sug.name,
-                                amount: sug.amount,
-                                category: sug.category,
-                                frequency: sug.frequency,
-                                billingDay: sug.billingDay,
-                                paymentMethod: sug.paymentMethod,
-                                status: 'active',
-                                reminderDays: 5
-                              });
-                              setSubscriptions(updated);
-                              showToast(`Tracking ${sug.name}`, 'success');
-                            }}
-                            className="px-3 py-1 rounded-full bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
-                          >
-                            Track
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              dismissRecurringPattern(sug.patternKey);
-                              setDismissedKeys((prev) => [...prev, sug.patternKey]);
-                            }}
-                            className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500 text-xs font-semibold cursor-pointer"
-                          >
-                            Ignore
-                          </button>
+                  {suggestions.map((sug) => (
+                    <div
+                      key={sug.patternKey}
+                      className="p-3 rounded-2xl bg-[#F4F7FB] dark:bg-[#162033] flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sug.name}</div>
+                        <div className="text-xs text-slate-500 capitalize">
+                          {formatCurrency(sug.amount)} · {sug.frequency}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const updated = saveRecurringSubscription({
+                              name: sug.name,
+                              amount: sug.amount,
+                              category: sug.category,
+                              frequency: sug.frequency,
+                              billingDay: sug.billingDay,
+                              paymentMethod: sug.paymentMethod,
+                              status: 'active',
+                              reminderDays: 5
+                            });
+                            setSubscriptions(updated);
+                            showToast(`Tracking ${sug.name}`, 'success');
+                          }}
+                          className="px-3 py-1 rounded-full bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+                        >
+                          Track
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            dismissRecurringPattern(sug.patternKey);
+                            setDismissedKeys((prev) => [...prev, sug.patternKey]);
+                          }}
+                          className="px-2.5 py-1 rounded-full bg-white dark:bg-white/10 text-slate-500 text-xs font-semibold cursor-pointer"
+                        >
+                          Ignore
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {/* All Bills */}
-              <div className="space-y-2">
-                <div className="px-1 text-xs font-bold text-slate-500 dark:text-slate-400">
-                  All Bills ({subscriptions.length})
+              {subscriptions.length === 0 ? (
+                <div className="py-8 text-center space-y-2.5">
+                  <CalendarClock size={28} className="mx-auto text-[#1D72B8]" />
+                  <p className="text-sm font-bold text-[#0B1220] dark:text-white">No recurring bills yet</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Add rent, Wi-Fi, or subscriptions to track monthly bills.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleStartAdd}
+                    className="px-4 py-2 rounded-full bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+                  >
+                    + Add Bill
+                  </button>
                 </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {subscriptions.map((sub) => {
+                    const isPaused = sub.status === 'paused';
+                    return (
+                      <div
+                        key={sub.id}
+                        data-testid={`subscription-item-${sub.id}`}
+                        className={`p-3.5 rounded-2xl bg-[#F4F7FB] dark:bg-[#162033] space-y-2.5 ${
+                          isPaused ? 'opacity-60' : ''
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
+                              <CategoryIcon name={sub.category || 'Bills'} color="#1D72B8" size={16} />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">
+                                {sub.name}
+                              </div>
+                              <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                {isPaused ? 'Paused' : `Next ${sub.nextDueDate || 'Auto'}`} · {sub.paymentMethod || 'UPI'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <div className="text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
+                              {formatCurrency(sub.amount)}
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              /{sub.frequency === 'yearly' ? 'yr' : sub.frequency === 'weekly' ? 'wk' : 'mo'}
+                            </div>
+                          </div>
+                        </div>
 
-                {subscriptions.length === 0 ? (
-                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 p-8 text-center space-y-2.5 shadow-xs">
-                    <div className="w-12 h-12 rounded-2xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center mx-auto">
-                      <CalendarClock size={22} />
-                    </div>
-                    <p className="text-sm font-bold text-[#0B1220] dark:text-white">No recurring bills yet</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Add rent, Wi-Fi, or subscriptions to track monthly fixed costs.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {subscriptions.map((sub) => {
-                      const isPaused = sub.status === 'paused';
-                      const isExpanded = expandedId === sub.id;
-
-                      return (
-                        <div
-                          key={sub.id}
-                          data-testid={`subscription-item-${sub.id}`}
-                          className={`rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden ${
-                            isPaused ? 'opacity-60' : ''
-                          }`}
-                        >
+                        <div className="flex items-center gap-1.5 pt-1 border-t border-slate-200/60 dark:border-white/5">
+                          {!isPaused && (
+                            <button
+                              type="button"
+                              data-testid={`btn-log-expense-${sub.id}`}
+                              disabled={isSubmitting}
+                              onClick={() => handleLogExpense(sub)}
+                              className="px-2.5 py-1 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Check size={12} />
+                              <span>Log Paid</span>
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => setExpandedId(isExpanded ? null : sub.id)}
-                            className="w-full p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                            onClick={() => handleStartEdit(sub)}
+                            className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
-                                <CategoryIcon name={sub.category || 'Bills'} color="#1D72B8" size={16} />
-                              </div>
-                              <div className="min-w-0">
-                                <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">
-                                  {sub.name}
-                                </div>
-                                <div className="text-xs text-slate-400 truncate">
-                                  {isPaused ? 'Paused' : `Next ${sub.nextDueDate || 'Auto'}`} · {sub.paymentMethod || 'UPI'}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <div className="text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
-                                {formatCurrency(sub.amount)}
-                              </div>
-                              <div className="text-[11px] text-slate-400">
-                                /{sub.frequency === 'yearly' ? 'yr' : sub.frequency === 'weekly' ? 'wk' : 'mo'}
-                              </div>
-                            </div>
+                            <Pencil size={11} />
+                            <span>Edit</span>
                           </button>
-
-                          {isExpanded && (
-                            <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-white/5 flex items-center gap-2">
-                              {!isPaused && (
-                                <button
-                                  type="button"
-                                  data-testid={`btn-log-expense-${sub.id}`}
-                                  disabled={isSubmitting}
-                                  onClick={() => handleLogExpense(sub)}
-                                  className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                                >
-                                  <Check size={13} />
-                                  <span>Log Paid</span>
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleStartEdit(sub)}
-                                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#0B1220] dark:text-white flex items-center gap-1 cursor-pointer"
-                              >
-                                <Pencil size={12} />
-                                <span>Edit</span>
-                              </button>
-                              <button
-                                type="button"
-                                data-testid={`btn-toggle-pause-${sub.id}`}
-                                onClick={() => handleTogglePause(sub.id)}
-                                className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#0B1220] dark:text-white flex items-center gap-1 cursor-pointer"
-                              >
-                                {isPaused ? <Play size={12} /> : <Pause size={12} />}
-                                <span>{isPaused ? 'Resume' : 'Pause'}</span>
-                              </button>
-                              <button
-                                type="button"
-                                data-testid={`btn-delete-sub-${sub.id}`}
-                                onClick={() => handleDelete(sub.id, sub.name)}
-                                aria-label={`Delete ${sub.name}`}
-                                className="ml-auto p-1.5 rounded-xl text-rose-500 hover:bg-rose-500/10 cursor-pointer"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          )}
+                          <button
+                            type="button"
+                            data-testid={`btn-toggle-pause-${sub.id}`}
+                            onClick={() => handleTogglePause(sub.id)}
+                            className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+                          >
+                            {isPaused ? <Play size={11} /> : <Pause size={11} />}
+                            <span>{isPaused ? 'Resume' : 'Pause'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`btn-delete-sub-${sub.id}`}
+                            onClick={() => handleDelete(sub.id, sub.name)}
+                            aria-label={`Delete ${sub.name}`}
+                            className="ml-auto p-1.5 rounded-xl text-slate-400 hover:text-rose-500 cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                          </button>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           )}
         </div>

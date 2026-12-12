@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Check, Plus, Flame, CheckCircle2, ReceiptText } from 'lucide-react';
+import { X, Check, Plus, Flame, ReceiptText } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import {
   getDayCheckinSummary,
@@ -20,16 +20,14 @@ function shiftISODate(iso, deltaDays) {
   return toLocalISODate(new Date(y, m - 1, d + deltaDays));
 }
 
-function formatDayHeading(iso, todayIso) {
+function formatShortTab(iso, todayIso) {
+  if (iso === todayIso) return 'Today';
+  if (iso === shiftISODate(todayIso, -1)) return 'Yesterday';
   const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
-  const formatted = new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-    weekday: 'long',
+  return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short'
   });
-  if (iso === todayIso) return `Today · ${formatted}`;
-  if (iso === shiftISODate(todayIso, -1)) return `Yesterday · ${formatted}`;
-  return formatted;
 }
 
 export default function DailyCheckinModal({
@@ -61,15 +59,13 @@ export default function DailyCheckinModal({
 
   const reviewedMap = useMemo(() => getReviewedDates(), [tick, isOpen]);
 
-  const recent7Days = useMemo(() => {
-    return Array.from({ length: 7 }, (_, idx) => {
-      const iso = shiftISODate(todayIso, idx - 6);
-      const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
-      const dt = new Date(y, m - 1, d);
+  // Last 5 days for quick, roomy 1-tap switching
+  const recentDays = useMemo(() => {
+    return Array.from({ length: 5 }, (_, idx) => {
+      const iso = shiftISODate(todayIso, -idx);
       return {
         iso,
-        shortDay: dt.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2),
-        dayNum: d,
+        label: formatShortTab(iso, todayIso),
         isReviewed: Boolean(reviewedMap[iso])
       };
     });
@@ -85,39 +81,9 @@ export default function DailyCheckinModal({
     return streak;
   }, [todayIso, reviewedMap]);
 
-  const recentDailyAvg = useMemo(() => {
-    const cutoff = shiftISODate(todayIso, -30);
-    const dayTotals = new Map();
-    for (const tx of transactions || []) {
-      if (!tx || tx.is_refund || tx.type === 'refund' || tx.type === 'income') continue;
-      const d = String(tx.date || '').slice(0, 10);
-      if (!d || d < cutoff || d >= todayIso) continue;
-      const amt = Math.abs(parseFloat(tx.amount) || 0);
-      if (amt > 0) dayTotals.set(d, (dayTotals.get(d) || 0) + amt);
-    }
-    if (dayTotals.size === 0) return 0;
-    let sum = 0;
-    for (const v of dayTotals.values()) sum += v;
-    return sum / dayTotals.size;
-  }, [transactions, todayIso]);
-
   if (!isOpen) return null;
 
   const summary = getDayCheckinSummary(transactions, selectedDate);
-  const diffFromAvg = recentDailyAvg > 0 ? summary.totalSpent - recentDailyAvg : 0;
-
-  // Group top categories for the selected day
-  const categoryTotals = [];
-  const catMap = new Map();
-  for (const tx of summary.transactions) {
-    if (tx.is_refund || tx.type === 'refund' || tx.type === 'income') continue;
-    const key = tx.category || 'Other';
-    catMap.set(key, (catMap.get(key) || 0) + Math.abs(parseFloat(tx.amount) || 0));
-  }
-  for (const [name, total] of catMap.entries()) {
-    categoryTotals.push({ name, total });
-  }
-  categoryTotals.sort((a, b) => b.total - a.total);
 
   const handleToggleReviewed = () => {
     if (summary.isReviewed) {
@@ -130,163 +96,120 @@ export default function DailyCheckinModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 sm:backdrop-blur-xs flex justify-center animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
       data-testid="daily-checkin-modal"
     >
-      <div className="w-full sm:max-w-lg sm:my-6 sm:rounded-3xl bg-[#F4F7FB] dark:bg-[#070B14] sm:border sm:border-slate-200/80 dark:sm:border-white/10 flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl">
-        {/* Top Bar */}
-        <div className="px-4 pt-4 pb-3 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Back"
-            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs cursor-pointer"
-          >
-            <ArrowLeft size={17} />
-          </button>
-          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tracking-tight">
-            Daily Check-in
-          </span>
-          <div className="min-w-9 flex justify-end">
-            {reviewStreak > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">
-                <Flame size={12} />
-                <span>{reviewStreak}d</span>
-              </span>
-            )}
+      <div className="fixed inset-0" onClick={onClose} />
+      <div className="relative z-10 w-full sm:max-w-md max-h-[86vh] flex flex-col bg-white dark:bg-[#0F172A] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+        {/* Drag Handle + Sheet Header */}
+        <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10">
+          <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white">Daily Check-in</h3>
+              {reviewStreak > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
+                  <Flame size={11} />
+                  <span>{reviewStreak}d</span>
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close daily check-in"
+              className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
+            >
+              <X size={16} />
+            </button>
           </div>
-        </div>
 
-        {/* 7-Day Selector Card */}
-        <div className="px-4 pb-3">
-          <div className="grid grid-cols-7 gap-1 p-1.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs">
-            {recent7Days.map((d) => {
+          {/* Quick Day Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-3">
+            {recentDays.map((d) => {
               const isSelected = d.iso === selectedDate;
               return (
                 <button
                   key={d.iso}
                   type="button"
                   onClick={() => setSelectedDate(d.iso)}
-                  className={`py-2 rounded-xl flex flex-col items-center gap-1 transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-[#1D72B8] text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+                      ? 'bg-[#0B1220] dark:bg-white text-white dark:text-[#0B1220]'
+                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
                   }`}
                 >
-                  <span className={`text-[10px] font-semibold ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>
-                    {d.shortDay}
-                  </span>
-                  <span className="text-xs font-extrabold tabular-nums">{d.dayNum}</span>
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      d.isReviewed
-                        ? isSelected ? 'bg-emerald-300' : 'bg-emerald-500'
-                        : 'bg-transparent'
-                    }`}
-                  />
+                  <span>{d.label}</span>
+                  {d.isReviewed && (
+                    <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-400' : 'bg-emerald-500'}`} />
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-4">
-          {/* Day Hero Card */}
-          <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D4E89] text-white shadow-md space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-blue-100/85">
-                {formatDayHeading(selectedDate, todayIso)}
-              </span>
-              {summary.isReviewed ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-bold">
-                  <CheckCircle2 size={12} />
-                  <span>Reviewed</span>
-                </span>
-              ) : (
-                <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100 text-[11px] font-semibold">
-                  Pending
-                </span>
-              )}
-            </div>
-
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+          {/* Clean Summary Row */}
+          <div className="p-4 rounded-2xl bg-[#F4F7FB] dark:bg-[#162033] flex items-center justify-between gap-3">
             <div>
-              <div className="text-3xl font-extrabold tracking-tight tabular-nums">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {formatShortTab(selectedDate, todayIso)} · {summary.expenseCount}{' '}
+                {summary.expenseCount === 1 ? 'expense' : 'expenses'}
+              </div>
+              <div className="text-2xl font-extrabold text-[#0B1220] dark:text-white tabular-nums mt-0.5">
                 {formatCurrency(summary.totalSpent)}
               </div>
-              <div className="text-xs text-blue-100/75 mt-1">
-                {summary.expenseCount === 0
-                  ? 'No expenses recorded for this day'
-                  : recentDailyAvg > 0
-                    ? `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} · ${
-                        diffFromAvg <= 0
-                          ? `${formatCurrency(Math.abs(diffFromAvg))} below your daily avg`
-                          : `${formatCurrency(diffFromAvg)} above your daily avg`
-                      }`
-                    : `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} logged`}
-              </div>
             </div>
-
-            {categoryTotals.length > 0 && (
-              <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                {categoryTotals.slice(0, 3).map((cat) => (
-                  <span
-                    key={cat.name}
-                    className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white tabular-nums"
-                  >
-                    {cat.name} · {formatCurrency(cat.total)}
-                  </span>
-                ))}
-              </div>
-            )}
+            <span
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                summary.isReviewed
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {summary.isReviewed ? 'Reviewed ✓' : 'Not reviewed'}
+            </span>
           </div>
 
-          {/* Day Entries */}
-          <div className="space-y-2">
-            <div className="px-1 text-xs font-bold text-slate-500 dark:text-slate-400">
-              Transactions ({summary.transactions.length})
+          {/* Entries */}
+          {summary.transactions.length === 0 ? (
+            <div className="py-6 text-center space-y-1.5">
+              <ReceiptText size={24} className="mx-auto text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-bold text-[#0B1220] dark:text-white">No expenses logged</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Add a missed expense or confirm ₹0 spend for this day.
+              </p>
             </div>
-
-            {summary.transactions.length === 0 ? (
-              <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 p-6 text-center space-y-1.5">
-                <ReceiptText size={22} className="mx-auto text-slate-400" />
-                <p className="text-sm font-bold text-[#0B1220] dark:text-white">No expenses logged</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Add any missed spend or confirm a ₹0 spend day below.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {summary.transactions.map((tx) => (
-                  <div
-                    key={tx.id}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
-                        <CategoryIcon name={tx.category} color="#1D72B8" size={16} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">
-                          {tx.description || tx.category}
-                        </div>
-                        <div className="text-xs text-slate-400 truncate">
-                          {tx.category} · {tx.payment_mode || 'UPI'}
-                        </div>
-                      </div>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-white/5">
+              {summary.transactions.map((tx) => (
+                <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
+                      <CategoryIcon name={tx.category} color="#1D72B8" size={16} />
                     </div>
-                    <div className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums shrink-0">
-                      {formatCurrency(Math.abs(parseFloat(tx.amount) || 0))}
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">
+                        {tx.description || tx.category}
+                      </div>
+                      <div className="text-xs text-slate-400 truncate">
+                        {tx.category} · {tx.payment_mode || 'UPI'}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <div className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                    {formatCurrency(Math.abs(parseFloat(tx.amount) || 0))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Sticky Footer */}
-        <div className="px-4 py-3.5 pb-safe bg-white dark:bg-[#0B1220] border-t border-slate-200/80 dark:border-white/10 flex items-center gap-2.5">
+        {/* Sticky Bottom Actions */}
+        <div className="px-5 py-3.5 pb-safe border-t border-slate-100 dark:border-white/10 flex items-center gap-2.5 bg-white dark:bg-[#0F172A]">
           <button
             type="button"
             onClick={() => {

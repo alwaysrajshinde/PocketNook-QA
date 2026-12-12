@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Sun, Moon, Search, X, ArrowLeft, Calendar } from 'lucide-react';
+import { Bell, Sun, Moon, Search, X, ArrowLeft } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
@@ -85,32 +85,30 @@ export default function Header({
             {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
           </span>
 
-          {/* Line 2: High-Contrast Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Date · Time) */}
-          <div className="relative h-7 w-full overflow-hidden flex items-center justify-center mt-2">
+          {/* Line 2: Clean Editorial Subtitle Slot-Roll (No pill boxes, high-contrast typography) */}
+          <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">
             <span
               data-testid="mobile-welcome-greeting"
-              className={`absolute inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#1D72B8]/12 dark:bg-[#60A5FA]/15 border border-[#1D72B8]/20 dark:border-[#60A5FA]/25 text-[12.5px] font-bold text-[#0B1220] dark:text-white whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[13px] font-medium tracking-[-0.01em] text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
-                  ? 'opacity-100 translate-y-0 scale-100'
-                  : 'opacity-0 -translate-y-4 scale-95 pointer-events-none'
+                  ? 'opacity-100 translate-y-0'
+                  : 'opacity-0 -translate-y-2.5 pointer-events-none'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#60A5FA]" />
-              <span>{t('welcomeBack', 'Welcome Back')},</span>
-              <span className="text-[#1D72B8] dark:text-[#60A5FA]">{displayFirstName}</span>
+              {t('welcomeBack', 'Welcome back')},{' '}
+              <span className="font-semibold text-[#0B1220] dark:text-white">{displayFirstName}</span>
             </span>
             <span
               data-testid="mobile-today-date"
-              className={`absolute inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/80 dark:bg-white/[0.08] border border-slate-200/90 dark:border-white/12 shadow-2xs text-[12.5px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[13px] font-medium tracking-[-0.01em] text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
-                  ? 'opacity-0 translate-y-4 scale-95 pointer-events-none'
-                  : 'opacity-100 translate-y-0 scale-100'
+                  ? 'opacity-0 translate-y-2.5 pointer-events-none'
+                  : 'opacity-100 translate-y-0'
               }`}
             >
-              <Calendar size={12} className="text-[#1D72B8] dark:text-[#60A5FA] flex-shrink-0" strokeWidth={2.3} />
-              <span>{todayLockup.weekday}, {todayLockup.dayMonth}</span>
-              <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="tabular-nums font-bold text-[#0B1220] dark:text-white">{todayLockup.time}</span>
+              {todayLockup.weekday}, {todayLockup.dayMonth}{' '}
+              <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>{' '}
+              <span className="tabular-nums font-semibold text-[#0B1220] dark:text-white">{todayLockup.time}</span>
             </span>
           </div>
         </div>

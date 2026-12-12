@@ -6,7 +6,8 @@ import {
   updateSavingsGoal,
   addGoalContribution,
   deleteSavingsGoal,
-  computeGoalProgress
+  computeGoalProgress,
+  SAVINGS_GOALS_EVENT
 } from '../services/savingsGoalsService';
 
 const GOAL_PRESETS = [
@@ -62,6 +63,18 @@ export default function SavingsGoalsModal({
       setError('');
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const handleSync = (e) => {
+      if (Array.isArray(e.detail?.goals)) {
+        setGoals(e.detail.goals);
+      } else {
+        setGoals(loadSavingsGoals());
+      }
+    };
+    window.addEventListener(SAVINGS_GOALS_EVENT, handleSync);
+    return () => window.removeEventListener(SAVINGS_GOALS_EVENT, handleSync);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;

@@ -693,6 +693,36 @@ function MainApp() {
     loadInitialData();
   }, [user]);
 
+  // Pull latest cloud feature settings (Speed Chips, Goals, Bills, Check-in) when returning to foreground
+  useEffect(() => {
+    if (!user) return undefined;
+    let lastSyncMs = 0;
+    const syncFeatureSettings = async () => {
+      if (!navigator.onLine) return;
+      const nowMs = Date.now();
+      if (nowMs - lastSyncMs < 8000) return;
+      lastSyncMs = nowMs;
+      try {
+        const sett = await api.getSettings();
+        if (sett) {
+          hydrateReviewedDatesFromSettings(sett);
+          hydrateSavingsGoalsFromSettings(sett);
+          hydrateSpeedChipsFromSettings(sett);
+          hydrateRecurringFromSettings(sett);
+        }
+      } catch {}
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncFeatureSettings();
+    };
+    window.addEventListener('focus', syncFeatureSettings);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('focus', syncFeatureSettings);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [user]);
+
   useEffect(() => {
     loadMonthData(selectedMonth);
   }, [selectedMonth]);

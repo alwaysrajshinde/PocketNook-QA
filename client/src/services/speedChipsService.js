@@ -7,6 +7,10 @@ function getScopedSpeedChipsKey(userId = getCurrentUserId()) {
   return `${SPEED_CHIPS_KEY}_${userId || 'guest'}`;
 }
 
+function getScopedSpeedChipsTsKey(userId = getCurrentUserId()) {
+  return `${SPEED_CHIPS_KEY}_ts_${userId || 'guest'}`;
+}
+
 export const DEFAULT_SPEED_CHIPS = [
   { id: 'sc_chai', label: 'Chai', icon: '☕', amount: 20, category: 'Food & Dining', paymentMode: 'UPI' },
   { id: 'sc_lunch', label: 'Lunch', icon: '🍱', amount: 120, category: 'Food & Dining', paymentMode: 'UPI' },
@@ -31,20 +35,30 @@ export function loadSpeedChips(userId = getCurrentUserId()) {
 
 export function saveSpeedChips(chips, userId = getCurrentUserId()) {
   try {
+    const now = Date.now();
     const payload = JSON.stringify(chips);
     localStorage.setItem(getScopedSpeedChipsKey(userId), payload);
+    localStorage.setItem(getScopedSpeedChipsTsKey(userId), String(now));
     localStorage.setItem(SPEED_CHIPS_KEY, payload);
     window.dispatchEvent(new Event(SPEED_CHIPS_EVENT));
-    updateSettings({ speed_chips_json: payload }).catch(() => {});
+    updateSettings({
+      speed_chips_json: payload,
+      speed_chips_updated_at: String(now)
+    }).catch(() => {});
   } catch (e) {}
 }
 
 export function resetSpeedChips(userId = getCurrentUserId()) {
   try {
+    const now = Date.now();
     localStorage.removeItem(getScopedSpeedChipsKey(userId));
+    localStorage.setItem(getScopedSpeedChipsTsKey(userId), String(now));
     localStorage.removeItem(SPEED_CHIPS_KEY);
     window.dispatchEvent(new Event(SPEED_CHIPS_EVENT));
-    updateSettings({ speed_chips_json: JSON.stringify(DEFAULT_SPEED_CHIPS) }).catch(() => {});
+    updateSettings({
+      speed_chips_json: JSON.stringify(DEFAULT_SPEED_CHIPS),
+      speed_chips_updated_at: String(now)
+    }).catch(() => {});
   } catch (e) {}
   return DEFAULT_SPEED_CHIPS;
 }
@@ -53,11 +67,24 @@ export function hydrateSpeedChipsFromSettings(settings = {}, userId = getCurrent
   if (!settings?.speed_chips_json || typeof localStorage === 'undefined') return;
   try {
     const cloudChips = JSON.parse(settings.speed_chips_json);
-    if (Array.isArray(cloudChips) && cloudChips.length > 0 && !localStorage.getItem(getScopedSpeedChipsKey(userId))) {
+    if (!Array.isArray(cloudChips) || cloudChips.length === 0) return;
+    const key = getScopedSpeedChipsKey(userId);
+    const tsKey = getScopedSpeedChipsTsKey(userId);
+    const localTs = Number(localStorage.getItem(tsKey) || 0);
+    const cloudTs = Number(settings.speed_chips_updated_at || 0);
+    const hasLocal = Boolean(localStorage.getItem(key));
+
+    if (!hasLocal || cloudTs > localTs || (cloudTs === 0 && localTs === 0)) {
       const payload = JSON.stringify(cloudChips);
-      localStorage.setItem(getScopedSpeedChipsKey(userId), payload);
+      localStorage.setItem(key, payload);
+      if (cloudTs > 0) localStorage.setItem(tsKey, String(cloudTs));
       localStorage.setItem(SPEED_CHIPS_KEY, payload);
       window.dispatchEvent(new Event(SPEED_CHIPS_EVENT));
+    } else if (localTs > cloudTs && hasLocal) {
+      updateSettings({
+        speed_chips_json: localStorage.getItem(key),
+        speed_chips_updated_at: String(localTs)
+      }).catch(() => {});
     }
   } catch (e) {}
 }

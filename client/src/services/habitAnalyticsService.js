@@ -11,6 +11,8 @@
 import { getCurrentUserId, updateSettings } from './api.js';
 
 const REVIEWED_DATES_PREFIX = 'expense_tracker_reviewed_dates_';
+const REVIEWED_DATES_TS_PREFIX = 'expense_tracker_reviewed_dates_ts_';
+export const REVIEWED_DATES_EVENT = 'reviewed_dates_updated';
 
 function isExpenseTx(tx) {
   if (!tx) return false;
@@ -41,9 +43,27 @@ export function hydrateReviewedDatesFromSettings(settings = {}, userId = getCurr
   if (!settings?.reviewed_dates_json || typeof localStorage === 'undefined') return;
   try {
     const cloudMap = JSON.parse(settings.reviewed_dates_json);
-    if (cloudMap && typeof cloudMap === 'object') {
-      const merged = { ...cloudMap, ...getReviewedDates(userId) };
-      localStorage.setItem(`${REVIEWED_DATES_PREFIX}${userId || 'guest'}`, JSON.stringify(merged));
+    if (!cloudMap || typeof cloudMap !== 'object') return;
+    const key = `${REVIEWED_DATES_PREFIX}${userId || 'guest'}`;
+    const tsKey = `${REVIEWED_DATES_TS_PREFIX}${userId || 'guest'}`;
+    const localTs = Number(localStorage.getItem(tsKey) || 0);
+    const cloudTs = Number(settings.reviewed_dates_updated_at || 0);
+
+    if (cloudTs > localTs) {
+      localStorage.setItem(key, JSON.stringify(cloudMap));
+      localStorage.setItem(tsKey, String(cloudTs));
+      window.dispatchEvent(new Event(REVIEWED_DATES_EVENT));
+    } else {
+      const localMap = getReviewedDates(userId);
+      const merged = { ...cloudMap, ...localMap };
+      localStorage.setItem(key, JSON.stringify(merged));
+      window.dispatchEvent(new Event(REVIEWED_DATES_EVENT));
+      if (localTs > cloudTs) {
+        updateSettings({
+          reviewed_dates_json: JSON.stringify(merged),
+          reviewed_dates_updated_at: String(localTs)
+        }).catch(() => {});
+      }
     }
   } catch {}
 }
@@ -56,8 +76,15 @@ export function markDayReviewed(dateStr, { zeroSpendConfirmed = false } = {}, us
     zeroSpendConfirmed: Boolean(zeroSpendConfirmed)
   };
   try {
-    localStorage.setItem(`${REVIEWED_DATES_PREFIX}${userId || 'guest'}`, JSON.stringify(map));
-    updateSettings({ reviewed_dates_json: JSON.stringify(map) }).catch(() => {});
+    const now = Date.now();
+    const payload = JSON.stringify(map);
+    localStorage.setItem(`${REVIEWED_DATES_PREFIX}${userId || 'guest'}`, payload);
+    localStorage.setItem(`${REVIEWED_DATES_TS_PREFIX}${userId || 'guest'}`, String(now));
+    window.dispatchEvent(new Event(REVIEWED_DATES_EVENT));
+    updateSettings({
+      reviewed_dates_json: payload,
+      reviewed_dates_updated_at: String(now)
+    }).catch(() => {});
   } catch {}
   return map;
 }
@@ -67,8 +94,15 @@ export function unmarkDayReviewed(dateStr, userId = getCurrentUserId()) {
   const map = getReviewedDates(userId);
   delete map[dateStr];
   try {
-    localStorage.setItem(`${REVIEWED_DATES_PREFIX}${userId || 'guest'}`, JSON.stringify(map));
-    updateSettings({ reviewed_dates_json: JSON.stringify(map) }).catch(() => {});
+    const now = Date.now();
+    const payload = JSON.stringify(map);
+    localStorage.setItem(`${REVIEWED_DATES_PREFIX}${userId || 'guest'}`, payload);
+    localStorage.setItem(`${REVIEWED_DATES_TS_PREFIX}${userId || 'guest'}`, String(now));
+    window.dispatchEvent(new Event(REVIEWED_DATES_EVENT));
+    updateSettings({
+      reviewed_dates_json: payload,
+      reviewed_dates_updated_at: String(now)
+    }).catch(() => {});
   } catch {}
   return map;
 }

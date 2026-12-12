@@ -5,7 +5,8 @@ import {
   getDayCheckinSummary,
   getReviewedDates,
   markDayReviewed,
-  unmarkDayReviewed
+  unmarkDayReviewed,
+  REVIEWED_DATES_EVENT
 } from '../services/habitAnalyticsService';
 
 function toLocalISODate(d) {
@@ -56,6 +57,12 @@ export default function DailyCheckinModal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    const onSync = () => setTick((t) => t + 1);
+    window.addEventListener(REVIEWED_DATES_EVENT, onSync);
+    return () => window.removeEventListener(REVIEWED_DATES_EVENT, onSync);
+  }, []);
 
   const reviewedMap = useMemo(() => getReviewedDates(), [tick, isOpen]);
 

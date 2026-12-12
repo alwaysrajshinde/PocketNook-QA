@@ -1,6 +1,7 @@
 import * as firestoreService from './firestoreService';
 import { isFirebaseConfigured } from '../firebase/config';
 import rajHistoricalData from '../data/rajHistoricalData.json';
+import { IS_QA } from '../utils/appBrand';
 import { 
   computeDashboardFromTransactions, 
   computeReportsFromTransactions,
@@ -89,9 +90,12 @@ export function getLocalTransactions() {
       }
     }
 
-    // Fallback: If Raj Shinde, seed with historical dataset so calculations never compute in isolation
+    // Fallback: If Raj Shinde or QA Tester, seed with sample dataset so calculations never compute in isolation
     if (email && email.toLowerCase() === 'raaajshinde@gmail.com' && rajHistoricalData?.transactions) {
       return [...rajHistoricalData.transactions];
+    }
+    if (IS_QA && email && email.toLowerCase() === 'rajmailtemp@gmail.com') {
+      return firestoreService.buildQaTesterSampleTransactions();
     }
     return [];
   } catch (e) {

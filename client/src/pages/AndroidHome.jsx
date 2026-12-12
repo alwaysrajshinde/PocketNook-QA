@@ -169,69 +169,40 @@ export default function AndroidHome({
         </div>
       </section>
 
-      {/* 2. COMPACT BUDGET RUNWAY BAR */}
+      {/* 2. MINIMAL BUDGET BAR */}
       <button
         type="button"
         onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
-        className="w-full rounded-2xl px-4 py-3.5 bg-[#0F1B33] dark:bg-[#111B2E] text-white border border-slate-800/80 dark:border-white/10 shadow-sm hover:border-[#1D72B8]/60 active:scale-[0.99] transition-all duration-150 cursor-pointer text-left space-y-2.5"
+        className="w-full rounded-2xl px-4 py-3.5 bg-[#0F1B33] dark:bg-[#111B2E] text-white border border-slate-800/80 dark:border-white/10 shadow-xs hover:border-[#1D72B8]/60 active:scale-[0.99] transition-all duration-150 cursor-pointer text-left space-y-2.5"
       >
-        {/* Top Row: Remaining Balance + Status Pill */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2 min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400 flex-shrink-0">
-              {budget > 0 ? t('remainingBudget', 'Left') : t('monthlyBudget', 'Budget')}
-            </span>
-            <span className={`text-xl font-extrabold tracking-tight tabular-nums truncate ${
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-slate-300">
+            {budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('monthlyBudget', 'Monthly Budget')}
+          </span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className={`text-base font-bold tracking-tight tabular-nums truncate ${
               isOverBudget ? 'text-rose-400' : 'text-white'
             }`}>
               {budget > 0
                 ? (isOverBudget ? `-${maskAmount(animatedRemainingBudget)}` : maskAmount(animatedRemainingBudget))
                 : 'Set Budget'}
             </span>
-            {budget > 0 && (
-              <span className="text-xs font-medium text-slate-400 tabular-nums flex-shrink-0">
-                / {maskAmount(budget)}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {budget > 0 ? (
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                isOverBudget
-                  ? 'bg-rose-500/20 text-rose-300'
-                  : percentSpentVal >= 80
-                  ? 'bg-amber-400/20 text-amber-200'
-                  : 'bg-emerald-400/20 text-emerald-300'
-              }`}>
-                {isOverBudget ? 'Over Limit' : percentSpentVal >= 80 ? 'Near Limit' : 'On Track'}
-              </span>
-            ) : (
-              <span className="text-[11px] font-semibold text-[#60A5FA]">Configure</span>
-            )}
-            <ChevronRight size={14} className="text-slate-400" />
+            <ChevronRight size={14} className="text-slate-400 flex-shrink-0" />
           </div>
         </div>
 
-        {/* Slim Progress Track + Compact Footer */}
         {budget > 0 && (
-          <div className="space-y-1.5">
-            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  percentSpentVal >= 100
-                    ? 'bg-rose-400'
-                    : percentSpentVal >= 80
-                    ? 'bg-amber-300'
-                    : 'bg-[#60A5FA]'
-                }`}
-                style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 tabular-nums">
-              <span>{percentSpentVal}% used · {Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10)}% left</span>
-              <span>{daysLeft}d left in month</span>
-            </div>
+          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                percentSpentVal >= 100
+                  ? 'bg-rose-400'
+                  : percentSpentVal >= 80
+                  ? 'bg-amber-300'
+                  : 'bg-[#60A5FA]'
+              }`}
+              style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+            />
           </div>
         )}
       </button>

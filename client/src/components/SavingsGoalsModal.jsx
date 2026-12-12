@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Plus, ArrowLeft, CheckCircle2, Trash2 } from 'lucide-react';
 import {
   loadSavingsGoals,
@@ -156,13 +157,16 @@ export default function SavingsGoalsModal({
   const totalSavedAll = goals.reduce((acc, g) => acc + (Number(g.savedAmount) || 0), 0);
   const totalTargetAll = goals.reduce((acc, g) => acc + (Number(g.targetAmount) || 0), 0);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
+      className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in"
       data-testid="savings-goals-modal"
     >
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative z-10 w-full sm:max-w-md max-h-[88vh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+      <div
+        className="relative z-10 w-full sm:max-w-md max-h-[88dvh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         {/* Clean Header */}
         <div className="px-5 pt-3 pb-3.5 border-b border-slate-100 dark:border-white/10">
           <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
@@ -449,6 +453,7 @@ export default function SavingsGoalsModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

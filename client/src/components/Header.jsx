@@ -3,8 +3,17 @@ import { Bell, Sun, Moon, Search, X, ArrowLeft } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
+import { loadHomeCustomization, HOME_CUSTOMIZATION_EVENT } from '../services/homeCustomizationService';
 
 let hasPlayedHeaderGreetingThisLoad = false;
+
+const DATE_LOCALE_BY_LANG = {
+  en: 'en-US',
+  hi: 'hi-IN',
+  mr: 'mr-IN',
+  es: 'es-ES'
+};
+const DATE_CYCLE_ORDER = ['en', 'hi', 'mr', 'es'];
 
 export default function Header({
   userName = "User",
@@ -34,6 +43,29 @@ export default function Header({
   const { toggleTheme, isDark } = useTheme();
   const { t, language } = useLanguage();
   const [showHeaderGreeting, setShowHeaderGreeting] = useState(() => !hasPlayedHeaderGreetingThisLoad);
+  const [dateLangIndex, setDateLangIndex] = useState(0);
+  const [multilingualDate, setMultilingualDate] = useState(() => loadHomeCustomization().multilingualDate !== false);
+  const [dateCycleLangs, setDateCycleLangs] = useState(() => loadHomeCustomization().dateCycleLanguages || DATE_CYCLE_ORDER);
+
+  useEffect(() => {
+    setDateLangIndex(0);
+  }, [language]);
+
+  useEffect(() => {
+    const syncPrefs = () => {
+      const prefs = loadHomeCustomization();
+      const enabled = prefs.multilingualDate !== false;
+      setMultilingualDate(enabled);
+      setDateCycleLangs(
+        Array.isArray(prefs.dateCycleLanguages) && prefs.dateCycleLanguages.length > 0
+          ? prefs.dateCycleLanguages
+          : DATE_CYCLE_ORDER
+      );
+      if (!enabled) setDateLangIndex(0);
+    };
+    window.addEventListener(HOME_CUSTOMIZATION_EVENT, syncPrefs);
+    return () => window.removeEventListener(HOME_CUSTOMIZATION_EVENT, syncPrefs);
+  }, []);
 
   useEffect(() => {
     if (!showHeaderGreeting || activeTab !== 'home') return undefined;
@@ -43,6 +75,21 @@ export default function Header({
     }, 3000);
     return () => clearTimeout(timer);
   }, [showHeaderGreeting, activeTab]);
+
+  const activeCyclePool = dateCycleLangs.length > 0 ? dateCycleLangs : DATE_CYCLE_ORDER;
+  const orderedLangs = activeCyclePool.includes(language)
+    ? [language, ...activeCyclePool.filter((l) => l !== language)]
+    : activeCyclePool;
+  const activeDateLang = orderedLangs[dateLangIndex % orderedLangs.length] || language || 'en';
+
+  // Once the main greeting animation completes, gently cycle the date across selected app languages every 4.5s
+  useEffect(() => {
+    if (showHeaderGreeting || activeTab !== 'home' || !multilingualDate || orderedLangs.length <= 1) return undefined;
+    const interval = setInterval(() => {
+      setDateLangIndex((prev) => (prev + 1) % orderedLangs.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [showHeaderGreeting, activeTab, multilingualDate, orderedLangs.length]);
 
   const cleanFirstName = (userName || 'Friend').trim().split(' ')[0].split('@')[0];
   const displayFirstName = cleanFirstName ? cleanFirstName.charAt(0).toUpperCase() + cleanFirstName.slice(1) : 'Friend';
@@ -55,14 +102,14 @@ export default function Header({
       ? t('goodAfternoon', 'Good Afternoon')
       : t('goodEvening', 'Good Evening');
 
-  const getTodayLockup = () => {
-    const locale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : language === 'es' ? 'es-ES' : 'en-US';
-    return {
-      weekday: now.toLocaleDateString(locale, { weekday: 'long' }),
-      dayMonth: now.toLocaleDateString(locale, { month: 'long', day: 'numeric' })
-    };
+  const getTodayLockup = (langCode) => {
+    const locale = DATE_LOCALE_BY_LANG[langCode] || 'en-US';
+    const rawWeekday = now.toLocaleDateString(locale, { weekday: 'long' });
+    const weekday = rawWeekday ? rawWeekday.charAt(0).toUpperCase() + rawWeekday.slice(1) : rawWeekday;
+    const dayMonth = now.toLocaleDateString(locale, { month: 'long', day: 'numeric' });
+    return { weekday, dayMonth };
   };
-  const todayLockup = getTodayLockup();
+  const todayLockup = getTodayLockup(activeDateLang);
 
   return (
     <header className="px-4 pt-3 pb-1.5 relative transition-colors bg-transparent">
@@ -92,8 +139,9 @@ export default function Header({
               <span className="font-bold text-[#0B1220] dark:text-white">{displayFirstName}</span>
             </span>
             <span
+              key={activeDateLang}
               data-testid="mobile-today-date"
-              className={`absolute text-[15px] font-semibold tracking-[-0.01em] text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[15px] font-semibold tracking-[-0.01em] text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] animate-fade-in ${
                 showHeaderGreeting
                   ? 'opacity-0 translate-y-3 pointer-events-none'
                   : 'opacity-100 translate-y-0'

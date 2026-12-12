@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Camera, Upload, X, CheckCircle2, AlertCircle, ShieldCheck,
   RefreshCw, Sparkles, FileText, ArrowRight, DollarSign, Calendar
@@ -97,12 +98,15 @@ export default function ReceiptScannerModal({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[10040] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in"
       data-testid="receipt-scanner-modal"
     >
-      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111B2E] rounded-3xl border border-slate-200/80 dark:border-blue-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-in">
+      <div
+        className="relative w-full max-w-3xl bg-white dark:bg-[#111B2E] rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-scale-in"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         
         {/* Header */}
         <div className="px-6 py-4.5 border-b border-slate-100 dark:border-blue-500/10 flex items-center justify-between bg-gradient-to-r from-emerald-500/5 via-transparent to-blue-500/5">
@@ -371,6 +375,7 @@ export default function ReceiptScannerModal({
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

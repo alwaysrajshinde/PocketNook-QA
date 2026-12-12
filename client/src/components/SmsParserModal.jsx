@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   MessageSquare, Sparkles, Check, X, Clipboard, ArrowRight, ShieldCheck, 
   RotateCcw, DollarSign, Calendar, Tag, CreditCard 
@@ -112,17 +113,20 @@ export default function SmsParserModal({
     setDate(new Date().toISOString().slice(0, 10));
   };
 
-  return (
+  return createPortal(
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[10040] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in"
       data-testid="sms-parser-modal"
     >
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111B2E] rounded-3xl border border-slate-200/80 dark:border-blue-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-scale-in">
+      <div
+        className="relative w-full max-w-2xl bg-white dark:bg-[#111B2E] rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-scale-in"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-gradient-to-r from-blue-500/10 via-purple-500/5 to-transparent">
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-blue-50/40 dark:bg-white/[0.02]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-[#1D72B8] text-white flex items-center justify-center shadow-md shadow-blue-900/20">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -326,7 +330,7 @@ export default function SmsParserModal({
               onClick={handleSave}
               disabled={!parsedData || isSaving}
               data-testid="sms-confirm-save-btn"
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
+              className="px-5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#165C96] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-blue-900/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
             >
               <Check size={14} />
               <span>{isSaving ? 'Logging...' : 'Log Expense'}</span>
@@ -334,6 +338,7 @@ export default function SmsParserModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

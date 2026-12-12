@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import DOMPurify from 'dompurify';
 import PocketNookLogo from './PocketNookLogo';
 import CustomDropdown from './CustomDropdown';
@@ -1278,9 +1279,9 @@ export default function WhatsAppChatboxModal({
       }
     : undefined;
 
-  return (
+  return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-md transition-opacity duration-250 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-0 z-[10040] flex flex-col justify-end sm:justify-center sm:items-center bg-slate-950/70 dark:bg-black/75 backdrop-blur-md transition-opacity duration-250 ease-out motion-reduce:transition-none ${
         isAnimating ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
       data-testid="whatsapp-chatbox-modal"
@@ -1294,7 +1295,7 @@ export default function WhatsAppChatboxModal({
       <div
         ref={modalCardRef}
         onClick={(e) => e.stopPropagation()}
-        style={mobileDynamicStyle}
+        style={{ ...mobileDynamicStyle, overscrollBehavior: 'contain' }}
         className={`relative w-full sm:max-w-lg h-[100dvh] sm:h-[82vh] sm:max-h-[680px] soft-blue-atmosphere text-slate-900 dark:text-white rounded-none sm:rounded-[32px] overflow-hidden shadow-[0_-18px_55px_rgba(11,18,32,0.45)] dark:shadow-[0_-20px_60px_rgba(0,0,0,0.85)] flex flex-col sm:border border-white/50 dark:border-white/10 transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           isAnimating ? 'translate-y-0 sm:scale-100' : 'translate-y-full sm:translate-y-8 sm:scale-95'
         }`}
@@ -1706,6 +1707,7 @@ export default function WhatsAppChatboxModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

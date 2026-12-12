@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { buildMonthCalendarData } from '../services/habitAnalyticsService';
+import { getLocalDateStr } from '../utils/localDate';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -19,7 +21,7 @@ export default function ExpenseCalendarModal({
   formatCurrency = (v) => `₹${Math.round(v)}`,
   onSelectDate
 }) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLocalDateStr();
   const [monthStr, setMonthStr] = useState(initialMonth || todayIso.slice(0, 7));
 
   useEffect(() => {
@@ -58,13 +60,16 @@ export default function ExpenseCalendarModal({
 
   const isCurrentMonth = monthStr === todayIso.slice(0, 7);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
+      className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in"
       data-testid="expense-calendar-modal"
     >
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative z-10 w-full sm:max-w-md max-h-[88vh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+      <div
+        className="relative z-10 w-full sm:max-w-md max-h-[88dvh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         {/* Drag Handle + Header */}
         <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10">
           <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
@@ -130,7 +135,7 @@ export default function ExpenseCalendarModal({
               ))}
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {Array.from({ length: cal.firstWeekday }).map((_, i) => (
                 <div key={`pad-${i}`} className="h-12" />
               ))}
@@ -170,7 +175,7 @@ export default function ExpenseCalendarModal({
                       {day.dayNum}
                     </span>
                     {isLogged && (
-                      <span className="text-[9.5px] font-bold leading-none tabular-nums mt-1 truncate max-w-[94%] text-[#1D72B8] dark:text-[#7DD3FC]">
+                      <span className="text-[8.5px] sm:text-[9.5px] font-bold leading-none tracking-tight tabular-nums mt-1 truncate max-w-[96%] text-[#1D72B8] dark:text-[#7DD3FC]">
                         {formatTileAmount(day.totalSpent)}
                       </span>
                     )}
@@ -194,6 +199,7 @@ export default function ExpenseCalendarModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

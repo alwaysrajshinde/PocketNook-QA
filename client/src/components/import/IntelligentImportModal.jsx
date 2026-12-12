@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   X, 
   Upload, 
@@ -350,18 +351,21 @@ export default function IntelligentImportModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+  return createPortal(
+    <div className="fixed inset-0 z-[10040] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
       
-      <div className="relative w-full max-w-5xl bg-white dark:bg-[#111B2E] rounded-3xl shadow-2xl z-10 max-h-[92vh] flex flex-col overflow-hidden border border-slate-100 dark:border-white/10 transition-colors animate-scale-in">
+      <div
+        className="relative w-full max-w-5xl bg-white dark:bg-[#111B2E] rounded-3xl shadow-2xl z-10 max-h-[90dvh] flex flex-col overflow-hidden border border-slate-200/80 dark:border-white/10 transition-colors animate-scale-in"
+        style={{ overscrollBehavior: 'contain' }}
+      >
         
         {/* ========================================================
             TOP MODAL HEADER & STEP PROGRESS
             ======================================================== */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10 flex-shrink-0 bg-slate-50/50 dark:bg-white/[0.02]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#371485] to-[#763cf8] text-white flex items-center justify-center shadow-md shadow-blue-600/30">
+            <div className="w-10 h-10 rounded-2xl bg-[#1D72B8] text-white flex items-center justify-center shadow-md shadow-blue-900/25">
               <Upload size={20} />
             </div>
             <div>
@@ -1233,6 +1237,7 @@ export default function IntelligentImportModal({
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -6,6 +6,8 @@ import { useLanguage } from '../context/LanguageContext';
 import useCountUp from '../hooks/useCountUp';
 import { loadSpeedChips, SPEED_CHIPS_EVENT } from '../services/speedChipsService';
 import { getReviewedDates } from '../services/habitAnalyticsService';
+import { loadHomeCustomization, HOME_CUSTOMIZATION_EVENT } from '../services/homeCustomizationService';
+import { getLocalDateStr } from '../utils/localDate';
 
 export default function AndroidHome({
   dashboardData,
@@ -39,11 +41,17 @@ export default function AndroidHome({
   const [loggedChipId, setLoggedChipId] = useState(null);
 
   const [speedChips, setSpeedChips] = useState(() => loadSpeedChips());
+  const [homePrefs, setHomePrefs] = useState(() => loadHomeCustomization());
 
   useEffect(() => {
     const syncChips = () => setSpeedChips(loadSpeedChips());
+    const syncHomePrefs = () => setHomePrefs(loadHomeCustomization());
     window.addEventListener(SPEED_CHIPS_EVENT, syncChips);
-    return () => window.removeEventListener(SPEED_CHIPS_EVENT, syncChips);
+    window.addEventListener(HOME_CUSTOMIZATION_EVENT, syncHomePrefs);
+    return () => {
+      window.removeEventListener(SPEED_CHIPS_EVENT, syncChips);
+      window.removeEventListener(HOME_CUSTOMIZATION_EVENT, syncHomePrefs);
+    };
   }, []);
 
   const handleQuickChip = async (chip) => {
@@ -55,7 +63,7 @@ export default function AndroidHome({
         description: chip.label,
         category: chip.category || 'Food & Dining',
         payment_mode: chip.paymentMode || 'UPI',
-        date: new Date().toISOString().slice(0, 10),
+        date: getLocalDateStr(),
         is_refund: false,
         isSpeedChip: true
       });
@@ -201,32 +209,35 @@ export default function AndroidHome({
       </section>
 
       {/* 2. TODAY & THIS WEEK COMPACT PILL STRIP */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-white dark:bg-[#111B2E] rounded-2xl px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1.5 min-w-0">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('today', 'Today')}</span>
-          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums truncate">{maskAmount(today_spent)}</span>
+      {homePrefs.showTodayWeekStrip && (
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+          <div className="bg-white dark:bg-[#111B2E] rounded-2xl px-2.5 sm:px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1 min-w-0">
+            <span className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('today', 'Today')}</span>
+            <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums whitespace-nowrap">{maskAmount(today_spent)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenWeeklyRecap}
+            data-testid="home-weekly-recap-card"
+            className="bg-white dark:bg-[#111B2E] rounded-2xl px-2.5 sm:px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1 min-w-0 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
+          >
+            <span className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('thisWeek', 'This Week')}</span>
+            <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums flex items-center gap-0.5 shrink-0">
+              <span>{maskAmount(week_spent)}</span>
+              <ChevronRight size={13} className="text-[#1D72B8] shrink-0" />
+            </span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onOpenWeeklyRecap}
-          data-testid="home-weekly-recap-card"
-          className="bg-white dark:bg-[#111B2E] rounded-2xl px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1.5 min-w-0 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
-        >
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('thisWeek', 'This Week')}</span>
-          <span className="text-xs font-bold text-[#0B1220] dark:text-white tabular-nums flex items-center gap-0.5 min-w-0">
-            <span className="truncate">{maskAmount(week_spent)}</span>
-            <ChevronRight size={13} className="text-[#1D72B8] shrink-0" />
-          </span>
-        </button>
-      </div>
+      )}
 
       {/* 3. SLIM 1-TAP SPEED CHIPS STRIP */}
-      <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
+      {homePrefs.showSpeedChips && (
+        <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
         {onManageSpeedChips && (
           <button
             type="button"
             onClick={onManageSpeedChips}
-            className="w-8 h-8 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-[#60A5FA] shadow-xs cursor-pointer active:scale-95 transition-all"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-[#60A5FA] shadow-xs cursor-pointer active:scale-95 transition-all"
             title="Customize Speed Chips"
             aria-label="Customize Speed Chips"
           >
@@ -241,7 +252,7 @@ export default function AndroidHome({
               type="button"
               disabled={Boolean(loggingChipId)}
               onClick={() => handleQuickChip(chip)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all duration-200 ${
+              className={`flex items-center gap-1.5 px-3 min-h-[36px] py-1.5 rounded-full border text-xs font-semibold shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all duration-200 ${
                 isJustLogged
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 scale-[1.03]'
                   : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-white'
@@ -257,14 +268,15 @@ export default function AndroidHome({
             </button>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* 4. COMPACT 4-COLUMN QUICK TOOLS DOCK */}
       {(() => {
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getLocalDateStr();
         const isTodayReviewed = Boolean(getReviewedDates()[todayStr]);
-        const quickTools = [
-          onOpenDailyCheckin && {
+        const toolsById = {
+          checkin: onOpenDailyCheckin && {
             key: 'checkin',
             testId: 'home-daily-checkin-tile',
             label: 'Check-in',
@@ -276,7 +288,7 @@ export default function AndroidHome({
             dot: !isTodayReviewed,
             done: isTodayReviewed
           },
-          onOpenCalendar && {
+          calendar: onOpenCalendar && {
             key: 'calendar',
             testId: 'home-calendar-tile',
             label: 'Calendar',
@@ -284,7 +296,7 @@ export default function AndroidHome({
             onClick: onOpenCalendar,
             badgeClass: 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
           },
-          onOpenSavingsGoals && {
+          goals: onOpenSavingsGoals && {
             key: 'goals',
             testId: 'home-savings-goals-tile',
             label: 'Goals',
@@ -292,7 +304,7 @@ export default function AndroidHome({
             onClick: onOpenSavingsGoals,
             badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
           },
-          onOpenRecurring && {
+          bills: onOpenRecurring && {
             key: 'recurring',
             testId: 'home-recurring-tile',
             label: 'Bills',
@@ -300,12 +312,24 @@ export default function AndroidHome({
             onClick: onOpenRecurring,
             badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
           }
-        ].filter(Boolean);
+        };
+        const order = Array.isArray(homePrefs.quickToolsOrder) ? homePrefs.quickToolsOrder : ['checkin', 'calendar', 'goals', 'bills'];
+        const quickTools = order
+          .filter((id) => homePrefs.quickTools?.[id] !== false)
+          .map((id) => toolsById[id])
+          .filter(Boolean);
 
         if (quickTools.length === 0) return null;
 
         return (
-          <div className="grid grid-cols-4 gap-2" data-testid="home-habit-tools-grid">
+          <div
+            className={`grid gap-2 ${
+              quickTools.length === 1 ? 'grid-cols-1' :
+              quickTools.length === 2 ? 'grid-cols-2' :
+              quickTools.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
+            }`}
+            data-testid="home-habit-tools-grid"
+          >
             {quickTools.map((tool) => {
               const Icon = tool.icon;
               return (
@@ -333,6 +357,7 @@ export default function AndroidHome({
       })()}
 
       {/* 5. WHERE YOUR MONEY WENT (Top Spending Categories Insight) */}
+      {homePrefs.showTopCategories && (
       <section className="space-y-2.5 pt-0.5">
         <div className="flex items-center justify-between px-0.5">
           <h2 className="text-sm font-bold text-[#0B1220] dark:text-white">
@@ -341,7 +366,7 @@ export default function AndroidHome({
           <button
             type="button"
             onClick={onViewAllCategories}
-            className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#1D72B8] dark:hover:text-blue-400 transition-colors cursor-pointer"
+            className="py-1.5 px-2 -mr-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-[#1D72B8] dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             {t('manage', 'Manage')}
           </button>
@@ -400,6 +425,7 @@ export default function AndroidHome({
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

@@ -41,9 +41,12 @@ import { hydrateReviewedDatesFromSettings } from './services/habitAnalyticsServi
 import { hydrateSavingsGoalsFromSettings } from './services/savingsGoalsService';
 import { hydrateSpeedChipsFromSettings } from './services/speedChipsService';
 import { hydrateRecurringFromSettings } from './services/recurringExpensesService';
+import { hydrateHomeCustomizationFromSettings } from './services/homeCustomizationService';
 import { APP_VERSION, APP_CHANGELOG_SUMMARY, APP_SHORT_DATE, APP_RELEASE_TIME } from './constants/version';
 import { exportTransactionsToExcel, exportDataToJson } from './services/exportService';
 import * as routeService from './services/routeService';
+import { getLocalDateStr, getLocalMonthKey } from './utils/localDate';
+import { checkForAppUpdates } from './services/appUpdateService';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
@@ -97,8 +100,8 @@ function MainApp() {
     const r = routeService.parseRoute();
     return r.section || null;
   });
-  const [selectedMonth, setSelectedMonth] = useState(() => new Date().toISOString().slice(0, 7));
-  const [availableMonths, setAvailableMonths] = useState([new Date().toISOString().slice(0, 7)]);
+  const [selectedMonth, setSelectedMonth] = useState(() => getLocalMonthKey());
+  const [availableMonths, setAvailableMonths] = useState(() => [getLocalMonthKey()]);
   const [dashboardData, setDashboardData] = useState(null);
   const [reportsData, setReportsData] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -126,6 +129,12 @@ function MainApp() {
   const [speedChipFlash, setSpeedChipFlash] = useState(null);
   const celebrationTimerRef = useRef(null);
   const speedChipTimerRef = useRef(null);
+
+  // Silent Production OTA update check on native Android startup
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    checkForAppUpdates({ autoDownload: true, applyImmediately: false, force: true }).catch(() => {});
+  }, []);
 
   // Android Home Screen Widget deep-link handler (pocketnook://quick-add?...)
   useEffect(() => {
@@ -384,14 +393,17 @@ function MainApp() {
 
   useEffect(() => {
     if (!dashboardData) return;
+    const currentMonthKey = getLocalMonthKey();
+    if (selectedMonth !== currentMonthKey) return;
+    if (dashboardData.month && dashboardData.month !== currentMonthKey) return;
     notificationService.evaluateBudgetAlerts({
       totalSpent: dashboardData.total_spent,
       budget: dashboardData.budget,
       percentSpent: dashboardData.percent_spent,
-      month: selectedMonth,
+      month: currentMonthKey,
       formatCurrency
     }).catch(() => {});
-  }, [dashboardData?.total_spent, dashboardData?.budget, dashboardData?.percent_spent, selectedMonth]);
+  }, [dashboardData?.total_spent, dashboardData?.budget, dashboardData?.percent_spent, dashboardData?.month, selectedMonth]);
 
   useEffect(() => {
     if (syncState?.pendingCount > 0) {
@@ -570,10 +582,10 @@ function MainApp() {
 
   const openNotificationsModal = () => {
     setIsNotificationsOpen(true);
-    setHasUnreadNotifs(false);
     try {
       localStorage.setItem('expense_tracker_last_seen_version', APP_VERSION);
     } catch (e) { }
+    setHasUnreadNotifs(notificationService.getUnreadCount() > 0);
     if (typeof window !== 'undefined' && window.history) {
       window.history.pushState({ modal: 'notifications' }, '');
     }
@@ -633,6 +645,7 @@ function MainApp() {
       hydrateSavingsGoalsFromSettings(sett);
       hydrateSpeedChipsFromSettings(sett);
       hydrateRecurringFromSettings(sett);
+      hydrateHomeCustomizationFromSettings(sett);
       if (sett.email_verify_dismissed === 'true') {
         setDismissedEmailBanner(true);
       }
@@ -663,19 +676,23 @@ function MainApp() {
     }
   };
 
-  // Load monthly dashboard & reports data
+  const monthLoadSeqRef = useRef(0);
+
+  // Load monthly dashboard & reports data (sequence-guarded against out-of-order month switches)
   const loadMonthData = async (month) => {
+    const seq = ++monthLoadSeqRef.current;
     try {
       const [dash, rep] = await Promise.all([
         api.getDashboard(month),
         api.getReports(month)
       ]);
+      if (seq !== monthLoadSeqRef.current) return;
       setDashboardData(dash);
       setReportsData(rep);
       if (dash.available_months && dash.available_months.length > 0) {
         setAvailableMonths(dash.available_months);
       }
-      if (dash && dash.budget !== undefined && Number(dash.budget) > 0) {
+      if (month === getLocalMonthKey() && dash && dash.budget !== undefined && Number(dash.budget) > 0) {
         setSettings(prev => ({
           ...prev,
           monthly_budget: String(dash.budget)
@@ -709,6 +726,7 @@ function MainApp() {
           hydrateSavingsGoalsFromSettings(sett);
           hydrateSpeedChipsFromSettings(sett);
           hydrateRecurringFromSettings(sett);
+          hydrateHomeCustomizationFromSettings(sett);
         }
       } catch {}
     };
@@ -1286,7 +1304,7 @@ function MainApp() {
                   onOpenRecurringModal={() => setIsRecurringModalOpen(true)}
                   onOpenRecurring={() => setIsRecurringModalOpen(true)}
                   onOpenDailyCheckin={() => {
-                    setCheckinDate(new Date().toISOString().slice(0, 10));
+                    setCheckinDate(getLocalDateStr());
                     setIsDailyCheckinOpen(true);
                   }}
                   onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
@@ -1324,7 +1342,7 @@ function MainApp() {
                       onTabChange={handleReportsTabChange}
                       isMobileScreen={true}
                       onOpenDailyCheckin={() => {
-                        setCheckinDate(new Date().toISOString().slice(0, 10));
+                        setCheckinDate(getLocalDateStr());
                         setIsDailyCheckinOpen(true);
                       }}
                       onOpenWeeklyRecap={() => setIsWeeklyRecapOpen(true)}
@@ -1420,7 +1438,7 @@ function MainApp() {
               )}
 
               {activeTab === 'not_found' && (
-                <div className="px-3">
+                <div className="px-4">
                   <NotFoundRoute
                     rawPath={currentRoute?.rawPath}
                     onGoHome={() => handleNavigate({ tab: 'home' })}
@@ -1462,7 +1480,7 @@ function MainApp() {
         onSave={handleSaveTransaction}
         categories={categories}
         editingTransaction={editingTransaction}
-        initialDate={prefillAddDate || dashboardData?.today_date || new Date().toISOString().slice(0, 10)}
+        initialDate={prefillAddDate || dashboardData?.today_date || getLocalDateStr()}
         initialPrefill={addExpensePrefill}
         onSaveAnotherSuccess={() => showToast('Expense saved! Ready for next.', 'success')}
         currency={settings?.currency || '₹'}
@@ -1529,7 +1547,7 @@ function MainApp() {
       <DailyCheckinModal
         isOpen={isDailyCheckinOpen}
         onClose={() => setIsDailyCheckinOpen(false)}
-        dateStr={checkinDate || new Date().toISOString().slice(0, 10)}
+        dateStr={checkinDate || getLocalDateStr()}
         transactions={api.getLocalTransactions()}
         formatCurrency={formatCurrency}
         onAddExpenseForDate={(d) => {

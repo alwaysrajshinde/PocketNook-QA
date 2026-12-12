@@ -6,7 +6,7 @@ import {
   ExternalLink, LogOut, Bell, Info, Shield, HelpCircle, Palette, Key, CheckCircle2,
   History, ChevronRight, Sliders, Target, FileText, ArrowLeftRight, X, ArrowRight,
   Wifi, WifiOff, Laptop, CheckSquare, Edit2, Calendar, Droplets, Heart, Globe, Search, Type,
-  Camera, CalendarClock, Landmark, Lock, Smartphone, Zap, Clock
+  Camera, CalendarClock, Landmark, Lock, Smartphone, Zap, Clock, Share2
 } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import CustomDropdown from '../components/CustomDropdown';
@@ -29,6 +29,7 @@ const RecurringSubscriptionsModal = lazy(() => import('../components/RecurringSu
 const ReceiptScannerModal = lazy(() => import('../components/ReceiptScannerModal'));
 import { getLocalTransactions, getTransactions } from '../services/api';
 import { loadCopilotPreferences, saveAiDataConsent } from '../services/chatStorageService';
+import { enqueueSharePayload } from '../services/shareBridgeService';
 import { buildMoreSearchIndex, searchMoreIndex } from '../services/moreSearchService';
 import { getComingSoonFeatures, isFeatureComingSoon } from '../constants/featureAvailability';
 
@@ -102,6 +103,7 @@ export default function Settings({
   // Upcoming Features Preview Modal State
   const [activeComingSoonFeature, setActiveComingSoonFeature] = useState(null);
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isShareGuideOpen, setIsShareGuideOpen] = useState(false);
   const [aiDataConsent, setAiDataConsent] = useState(() => settings?.ai_data_consent === 'true');
 
   useEffect(() => {
@@ -1736,6 +1738,32 @@ export default function Settings({
                     </div>
                   </div>
                 )}
+
+                {/* Sub-Section E: Share to Expense */}
+                <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-white/5">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Share2 size={14} className="text-[#1D72B8] dark:text-[#93C5FD]" />
+                    <span>Share to Expense</span>
+                  </label>
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50/50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5">
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        Log directly from GPay, PhonePe, Paytm &amp; Kotak811
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Share any payment screenshot or receipt to PocketNook to auto-fill amount, merchant, and UTR
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsShareGuideOpen(true)}
+                      className="px-3.5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#165a92] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer flex-shrink-0 transition-colors"
+                    >
+                      <Share2 size={13} />
+                      <span>How it works</span>
+                    </button>
+                  </div>
+                </div>
               </div>
               )}
 
@@ -2160,6 +2188,22 @@ export default function Settings({
                 </div>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsShareGuideOpen(true)}
+              data-testid="more-share-to-expense-btn"
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Share2 size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
+                <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Share to Expense</span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <span className="text-xs text-slate-400">UPI Receipts</span>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </div>
+            </button>
           </div>
 
           {/* Group 2 (Settings): Data & Backup */}
@@ -2975,6 +3019,97 @@ export default function Settings({
         isOpen={isInstallModalOpen}
         onClose={() => setIsInstallModalOpen(false)}
       />
+
+      {/* Share to Expense Guide & Sample Try-It Sheet */}
+      {isShareGuideOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
+          data-testid="share-to-expense-guide-modal"
+        >
+          <div className="fixed inset-0" onClick={() => setIsShareGuideOpen(false)} />
+          <div className="relative z-10 w-full sm:max-w-md bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+            <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white">Share to Expense</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Works with GPay, PhonePe, Paytm, Kotak811 &amp; Bank SMS
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsShareGuideOpen(false)}
+                  aria-label="Close Share to Expense guide"
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="space-y-2.5">
+                {[
+                  {
+                    step: '1',
+                    title: 'Complete a payment',
+                    desc: 'On GPay, PhonePe, Paytm, Kotak811, or copy a bank debit SMS.'
+                  },
+                  {
+                    step: '2',
+                    title: 'Tap Share on the receipt',
+                    desc: 'Use the Share Receipt / Screenshot button right after paying.'
+                  },
+                  {
+                    step: '3',
+                    title: 'Pick PocketNook',
+                    desc: 'Amount, merchant, date, and UTR auto-fill. Multiple shares queue cleanly.'
+                  }
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="p-3 rounded-2xl bg-slate-50/90 dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#1D72B8] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                      {item.step}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#0B1220] dark:text-white">{item.title}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsShareGuideOpen(false)}
+                  className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-[#0B1220] dark:text-white cursor-pointer"
+                >
+                  Got it
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsShareGuideOpen(false);
+                    enqueueSharePayload({
+                      shareId: `sample_share_${Date.now()}`,
+                      type: 'text',
+                      text: 'Transaction Successful\nPaid to Swiggy\n₹240\nPhonePe Transaction ID T2612121052001\nUTR: 986747094062\nDebited from XXXXXXXX6949',
+                      receivedAt: Date.now()
+                    });
+                  }}
+                  className="flex-1 py-3 rounded-2xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+                >
+                  Try Sample Receipt
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

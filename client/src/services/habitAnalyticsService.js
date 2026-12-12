@@ -16,12 +16,15 @@ export const REVIEWED_DATES_EVENT = 'reviewed_dates_updated';
 
 function isExpenseTx(tx) {
   if (!tx) return false;
-  if (tx.is_refund || tx.type === 'refund' || tx.type === 'income') return false;
-  return (parseFloat(tx.amount) || 0) > 0;
+  if (tx.is_transfer || tx.type === 'transfer' || tx.type === 'income') return false;
+  return (parseFloat(tx.amount) || 0) !== 0;
 }
 
 function txAmount(tx) {
-  return Math.abs(parseFloat(tx?.amount) || 0);
+  if (!tx || tx.is_transfer || tx.type === 'transfer' || tx.type === 'income') return 0;
+  const raw = parseFloat(tx.amount) || 0;
+  if ((tx.is_refund || tx.type === 'refund') && raw > 0) return -raw;
+  return raw;
 }
 
 // ---------------------------------------------------------------------------

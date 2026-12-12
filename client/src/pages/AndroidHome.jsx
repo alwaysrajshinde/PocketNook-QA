@@ -122,11 +122,13 @@ export default function AndroidHome({
   const percentSpentVal = Math.round(percent_spent * 10) / 10;
   const isOverBudget = budget > 0 && remaining_budget < 0;
 
-  // PocketNook Daily Safe-Pace calculation
+  // PocketNook Daily Safe-Pace calculation (current active month only)
   const now = new Date();
+  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const isCurrentActiveMonth = !selectedMonth || selectedMonth === currentMonthKey;
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
-  const dailySafePace = budget > 0 && remaining_budget > 0 ? Math.round(remaining_budget / daysLeft) : 0;
+  const dailySafePace = isCurrentActiveMonth && budget > 0 && remaining_budget > 0 ? Math.round(remaining_budget / daysLeft) : 0;
 
   return (
     <div className="space-y-5 px-4 pb-4 pt-2">
@@ -178,7 +180,7 @@ export default function AndroidHome({
               </span>
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <span>
-                {isOverBudget
+                {isOverBudget || !isCurrentActiveMonth
                   ? `of ${maskAmount(budget)}`
                   : `${maskAmount(dailySafePace)}/day pace`}
               </span>

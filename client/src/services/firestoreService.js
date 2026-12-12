@@ -334,18 +334,26 @@ export async function getDashboardData(userId, monthKey = getLocalMonthKey()) {
     const budget = profile.monthly_budget !== undefined ? (parseFloat(profile.monthly_budget) || 0) : (isRaj ? 12000 : 0);
     const allMonths = await getAvailableMonths(userId);
 
-    // Check if pre-aggregated monthly summary document exists for instant 1-read load
+    // Check if pre-aggregated monthly summary document exists and is fresh for today
     const monthDocRef = doc(db, 'users', userId, 'months', monthKey);
+    const todayLocal = (() => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    })();
     try {
       const monthSnap = await getDoc(monthDocRef);
       if (monthSnap.exists()) {
         const summary = monthSnap.data();
-        summary.budget = budget;
-        summary.currency = profile.currency || '₹';
-        summary.remaining = Math.max(0, budget - (summary.total_spent || 0));
-        summary.spent_percentage = budget > 0 ? Math.min(100, Math.round(((summary.total_spent || 0) / budget) * 100)) : 0;
-        summary.available_months = allMonths;
-        return summary;
+        if (summary.today_date === todayLocal) {
+          summary.budget = budget;
+          summary.currency = profile.currency || '₹';
+          summary.remaining_budget = Math.round(budget - (summary.total_spent || 0));
+          summary.percent_spent = budget > 0 ? Math.round(((summary.total_spent || 0) / budget) * 1000) / 10 : 0;
+          summary.remaining = Math.max(0, summary.remaining_budget);
+          summary.spent_percentage = budget > 0 ? Math.min(100, Math.round(summary.percent_spent)) : 0;
+          summary.available_months = allMonths;
+          return summary;
+        }
       }
     } catch (cacheErr) {}
 
@@ -565,8 +573,15 @@ export async function addTransaction(userId, data) {
 
     const parsedDate = data.date || new Date().toISOString().slice(0, 10);
     const monthKey = parsedDate.slice(0, 7);
-    let amount = parseFloat(data.amount) || 0;
-    if (data.is_refund && amount > 0) amount = -amount;
+    const txType = data.is_transfer || data.type === 'transfer'
+      ? 'transfer'
+      : data.type === 'income'
+        ? 'income'
+        : 'expense';
+    const isTransfer = txType === 'transfer';
+    const isRefund = !isTransfer && txType !== 'income' && Boolean(data.is_refund || data.type === 'refund' || (parseFloat(data.amount) || 0) < 0);
+    let amount = Math.abs(parseFloat(data.amount) || 0);
+    if (isRefund && amount > 0) amount = -amount;
 
     const newTx = {
       id: txId,
@@ -576,8 +591,9 @@ export async function addTransaction(userId, data) {
       payment_mode: data.payment_mode || 'UPI',
       amount,
       description: data.description || '',
-      is_refund: Boolean(data.is_refund || amount < 0),
-      type: data.type || 'expense',
+      is_refund: isRefund,
+      is_transfer: isTransfer,
+      type: txType,
       ...(data.notes ? { notes: String(data.notes) } : {}),
       ...(data.reference_id ? { reference_id: String(data.reference_id) } : {}),
       created_at: serverTimestamp()
@@ -618,14 +634,24 @@ export async function updateTransaction(userId, id, data) {
 
     const parsedDate = data.date || new Date().toISOString().slice(0, 10);
     const monthKey = parsedDate.slice(0, 7);
-    let amount = parseFloat(data.amount) || 0;
-    if (data.is_refund && amount > 0) amount = -amount;
+    const txType = data.is_transfer || data.type === 'transfer'
+      ? 'transfer'
+      : data.type === 'income'
+        ? 'income'
+        : 'expense';
+    const isTransfer = txType === 'transfer';
+    const isRefund = !isTransfer && txType !== 'income' && Boolean(data.is_refund || data.type === 'refund' || (parseFloat(data.amount) || 0) < 0);
+    let amount = Math.abs(parseFloat(data.amount) || 0);
+    if (isRefund && amount > 0) amount = -amount;
 
     const updated = {
       ...data,
       date: parsedDate,
       month_key: monthKey,
       amount,
+      type: txType,
+      is_transfer: isTransfer,
+      is_refund: isRefund,
       updated_at: serverTimestamp()
     };
 

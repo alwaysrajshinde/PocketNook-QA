@@ -9,6 +9,14 @@ import { useLanguage } from '../context/LanguageContext';
 import { getLocalTransactions } from '../services/api';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
 
+function resolveTxMode(tx) {
+  if (!tx) return 'expense';
+  if (tx.is_transfer || tx.type === 'transfer') return 'transfer';
+  if (tx.type === 'income') return 'income';
+  if (tx.is_refund || tx.type === 'refund' || (parseFloat(tx.amount) || 0) < 0) return 'refund';
+  return 'expense';
+}
+
 export default function AddExpenseModal({
   isOpen,
   onClose,
@@ -22,7 +30,10 @@ export default function AddExpenseModal({
 }) {
   const { t } = useLanguage();
 
-  const [isRefund, setIsRefund] = useState(editingTransaction ? Boolean(editingTransaction.is_refund) : false);
+  const [txMode, setTxMode] = useState(() => resolveTxMode(editingTransaction));
+  const isRefund = txMode === 'refund';
+  const isIncome = txMode === 'income';
+  const isTransfer = txMode === 'transfer';
   const [amount, setAmount] = useState(editingTransaction ? String(Math.abs(editingTransaction.amount)) : '');
   const [category, setCategory] = useState(editingTransaction ? editingTransaction.category : 'Food');
   const [searchCat, setSearchCat] = useState('');
@@ -40,21 +51,21 @@ export default function AddExpenseModal({
   useEffect(() => {
     if (!isOpen) return;
     if (editingTransaction) {
-      setIsRefund(Boolean(editingTransaction.is_refund));
+      setTxMode(resolveTxMode(editingTransaction));
       setAmount(String(Math.abs(editingTransaction.amount)));
       setCategory(editingTransaction.category || 'Food');
       setPaymentMode(editingTransaction.payment_mode || 'UPI');
       setDate(editingTransaction.date || initialDate);
       setDescription(editingTransaction.description || '');
     } else if (initialPrefill) {
-      setIsRefund(Boolean(initialPrefill.is_refund));
+      setTxMode(resolveTxMode(initialPrefill));
       setAmount(initialPrefill.amount ? String(initialPrefill.amount) : '');
       setCategory(initialPrefill.category || 'Food');
       setPaymentMode(initialPrefill.payment_mode || initialPrefill.paymentMode || 'UPI');
       setDate(initialPrefill.date || initialDate);
       setDescription(initialPrefill.description || initialPrefill.label || '');
     } else {
-      setIsRefund(false);
+      setTxMode('expense');
       setAmount('');
       setCategory('Food');
       setPaymentMode('UPI');
@@ -181,7 +192,9 @@ export default function AddExpenseModal({
         payment_mode: paymentMode,
         date,
         description,
+        type: isIncome ? 'income' : isTransfer ? 'transfer' : 'expense',
         is_refund: isRefund,
+        is_transfer: isTransfer,
         skipCelebration: keepOpen
       });
 
@@ -273,32 +286,26 @@ export default function AddExpenseModal({
             <X size={16} strokeWidth={2} />
           </button>
 
-          {/* Compact Type Pill right in the header */}
-          <div className="inline-flex items-center bg-white/85 dark:bg-[#111B2E] p-0.5 rounded-full border border-white/80 dark:border-white/10 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setIsRefund(false)}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                !isRefund
-                  ? 'bg-[#1D72B8] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <Receipt size={11} />
-              <span>{t('expense', 'Expense')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsRefund(true)}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                isRefund
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <RotateCcw size={11} />
-              <span>{t('incomeRefund', 'Income')}</span>
-            </button>
+          {/* Compact 4-Way Accounting Type Pill */}
+          <div className="inline-flex items-center bg-white/85 dark:bg-[#111B2E] p-0.5 rounded-full border border-white/80 dark:border-white/10 shadow-xs overflow-x-auto scrollbar-none max-w-[250px] sm:max-w-none">
+            {[
+              { id: 'expense', label: t('expense', 'Expense'), activeClass: 'bg-[#1D72B8] text-white shadow-xs' },
+              { id: 'income', label: t('income', 'Income'), activeClass: 'bg-emerald-600 text-white shadow-xs' },
+              { id: 'refund', label: t('refund', 'Refund'), activeClass: 'bg-teal-600 text-white shadow-xs' },
+              { id: 'transfer', label: t('transfer', 'Transfer'), activeClass: 'bg-slate-700 dark:bg-slate-200 text-white dark:text-[#0B1220] shadow-xs' }
+            ].map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                data-testid={`tx-mode-${mode.id}`}
+                onClick={() => setTxMode(mode.id)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  txMode === mode.id ? mode.activeClass : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
           </div>
 
           <div className="w-9 flex justify-end">
@@ -340,7 +347,15 @@ export default function AddExpenseModal({
           {/* STEP 1: HOW MUCH? */}
           <div className="pt-1 pb-1 text-center space-y-2">
             <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 block">
-              {editingTransaction ? 'Edit amount' : isRefund ? 'How much did you receive?' : 'How much did you spend?'}
+              {editingTransaction
+                ? 'Edit amount'
+                : isIncome
+                  ? 'How much did you earn?'
+                  : isRefund
+                    ? 'How much was refunded?'
+                    : isTransfer
+                      ? 'How much did you transfer?'
+                      : 'How much did you spend?'}
             </span>
 
             <div className="relative flex items-baseline justify-center gap-1">

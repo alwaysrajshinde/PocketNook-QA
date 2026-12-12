@@ -516,7 +516,7 @@ export async function addTransaction(userId, data) {
 
   try {
     const txCol = collection(db, 'users', userId, 'transactions');
-    const docRef = doc(txCol);
+    const docRef = data.id ? doc(txCol, String(data.id)) : doc(txCol);
     const txId = docRef.id;
 
     const parsedDate = data.date || new Date().toISOString().slice(0, 10);
@@ -533,6 +533,9 @@ export async function addTransaction(userId, data) {
       amount,
       description: data.description || '',
       is_refund: Boolean(data.is_refund || amount < 0),
+      type: data.type || 'expense',
+      ...(data.notes ? { notes: String(data.notes) } : {}),
+      ...(data.reference_id ? { reference_id: String(data.reference_id) } : {}),
       created_at: serverTimestamp()
     };
 

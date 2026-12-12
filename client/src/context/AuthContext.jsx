@@ -1,28 +1,47 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signOut, 
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
   sendPasswordResetEmail,
-  sendEmailVerification, 
+  sendEmailVerification,
   onAuthStateChanged,
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signInWithCredential,
   confirmPasswordReset,
   applyActionCode,
   verifyPasswordResetCode
 } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { auth, isFirebaseConfigured } from '../firebase/config';
 import { resetSessionGreeting } from '../services/welcomeSessionService';
 import { ensureUserProfile, updateProfileName } from '../services/firestoreService';
+import { clearAllTokens, getGoogleClientId } from '../services/googleSheetsService';
 
 const AuthContext = createContext();
 const STORAGE_KEY = 'expense_tracker_auth_session';
 
+function readSavedAuthSession() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    const session = JSON.parse(saved);
+    if (session && (session.is_demo || (session.expires_at && session.expires_at > Date.now()))) {
+      return session;
+    }
+  } catch (e) {}
+  return null;
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState(() => readSavedAuthSession());
+  const [isLoading, setIsLoading] = useState(() => !readSavedAuthSession());
   const [authError, setAuthError] = useState(null);
 
   // Monitor Firebase Auth state or restore saved session
@@ -62,8 +81,15 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let unsubscribe = null;
+    const bootGuardTimer = setTimeout(() => setIsLoading(false), 2500);
 
     if (isFirebaseConfigured && auth) {
+      getRedirectResult(auth).catch((err) => {
+        if (err && err.code && err.code !== 'auth/popup-closed-by-user') {
+          setAuthError(err.message || 'Google Sign-In redirect failed.');
+        }
+      });
+
       unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
         try {
           if (firebaseUser) {
@@ -87,7 +113,8 @@ export function AuthProvider({ children }) {
             };
             setUser(sessionData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionData));
-            await ensureUserProfile(firebaseUser.uid, firebaseUser.email, sessionData.name);
+            setIsLoading(false);
+            ensureUserProfile(firebaseUser.uid, firebaseUser.email, sessionData.name).catch(() => {});
           } else {
             // Check if local demo session exists
             const saved = localStorage.getItem(STORAGE_KEY);
@@ -135,6 +162,7 @@ export function AuthProvider({ children }) {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      clearTimeout(bootGuardTimer);
       if (unsubscribe) unsubscribe();
       window.removeEventListener('focus', checkVerificationStatus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -185,6 +213,7 @@ export function AuthProvider({ children }) {
           email: cleanEmail,
           name: fbUser.displayName || (isRaj ? 'Raj Shinde' : cleanEmail.split('@')[0]),
           picture: fbUser.photoURL || '',
+          emailVerified: Boolean(fbUser.emailVerified),
           expires_at: Date.now() + 30 * 24 * 60 * 60 * 1000
         };
         setUser(sessionData);
@@ -212,16 +241,50 @@ export function AuthProvider({ children }) {
   };
 
   /**
-   * Universal Sign In with Google Popup (Firebase OAuth)
+   * Universal Sign In with Google (Native Credential Manager on Android Capacitor, Popup on Web)
    */
   const loginWithGoogle = async () => {
     setAuthError(null);
     if (isFirebaseConfigured && auth) {
       try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
+        let result;
+        if (Capacitor.isNativePlatform()) {
+          const webClientId = getGoogleClientId();
+          if (!webClientId || webClientId.includes('-web-client.')) {
+            throw new Error('Google Sign-In Web Client ID (VITE_GOOGLE_CLIENT_ID) is not configured for Android.');
+          }
+          await SocialLogin.initialize({
+            google: {
+              webClientId
+            }
+          });
+          const loginRes = await SocialLogin.login({
+            provider: 'google',
+            options: {}
+          });
+          const idToken = loginRes?.result?.idToken;
+          if (!idToken) {
+            throw new Error('Google Sign-In did not return an ID token.');
+          }
+          const credential = GoogleAuthProvider.credential(idToken);
+          result = await signInWithCredential(auth, credential);
+        } else {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          try {
+            result = await signInWithPopup(auth, provider);
+          } catch (popupErr) {
+            if (
+              popupErr?.code === 'auth/popup-blocked' ||
+              popupErr?.code === 'auth/operation-not-supported-in-this-environment'
+            ) {
+              await signInWithRedirect(auth, provider);
+              return null;
+            }
+            throw popupErr;
+          }
+        }
 
-        const result = await signInWithPopup(auth, provider);
         const fbUser = result.user;
 
         const cleanEmail = (fbUser.email || '').trim().toLowerCase();
@@ -232,6 +295,9 @@ export function AuthProvider({ children }) {
           email: cleanEmail,
           name: fbUser.displayName || (isRaj ? 'Raj Shinde' : cleanEmail.split('@')[0]),
           picture: fbUser.photoURL || '',
+          emailVerified: true,
+          isGoogleUser: true,
+          providerId: 'google.com',
           expires_at: Date.now() + 30 * 24 * 60 * 60 * 1000
         };
         setUser(sessionData);
@@ -239,12 +305,15 @@ export function AuthProvider({ children }) {
         await ensureUserProfile(fbUser.uid, cleanEmail, sessionData.name);
         return { success: true, user: sessionData };
       } catch (err) {
-        if (err.code === 'auth/popup-closed-by-user') {
-          return null; // User simply closed the popup
+        if (err.code === 'auth/popup-closed-by-user' || /cancel/i.test(err?.message || '')) {
+          return null; // User cancelled prompt
         }
         let msg = err.message;
         if (err.code === 'auth/account-exists-with-different-credential') {
           msg = 'An account already exists with this email using a different sign-in method. Please use email & password.';
+        } else if (err.code === 'auth/unauthorized-domain') {
+          const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+          msg = `Domain "${host}" is not authorized in Firebase Console > Authentication > Settings > Authorized domains.`;
         }
         setAuthError(msg);
         throw new Error(msg);
@@ -458,7 +527,7 @@ export function AuthProvider({ children }) {
   };
 
   /**
-   * Log Out / Disconnect Session
+   * Log Out / Disconnect Session (clears session tokens, Google auth cache & triggers in-memory state wipe)
    */
   const logout = async () => {
     try {
@@ -466,10 +535,23 @@ export function AuthProvider({ children }) {
         await signOut(auth);
       }
     } catch (e) {}
-    localStorage.removeItem(STORAGE_KEY);
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await SocialLogin.logout({ provider: 'google' });
+      } catch (e) {}
+    }
+    clearAllTokens();
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('expense_tracker_current_user_id');
+      sessionStorage.removeItem('et_dismiss_verify_banner');
+    } catch (e) {}
     resetSessionGreeting();
     setUser(null);
     setAuthError(null);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('expense_tracker_logout'));
+    }
   };
 
   return (

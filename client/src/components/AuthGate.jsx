@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IS_QA, APP_DISPLAY_NAME } from '../utils/appBrand';
+import PocketNookLogo from './PocketNookLogo';
 import {
-  Wallet,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
@@ -177,6 +177,11 @@ export default function AuthGate({ children }) {
       setOnboardingStep(isRaj ? 'vault' : 'sync');
 
       const result = await actionFn();
+      if (!result) {
+        setOnboardingStep(null);
+        setSubmitting(false);
+        return null;
+      }
       await new Promise(r => setTimeout(r, 300));
 
       setOnboardingStep('ready');
@@ -237,9 +242,27 @@ export default function AuthGate({ children }) {
     await handleFlowTransition(() => registerWithEmail(resolvedRegEmail, regPassword, regName), resolvedRegEmail);
   };
 
-  // Submit Google Sign In
+  // Submit Google Sign In (call loginWithGoogle synchronously inside click event so browser never blocks popup)
   const handleGoogleSignIn = async () => {
-    await handleFlowTransition(() => loginWithGoogle());
+    setErrorMsg('');
+    setSubmitting(true);
+    setOnboardingStep('auth');
+    try {
+      const result = await loginWithGoogle();
+      if (!result) {
+        setOnboardingStep(null);
+        setSubmitting(false);
+        return;
+      }
+      setOnboardingStep('ready');
+      await new Promise(r => setTimeout(r, 200));
+      setOnboardingStep(null);
+      setSubmitting(false);
+    } catch (err) {
+      setErrorMsg(err.message || 'Google Sign-In failed. Please try again.');
+      setOnboardingStep(null);
+      setSubmitting(false);
+    }
   };
 
   // Submit Password Reset
@@ -296,8 +319,8 @@ export default function AuthGate({ children }) {
       {/* Top Floating Brand & Theme Toggle */}
       <div className="w-full max-w-md flex items-center justify-between mb-5 px-1">
         <div className="flex items-center gap-2.5">
-          <div className={`w-10 h-10 rounded-2xl text-white flex items-center justify-center shadow-md ${IS_QA ? 'bg-amber-600 shadow-amber-600/25' : 'bg-[#0B1220] dark:bg-[#1D72B8] shadow-blue-900/20'}`}>
-            <Wallet size={20} />
+          <div className={`w-10 h-10 rounded-2xl text-white flex items-center justify-center shadow-md ${IS_QA ? 'bg-amber-600 shadow-amber-600/25' : 'bg-gradient-to-br from-[#0B1220] via-[#1D72B8] to-[#38BDF8] shadow-blue-900/20'}`}>
+            <PocketNookLogo size={22} className="drop-shadow-[0_0_6px_rgba(96,165,250,0.75)]" />
           </div>
           <div>
             <div className="flex items-center gap-2">

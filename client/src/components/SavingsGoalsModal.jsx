@@ -230,9 +230,9 @@ export default function SavingsGoalsModal({
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Saved Across Goals</div>
-                <div className="text-xl font-black text-white mt-0.5">
+                <div className="text-xl font-black text-white mt-0.5 tabular-nums">
                   {formatCurrency(totalSavedAll)}{' '}
-                  <span className="text-xs font-semibold text-slate-400">/ {formatCurrency(totalTargetAll)}</span>
+                  <span className="text-xs font-semibold text-slate-400 tabular-nums">/ {formatCurrency(totalTargetAll)}</span>
                 </div>
               </div>
               <div className="text-right">

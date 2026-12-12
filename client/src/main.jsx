@@ -12,9 +12,9 @@ const isNativeCapacitor = Boolean(
   window.Capacitor.isNativePlatform()
 );
 
-// On Capacitor Android/iOS, assets are bundled locally on disk; a Service Worker causes stale-chunk errors on APK upgrades.
+// On Capacitor Android/iOS or Vite dev server, disable Service Worker so SW cache never hangs dev/APK assets.
 if ('serviceWorker' in navigator) {
-  if (isNativeCapacitor) {
+  if (isNativeCapacitor || import.meta.env.DEV) {
     window.addEventListener('load', async () => {
       try {
         const hadController = Boolean(navigator.serviceWorker.controller);
@@ -29,10 +29,10 @@ if ('serviceWorker' in navigator) {
           window.location.reload();
         }
       } catch (err) {
-        console.log('[Capacitor] Service Worker cleanup skipped:', err);
+        console.log('[SW] Service Worker cleanup skipped:', err);
       }
     });
-  } else if (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+  } else if (window.location.protocol === 'https:') {
     window.addEventListener('load', () => {
       navigator.serviceWorker
         .register('./sw.js')
@@ -50,4 +50,4 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,
-)
+);

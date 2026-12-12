@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Eye, EyeOff, Wallet, Zap, CheckCircle2, Calendar, Target, CalendarClock } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
+import PocketNookLogo from '../components/PocketNookLogo';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import useCountUp from '../hooks/useCountUp';
@@ -124,9 +125,9 @@ export default function AndroidHome({
   const dailySafePace = budget > 0 && remaining_budget > 0 ? Math.round(remaining_budget / daysLeft) : 0;
 
   return (
-    <div className="space-y-4 px-4 pb-4 pt-2">
+    <div className="space-y-5 px-4 pb-4 pt-5">
       {/* 1. OPEN ATMOSPHERIC HERO + POCKETNOOK SAFE-PACE PILL */}
-      <section className="pt-2 pb-1 text-center space-y-2">
+      <section className="pt-4 pb-2 text-center space-y-2.5">
         <div className="inline-flex items-center justify-center gap-1.5">
           <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {t('thisMonthSpend', 'This Month Spend')}
@@ -237,8 +238,13 @@ export default function AndroidHome({
                 style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] font-semibold text-white/70 dark:text-[#0B1220]/60">
-              <span className="font-mono tracking-wider">•••• {selectedMonth || 'BUDGET'}</span>
+            <div className="flex items-center justify-between text-[10px] font-semibold text-white/75 dark:text-[#0B1220]/65">
+              <span className="inline-flex items-center gap-1.5 tracking-wide">
+                <PocketNookLogo size={11} className="opacity-90" />
+                <span className="font-extrabold tracking-tight">PocketNook</span>
+                <span className="opacity-45">·</span>
+                <span className="font-mono tracking-wider">{selectedMonth || 'BUDGET'}</span>
+              </span>
               <span className="tabular-nums">
                 {percentSpentVal}% used · {Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10)}% left
               </span>

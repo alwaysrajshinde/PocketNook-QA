@@ -941,3 +941,11 @@ button:active:not(:disabled), [role="button"]:active:not(:disabled) {
     transform: none !important;
   }
 }
+
+/* 13. Android WebView IME / Keyboard Suggestions Compatibility */
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}

@@ -68,7 +68,6 @@ export default function AddExpenseModal({
     setError('');
   }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
-  const [viewportBox, setViewportBox] = useState(null);
   const [addAnotherFlash, setAddAnotherFlash] = useState(null);
   const [batchAddedCount, setBatchAddedCount] = useState(0);
 
@@ -80,35 +79,6 @@ export default function AddExpenseModal({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
-
-  // Handle mobile virtual keyboard open/close cleanly via visualViewport
-  useEffect(() => {
-    if (!isOpen || typeof window === 'undefined') {
-      setViewportBox(null);
-      return undefined;
-    }
-    const vv = window.visualViewport;
-    if (!vv) return undefined;
-
-    const syncViewport = () => {
-      const nextHeight = Math.round(vv.height);
-      const nextTop = Math.round(vv.offsetTop);
-      setViewportBox({ height: `${nextHeight}px`, top: `${nextTop}px` });
-      // Reset any stray document scroll when keyboard closes
-      if (nextHeight >= window.innerHeight - 40 && window.scrollY !== 0) {
-        window.scrollTo(0, 0);
-      }
-    };
-
-    syncViewport();
-    vv.addEventListener('resize', syncViewport);
-    vv.addEventListener('scroll', syncViewport);
-    return () => {
-      vv.removeEventListener('resize', syncViewport);
-      vv.removeEventListener('scroll', syncViewport);
-      setViewportBox(null);
-    };
-  }, [isOpen]);
 
   const activeCategories = useMemo(() => {
     return (categories || []).filter((c) => !c.archived);
@@ -244,10 +214,7 @@ export default function AddExpenseModal({
 
   return createPortal(
     <div
-      className={`fixed left-0 right-0 z-50 flex justify-center px-3.5 pt-4 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in ${
-        viewportBox ? 'items-end pb-2 sm:items-center' : 'items-end pb-16 sm:items-center'
-      }`}
-      style={viewportBox ? { top: viewportBox.top, height: viewportBox.height, touchAction: 'none' } : { top: 0, bottom: 0, touchAction: 'none' }}
+      className="fixed inset-0 z-50 flex items-end pb-4 sm:items-center justify-center px-3.5 pt-4 sm:p-4 bg-slate-950/60 animate-fade-in"
     >
       {/* Backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
@@ -257,7 +224,7 @@ export default function AddExpenseModal({
         role="dialog"
         aria-modal="true"
         aria-label={editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
-        className={`relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-[76dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden border transition-all ${
+        className={`relative z-10 w-full max-w-md soft-blue-atmosphere rounded-3xl shadow-2xl max-h-[88dvh] flex flex-col overflow-hidden border transition-all ${
           addAnotherFlash
             ? 'border-emerald-400/75 ring-2 ring-emerald-400/35 animate-add-another-pulse'
             : 'border-white/60 dark:border-white/10 animate-slide-up'
@@ -574,10 +541,13 @@ export default function AddExpenseModal({
               </span>
               <input
                 type="text"
+                autoCorrect="on"
+                autoCapitalize="sentences"
+                spellCheck
                 placeholder={t('notesPlaceholder', 'Add a short note (optional)...')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                onFocus={(e) => setTimeout(() => e.target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 120)}
+                onFocus={(e) => setTimeout(() => e.target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 150)}
                 className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-xs font-medium text-[#0B1220] dark:text-white placeholder:text-slate-400 focus:outline-none"
               />
             </div>

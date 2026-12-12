@@ -10,6 +10,7 @@ import {
   CopyCheck
 } from 'lucide-react';
 import { extractSharedExpense } from '../services/shareExtractionService';
+import CustomDropdown from './CustomDropdown';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
 import { IS_QA } from '../utils/appBrand';
 
@@ -300,18 +301,16 @@ export default function ShareToExpenseModal({
             </label>
             <FieldBadge detected={detected.category} />
           </div>
-          <select
+          <CustomDropdown
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
-          >
-            <option value="">Select category</option>
-            {categories.map((cat) => (
-              <option key={cat.id || cat.name} value={cat.name}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategory}
+            placeholder="Select category"
+            searchable
+            ariaLabel="Shared expense category"
+            className="w-full"
+            buttonClassName="rounded-xl bg-slate-50 dark:bg-[#0D1526] py-2"
+            options={categories.map((cat) => ({ value: cat.name, label: cat.name, color: cat.color }))}
+          />
         </div>
 
         {/* Payment Mode & Date */}
@@ -321,15 +320,14 @@ export default function ShareToExpenseModal({
               <label className="text-[11px] font-bold text-slate-700 dark:text-slate-200">Mode</label>
               <FieldBadge detected={detected.paymentMode} />
             </div>
-            <select
+            <CustomDropdown
               value={paymentMode}
-              onChange={(e) => setPaymentMode(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
-            >
-              {PAYMENT_MODES.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
+              onChange={setPaymentMode}
+              ariaLabel="Shared expense payment mode"
+              className="w-full"
+              buttonClassName="rounded-xl bg-slate-50 dark:bg-[#0D1526] py-1.5 px-2.5"
+              options={PAYMENT_MODES}
+            />
           </div>
 
           <div className="p-3 rounded-2xl bg-white/90 dark:bg-[#111B2E]/90 border border-slate-200/70 dark:border-white/10 space-y-1.5">

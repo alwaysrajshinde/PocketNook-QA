@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { processReceiptFile, saveScannedReceiptExpense } from '../services/receiptScannerService';
 import { useToast } from '../context/ToastContext';
+import CustomDropdown from './CustomDropdown';
 
 export default function ReceiptScannerModal({
   isOpen,
@@ -303,46 +304,39 @@ export default function ReceiptScannerModal({
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Category
                     </label>
-                    <select
-                      data-testid="receipt-extracted-category"
+                    <CustomDropdown
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
-                    >
-                      {categories.length > 0 ? (
-                        categories.map(c => (
-                          <option key={c.id || c.name} value={c.name}>{c.name}</option>
-                        ))
-                      ) : (
-                        <>
-                          <option value="Food & Dining">Food &amp; Dining</option>
-                          <option value="Groceries">Groceries</option>
-                          <option value="Shopping">Shopping</option>
-                          <option value="Transportation">Transportation</option>
-                          <option value="Healthcare">Healthcare</option>
-                          <option value="Utilities">Utilities</option>
-                          <option value="Other">Other</option>
-                        </>
-                      )}
-                    </select>
+                      onChange={setCategory}
+                      searchable
+                      ariaLabel="Receipt category"
+                      className="w-full"
+                      buttonClassName="rounded-xl bg-slate-50 dark:bg-white/[0.03] py-2.5 text-sm font-normal"
+                      options={
+                        categories.length > 0
+                          ? categories.map((c) => ({ value: c.name, label: c.name, color: c.color }))
+                          : ['Food & Dining', 'Groceries', 'Shopping', 'Transportation', 'Healthcare', 'Utilities', 'Other']
+                      }
+                    />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Payment Mode
                     </label>
-                    <select
-                      data-testid="receipt-extracted-payment"
+                    <CustomDropdown
                       value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
-                    >
-                      <option value="UPI">UPI / GPay / PhonePe</option>
-                      <option value="Cash">Cash</option>
-                      <option value="Credit Card">Credit Card</option>
-                      <option value="Debit Card">Debit Card</option>
-                      <option value="Net Banking">Net Banking</option>
-                    </select>
+                      onChange={setPaymentMethod}
+                      ariaLabel="Receipt payment mode"
+                      className="w-full"
+                      buttonClassName="rounded-xl bg-slate-50 dark:bg-white/[0.03] py-2.5 text-sm font-normal"
+                      options={[
+                        { value: 'UPI', label: 'UPI / GPay / PhonePe' },
+                        { value: 'Cash', label: 'Cash' },
+                        { value: 'Credit Card', label: 'Credit Card' },
+                        { value: 'Debit Card', label: 'Debit Card' },
+                        { value: 'Net Banking', label: 'Net Banking' }
+                      ]}
+                    />
                   </div>
                 </div>
 

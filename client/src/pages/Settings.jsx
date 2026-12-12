@@ -573,14 +573,16 @@ export default function Settings({
               onChange={(e) => setNewReminderTime(e.target.value)}
               className="px-2 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-200"
             />
-            <select
+            <CustomDropdown
               value={newReminderFreq}
-              onChange={(e) => setNewReminderFreq(e.target.value)}
-              className="px-2 py-1.5 rounded-xl bg-white dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-800 dark:text-slate-200"
-            >
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-            </select>
+              onChange={setNewReminderFreq}
+              ariaLabel="Reminder frequency"
+              buttonClassName="rounded-xl bg-white dark:bg-[#0D1526] py-1.5 px-2.5"
+              options={[
+                { value: 'daily', label: 'Daily' },
+                { value: 'weekly', label: 'Weekly' }
+              ]}
+            />
             <button
               type="button"
               onClick={handleAddCustomReminder}

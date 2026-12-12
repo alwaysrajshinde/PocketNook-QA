@@ -11,6 +11,7 @@ import {
   CalendarClock
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
+import CustomDropdown from './CustomDropdown';
 import {
   getRecurringSubscriptions,
   saveRecurringSubscription,
@@ -233,16 +234,18 @@ export default function RecurringSubscriptionsModal({
                   className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                   required
                 />
-                <select
-                  data-testid="select-sub-frequency"
+                <CustomDropdown
                   value={formFrequency}
-                  onChange={(e) => setFormFrequency(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
-                >
-                  <option value="monthly">Monthly</option>
-                  <option value="yearly">Yearly</option>
-                  <option value="weekly">Weekly</option>
-                </select>
+                  onChange={setFormFrequency}
+                  ariaLabel="Billing frequency"
+                  className="w-full"
+                  buttonClassName="rounded-xl bg-white dark:bg-[#0F172A] py-2.5 text-sm font-normal"
+                  options={[
+                    { value: 'monthly', label: 'Monthly' },
+                    { value: 'yearly', label: 'Yearly' },
+                    { value: 'weekly', label: 'Weekly' }
+                  ]}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -256,41 +259,29 @@ export default function RecurringSubscriptionsModal({
                   placeholder={formFrequency === 'weekly' ? 'Weekday (1-7)' : 'Day of month'}
                   className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
                 />
-                <select
-                  data-testid="select-sub-payment-method"
+                <CustomDropdown
                   value={formPaymentMethod}
-                  onChange={(e) => setFormPaymentMethod(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
-                >
-                  <option value="UPI">UPI</option>
-                  <option value="Credit Card">Credit Card</option>
-                  <option value="Debit Card">Debit Card</option>
-                  <option value="NetBanking">NetBanking</option>
-                  <option value="Cash">Cash</option>
-                </select>
+                  onChange={setFormPaymentMethod}
+                  ariaLabel="Payment method"
+                  className="w-full"
+                  buttonClassName="rounded-xl bg-white dark:bg-[#0F172A] py-2.5 text-sm font-normal"
+                  options={['UPI', 'Credit Card', 'Debit Card', 'NetBanking', 'Cash']}
+                />
               </div>
 
-              <select
+              <CustomDropdown
                 value={formCategory}
-                onChange={(e) => setFormCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 text-sm text-[#0B1220] dark:text-white"
-              >
-                {categories.length > 0 ? (
-                  categories.map((cat) => (
-                    <option key={cat.id || cat.name} value={cat.name}>
-                      {cat.name}
-                    </option>
-                  ))
-                ) : (
-                  <>
-                    <option value="Subscriptions">Subscriptions</option>
-                    <option value="Utilities">Utilities</option>
-                    <option value="Bills">Bills</option>
-                    <option value="Rent">Rent</option>
-                    <option value="Shopping">Shopping</option>
-                  </>
-                )}
-              </select>
+                onChange={setFormCategory}
+                ariaLabel="Bill category"
+                searchable
+                className="w-full"
+                buttonClassName="rounded-xl bg-white dark:bg-[#0F172A] py-2.5 text-sm font-normal"
+                options={
+                  categories.length > 0
+                    ? categories.map((cat) => ({ value: cat.name, label: cat.name, color: cat.color }))
+                    : ['Subscriptions', 'Utilities', 'Bills', 'Rent', 'Shopping']
+                }
+              />
 
               <button
                 type="submit"

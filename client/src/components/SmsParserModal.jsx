@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { parseSmsNotification } from '../services/smsParserService';
 import { useToast } from '../context/ToastContext';
+import CustomDropdown from './CustomDropdown';
 
 export default function SmsParserModal({
   isOpen,
@@ -256,43 +257,32 @@ export default function SmsParserModal({
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     Category
                   </label>
-                  <select
+                  <CustomDropdown
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    data-testid="sms-parsed-category"
-                    className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/30 text-slate-900 dark:text-white"
-                  >
-                    {categories.length > 0 ? (
-                      categories.map(c => <option key={c.name} value={c.name}>{c.name}</option>)
-                    ) : (
-                      <>
-                        <option value="Food & Dining">Food & Dining</option>
-                        <option value="Groceries">Groceries</option>
-                        <option value="Transportation">Transportation</option>
-                        <option value="Shopping">Shopping</option>
-                        <option value="Entertainment">Entertainment</option>
-                        <option value="Bills & Utilities">Bills & Utilities</option>
-                        <option value="Healthcare">Healthcare</option>
-                        <option value="Other">Other</option>
-                      </>
-                    )}
-                  </select>
+                    onChange={setCategory}
+                    searchable
+                    ariaLabel="SMS expense category"
+                    className="w-full"
+                    buttonClassName="rounded-xl bg-white dark:bg-black/30 py-1.5"
+                    options={
+                      categories.length > 0
+                        ? categories.map((c) => ({ value: c.name, label: c.name, color: c.color }))
+                        : ['Food & Dining', 'Groceries', 'Transportation', 'Shopping', 'Entertainment', 'Bills & Utilities', 'Healthcare', 'Other']
+                    }
+                  />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                     Payment Mode
                   </label>
-                  <select
+                  <CustomDropdown
                     value={paymentMode}
-                    onChange={(e) => setPaymentMode(e.target.value)}
-                    data-testid="sms-parsed-payment-mode"
-                    className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/30 text-slate-900 dark:text-white"
-                  >
-                    <option value="UPI">UPI</option>
-                    <option value="Card">Card</option>
-                    <option value="Net Banking">Net Banking</option>
-                    <option value="Cash">Cash</option>
-                  </select>
+                    onChange={setPaymentMode}
+                    ariaLabel="SMS payment mode"
+                    className="w-full"
+                    buttonClassName="rounded-xl bg-white dark:bg-black/30 py-1.5"
+                    options={['UPI', 'Card', 'Net Banking', 'Cash']}
+                  />
                 </div>
               </div>
 

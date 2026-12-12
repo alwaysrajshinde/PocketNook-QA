@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import DOMPurify from 'dompurify';
 import PocketNookLogo from './PocketNookLogo';
+import CustomDropdown from './CustomDropdown';
 import {
   X, Send, CheckCheck, Mic, Sparkles,
   Trash2, ArrowLeft, ShieldCheck, Scale, Users,
@@ -158,31 +159,28 @@ function InlineExpenseEditor({ initialValues, categoryOptions, onSave, onCancel 
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 mb-1">
             Category
           </label>
-          <select
+          <CustomDropdown
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            data-testid="inline-edit-category"
-            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
-          >
-            {categoryOptions.map(c => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+            onChange={setCategory}
+            searchable
+            ariaLabel="Transaction category"
+            className="w-full"
+            buttonClassName="rounded-lg bg-white dark:bg-[#1A1633] py-2 px-2.5"
+            options={categoryOptions}
+          />
         </div>
         <div>
           <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 mb-1">
             Payment Mode
           </label>
-          <select
+          <CustomDropdown
             value={paymentMode}
-            onChange={(e) => setPaymentMode(e.target.value)}
-            data-testid="inline-edit-mode"
-            className="w-full px-2 py-2 rounded-lg bg-white dark:bg-[#1A1633] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white font-medium text-[12px] focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
-          >
-            {PAYMENT_MODES.map(m => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
+            onChange={setPaymentMode}
+            ariaLabel="Transaction payment mode"
+            className="w-full"
+            buttonClassName="rounded-lg bg-white dark:bg-[#1A1633] py-2 px-2.5"
+            options={PAYMENT_MODES}
+          />
         </div>
       </div>
 

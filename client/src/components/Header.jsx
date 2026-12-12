@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Sun, Moon, Search, X, ArrowLeft } from 'lucide-react';
+import { Bell, Sun, Moon, Search, X, ArrowLeft, Calendar } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
@@ -34,20 +34,27 @@ export default function Header({
   const { toggleTheme, isDark } = useTheme();
   const { t, language } = useLanguage();
   const [showHeaderGreeting, setShowHeaderGreeting] = useState(() => !hasPlayedHeaderGreetingThisLoad);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    if (activeTab !== 'home') return undefined;
+    const interval = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(interval);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!showHeaderGreeting || activeTab !== 'home') return undefined;
     hasPlayedHeaderGreetingThisLoad = true;
     const timer = setTimeout(() => {
       setShowHeaderGreeting(false);
-    }, 2400);
+    }, 3000);
     return () => clearTimeout(timer);
   }, [showHeaderGreeting, activeTab]);
 
   const cleanFirstName = (userName || 'Friend').trim().split(' ')[0].split('@')[0];
   const displayFirstName = cleanFirstName ? cleanFirstName.charAt(0).toUpperCase() + cleanFirstName.slice(1) : 'Friend';
 
-  const hour = new Date().getHours();
+  const hour = now.getHours();
   const greetingLabel = hour < 12
     ? t('goodMorning', 'Good Morning')
     : hour < 17
@@ -55,52 +62,55 @@ export default function Header({
       : t('goodEvening', 'Good Evening');
 
   const getTodayLockup = () => {
-    const today = new Date();
     const locale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : language === 'es' ? 'es-ES' : 'en-US';
     return {
-      weekday: today.toLocaleDateString(locale, { weekday: 'long' }),
-      dayMonth: today.toLocaleDateString(locale, { month: 'long', day: 'numeric' })
+      weekday: now.toLocaleDateString(locale, { weekday: 'short' }),
+      dayMonth: now.toLocaleDateString(locale, { month: 'short', day: 'numeric' }),
+      time: now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
     };
   };
   const todayLockup = getTodayLockup();
 
   return (
     <header className="px-4 pt-3 pb-1.5 relative transition-colors bg-transparent">
-      {/* HOME HEADER: Centered PocketNook Wordmark + Welcome-to-Date Subtitle */}
+      {/* HOME HEADER: Centered PocketNook Wordmark + Noticeable Welcome-to-Date/Time Slot-Roll */}
       {activeTab === 'home' ? (
         <div
           className="flex flex-col items-center justify-center pt-1.5 pb-0.5 select-none cursor-pointer"
-          onClick={() => {
-            if (showHeaderGreeting) setShowHeaderGreeting(false);
-          }}
+          onClick={() => setShowHeaderGreeting((prev) => !prev)}
         >
           {/* Line 1: Clean Centered PocketNook Wordmark (No background) */}
-          <span className="text-[18px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
+          <span className="text-[19px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
             Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
             {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
           </span>
 
-          {/* Line 2: Balanced Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Month Day) */}
-          <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">
+          {/* Line 2: High-Contrast Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Date · Time) */}
+          <div className="relative h-7 w-full overflow-hidden flex items-center justify-center mt-2">
             <span
               data-testid="mobile-welcome-greeting"
-              className={`absolute text-[12.5px] font-semibold tracking-[0.01em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#1D72B8]/12 dark:bg-[#60A5FA]/15 border border-[#1D72B8]/20 dark:border-[#60A5FA]/25 text-[12.5px] font-bold text-[#0B1220] dark:text-white whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 -translate-y-3 pointer-events-none'
+                  ? 'opacity-100 translate-y-0 scale-100'
+                  : 'opacity-0 -translate-y-4 scale-95 pointer-events-none'
               }`}
             >
-              {t('welcomeBack', 'Welcome Back')}, {displayFirstName}
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#60A5FA]" />
+              <span>{t('welcomeBack', 'Welcome Back')},</span>
+              <span className="text-[#1D72B8] dark:text-[#60A5FA]">{displayFirstName}</span>
             </span>
             <span
               data-testid="mobile-today-date"
-              className={`absolute text-[12.5px] font-semibold tracking-[0.01em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/80 dark:bg-white/[0.08] border border-slate-200/90 dark:border-white/12 shadow-2xs text-[12.5px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
-                  ? 'opacity-0 translate-y-3 pointer-events-none'
-                  : 'opacity-100 translate-y-0'
+                  ? 'opacity-0 translate-y-4 scale-95 pointer-events-none'
+                  : 'opacity-100 translate-y-0 scale-100'
               }`}
             >
-              {todayLockup.weekday}, {todayLockup.dayMonth}
+              <Calendar size={12} className="text-[#1D72B8] dark:text-[#60A5FA] flex-shrink-0" strokeWidth={2.3} />
+              <span>{todayLockup.weekday}, {todayLockup.dayMonth}</span>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="tabular-nums font-bold text-[#0B1220] dark:text-white">{todayLockup.time}</span>
             </span>
           </div>
         </div>

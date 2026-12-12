@@ -36,6 +36,7 @@ export default function AndroidHome({
   });
 
   const [loggingChipId, setLoggingChipId] = useState(null);
+  const [loggedChipId, setLoggedChipId] = useState(null);
 
   const [speedChips, setSpeedChips] = useState(() => loadSpeedChips());
 
@@ -58,6 +59,10 @@ export default function AndroidHome({
         is_refund: false,
         isSpeedChip: true
       });
+      setLoggedChipId(chip.id);
+      setTimeout(() => {
+        setLoggedChipId((prev) => (prev === chip.id ? null : prev));
+      }, 1100);
     } catch (err) {
       showToast(err.message || 'Failed to log expense', 'error');
     } finally {
@@ -213,121 +218,114 @@ export default function AndroidHome({
         </button>
       </div>
 
-      {/* 4. SLIM 1-TAP SPEED CHIPS STRIP */}
+      {/* 3. SLIM 1-TAP SPEED CHIPS STRIP */}
       <div className="flex items-center gap-2 overflow-x-auto py-0.5 scrollbar-none" data-testid="speed-chips-strip">
-        <button
-          type="button"
-          onClick={onManageSpeedChips}
-          className="w-7 h-7 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-blue-400 shadow-xs cursor-pointer active:scale-95 transition-all"
-          title="Customize Speed Chips"
-          aria-label="Customize Speed Chips"
-        >
-          <Zap size={12} strokeWidth={2.4} />
-        </button>
-        {speedChips.slice(0, 6).map((chip) => (
-          <button
-            key={chip.id}
-            type="button"
-            disabled={Boolean(loggingChipId)}
-            onClick={() => handleQuickChip(chip)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-xs font-semibold text-[#0B1220] dark:text-white shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all"
-          >
-            <span className="text-xs">{chip.icon}</span>
-            <span>{chip.label}</span>
-            <span className="text-[11px] font-bold text-[#1D72B8] dark:text-blue-400 tabular-nums">
-              {loggingChipId === chip.id ? '...' : formatCurrency(chip.amount)}
-            </span>
-          </button>
-        ))}
         {onManageSpeedChips && (
           <button
             type="button"
             onClick={onManageSpeedChips}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-100/90 dark:bg-white/5 border border-dashed border-slate-300 dark:border-white/15 hover:border-[#1D72B8] text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex-shrink-0 cursor-pointer active:scale-95 transition-all"
-            title="Edit or auto-detect Speed Chips"
+            className="w-8 h-8 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-center flex-shrink-0 text-[#1D72B8] dark:text-[#60A5FA] shadow-xs cursor-pointer active:scale-95 transition-all"
+            title="Customize Speed Chips"
+            aria-label="Customize Speed Chips"
           >
-            <span>Edit</span>
+            <Zap size={13} strokeWidth={2.4} />
           </button>
         )}
+        {speedChips.slice(0, 6).map((chip) => {
+          const isJustLogged = loggedChipId === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              disabled={Boolean(loggingChipId)}
+              onClick={() => handleQuickChip(chip)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold shadow-xs flex-shrink-0 cursor-pointer active:scale-95 transition-all duration-200 ${
+                isJustLogged
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 scale-[1.03]'
+                  : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-white'
+              }`}
+            >
+              <span className="text-xs leading-none">{isJustLogged ? '✓' : chip.icon}</span>
+              <span>{isJustLogged ? 'Added' : chip.label}</span>
+              <span className={`text-[11px] font-bold tabular-nums ${
+                isJustLogged ? 'text-emerald-600 dark:text-emerald-300' : 'text-[#1D72B8] dark:text-[#60A5FA]'
+              }`}>
+                {loggingChipId === chip.id ? '...' : formatCurrency(chip.amount)}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 4B. DAILY CHECK-IN, CALENDAR, GOALS & RECURRING QUICK TILES */}
+      {/* 4. COMPACT 4-COLUMN QUICK TOOLS DOCK */}
       {(() => {
         const todayStr = new Date().toISOString().slice(0, 10);
         const isTodayReviewed = Boolean(getReviewedDates()[todayStr]);
+        const quickTools = [
+          onOpenDailyCheckin && {
+            key: 'checkin',
+            testId: 'home-daily-checkin-tile',
+            label: 'Check-in',
+            icon: CheckCircle2,
+            onClick: onOpenDailyCheckin,
+            badgeClass: isTodayReviewed
+              ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+              : 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]',
+            dot: !isTodayReviewed,
+            done: isTodayReviewed
+          },
+          onOpenCalendar && {
+            key: 'calendar',
+            testId: 'home-calendar-tile',
+            label: 'Calendar',
+            icon: Calendar,
+            onClick: onOpenCalendar,
+            badgeClass: 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
+          },
+          onOpenSavingsGoals && {
+            key: 'goals',
+            testId: 'home-savings-goals-tile',
+            label: 'Goals',
+            icon: Target,
+            onClick: onOpenSavingsGoals,
+            badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+          },
+          onOpenRecurring && {
+            key: 'recurring',
+            testId: 'home-recurring-tile',
+            label: 'Bills',
+            icon: CalendarClock,
+            onClick: onOpenRecurring,
+            badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+          }
+        ].filter(Boolean);
+
+        if (quickTools.length === 0) return null;
+
         return (
-          <div className="grid grid-cols-2 gap-2" data-testid="home-habit-tools-grid">
-            {onOpenDailyCheckin && (
-              <button
-                type="button"
-                onClick={onOpenDailyCheckin}
-                data-testid="home-daily-checkin-tile"
-                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
-              >
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                  isTodayReviewed ? 'bg-emerald-500/15 text-emerald-600' : 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD]'
-                }`}>
-                  <CheckCircle2 size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Daily Check-in</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                    {isTodayReviewed ? 'Today reviewed ✓' : 'Review today'}
+          <div className="grid grid-cols-4 gap-2" data-testid="home-habit-tools-grid">
+            {quickTools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <button
+                  key={tool.key}
+                  type="button"
+                  onClick={tool.onClick}
+                  data-testid={tool.testId}
+                  className="relative py-2.5 px-1.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col items-center justify-center gap-1.5 hover:border-[#1D72B8]/50 active:scale-[0.97] transition-all cursor-pointer"
+                >
+                  {tool.dot && (
+                    <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#1D72B8] dark:bg-[#60A5FA]" />
+                  )}
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${tool.badgeClass}`}>
+                    <Icon size={17} strokeWidth={2.1} />
                   </div>
-                </div>
-              </button>
-            )}
-
-            {onOpenCalendar && (
-              <button
-                type="button"
-                onClick={onOpenCalendar}
-                data-testid="home-calendar-tile"
-                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
-                  <Calendar size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Activity Calendar</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Track daily streak</div>
-                </div>
-              </button>
-            )}
-
-            {onOpenSavingsGoals && (
-              <button
-                type="button"
-                onClick={onOpenSavingsGoals}
-                data-testid="home-savings-goals-tile"
-                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <Target size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Savings Goals</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Targets &amp; progress</div>
-                </div>
-              </button>
-            )}
-
-            {onOpenRecurring && (
-              <button
-                type="button"
-                onClick={onOpenRecurring}
-                data-testid="home-recurring-tile"
-                className="h-full p-3 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center gap-2.5 text-left hover:border-[#1D72B8]/50 transition-colors cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <CalendarClock size={16} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Recurring &amp; Bills</div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Auto-detected repeats</div>
-                </div>
-              </button>
-            )}
+                  <span className="text-[11px] font-semibold text-[#0B1220] dark:text-slate-100 truncate max-w-full">
+                    {tool.done ? 'Reviewed' : tool.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         );
       })()}

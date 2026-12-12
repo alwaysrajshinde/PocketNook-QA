@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   AlertTriangle,
@@ -122,10 +123,11 @@ export default function ShareToExpenseModal({
 
   const detected = extraction.detectedFields;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[10050] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
       data-testid="share-to-expense-modal"
+      style={{ overscrollBehavior: 'contain' }}
     >
       <div className="fixed inset-0" onClick={onCancel} />
       <div className="relative w-full sm:max-w-md z-10 mt-8 sm:mt-0">
@@ -371,6 +373,7 @@ export default function ShareToExpenseModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

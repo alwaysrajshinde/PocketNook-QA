@@ -3021,14 +3021,15 @@ export default function Settings({
       />
 
       {/* Share to Expense Guide & Sample Try-It Sheet */}
-      {isShareGuideOpen && (
+      {isShareGuideOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
+          className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
           data-testid="share-to-expense-guide-modal"
+          style={{ overscrollBehavior: 'contain' }}
         >
           <div className="fixed inset-0" onClick={() => setIsShareGuideOpen(false)} />
-          <div className="relative z-10 w-full sm:max-w-md bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
-            <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10">
+          <div className="relative z-10 w-full sm:max-w-md max-h-[85dvh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
+            <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10 shrink-0">
               <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
               <div className="flex items-center justify-between">
                 <div>
@@ -3048,7 +3049,7 @@ export default function Settings({
               </div>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-5 pb-safe overflow-y-auto space-y-4">
               <div className="space-y-2.5">
                 {[
                   {
@@ -3108,7 +3109,8 @@ export default function Settings({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

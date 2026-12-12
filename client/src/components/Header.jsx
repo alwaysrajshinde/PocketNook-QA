@@ -34,13 +34,6 @@ export default function Header({
   const { toggleTheme, isDark } = useTheme();
   const { t, language } = useLanguage();
   const [showHeaderGreeting, setShowHeaderGreeting] = useState(() => !hasPlayedHeaderGreetingThisLoad);
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    if (activeTab !== 'home') return undefined;
-    const interval = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(interval);
-  }, [activeTab]);
 
   useEffect(() => {
     if (!showHeaderGreeting || activeTab !== 'home') return undefined;
@@ -54,6 +47,7 @@ export default function Header({
   const cleanFirstName = (userName || 'Friend').trim().split(' ')[0].split('@')[0];
   const displayFirstName = cleanFirstName ? cleanFirstName.charAt(0).toUpperCase() + cleanFirstName.slice(1) : 'Friend';
 
+  const now = new Date();
   const hour = now.getHours();
   const greetingLabel = hour < 12
     ? t('goodMorning', 'Good Morning')
@@ -64,51 +58,48 @@ export default function Header({
   const getTodayLockup = () => {
     const locale = language === 'mr' ? 'mr-IN' : language === 'hi' ? 'hi-IN' : language === 'es' ? 'es-ES' : 'en-US';
     return {
-      weekday: now.toLocaleDateString(locale, { weekday: 'short' }),
-      dayMonth: now.toLocaleDateString(locale, { month: 'short', day: 'numeric' }),
-      time: now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+      weekday: now.toLocaleDateString(locale, { weekday: 'long' }),
+      dayMonth: now.toLocaleDateString(locale, { month: 'long', day: 'numeric' })
     };
   };
   const todayLockup = getTodayLockup();
 
   return (
     <header className="px-4 pt-3 pb-1.5 relative transition-colors bg-transparent">
-      {/* HOME HEADER: Centered PocketNook Wordmark + Noticeable Welcome-to-Date/Time Slot-Roll */}
+      {/* HOME HEADER: Centered White + Sky-Blue PocketNook Wordmark + Noticeable Welcome-to-Date Subtitle */}
       {activeTab === 'home' ? (
         <div
           className="flex flex-col items-center justify-center pt-1.5 pb-0.5 select-none cursor-pointer"
           onClick={() => setShowHeaderGreeting((prev) => !prev)}
         >
-          {/* Line 1: Clean Centered PocketNook Wordmark (No background) */}
-          <span className="text-[19px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
-            Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
-            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
+          {/* Line 1: PocketNook Wordmark (White + #60A5FA, no background) */}
+          <span className="text-[20px] font-extrabold tracking-[-0.02em] text-white leading-none">
+            Pocket<span className="text-[#60A5FA]">Nook</span>
+            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-400 align-middle">QA</span>}
           </span>
 
-          {/* Line 2: Clean Editorial Subtitle Slot-Roll (No pill boxes, high-contrast typography) */}
-          <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">
+          {/* Line 2: Larger, Noticeable Subtitle Slot-Roll (Welcome back, Name -> Weekday, Month Day) */}
+          <div className="relative h-6 w-full overflow-hidden flex items-center justify-center mt-1.5">
             <span
               data-testid="mobile-welcome-greeting"
-              className={`absolute text-[13px] font-medium tracking-[-0.01em] text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[15px] font-semibold tracking-[-0.01em] text-slate-600 dark:text-slate-200 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
                   ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 -translate-y-2.5 pointer-events-none'
+                  : 'opacity-0 -translate-y-3 pointer-events-none'
               }`}
             >
               {t('welcomeBack', 'Welcome back')},{' '}
-              <span className="font-semibold text-[#0B1220] dark:text-white">{displayFirstName}</span>
+              <span className="font-bold text-[#0B1220] dark:text-white">{displayFirstName}</span>
             </span>
             <span
               data-testid="mobile-today-date"
-              className={`absolute text-[13px] font-medium tracking-[-0.01em] text-slate-600 dark:text-slate-300 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[15px] font-semibold tracking-[-0.01em] text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
-                  ? 'opacity-0 translate-y-2.5 pointer-events-none'
+                  ? 'opacity-0 translate-y-3 pointer-events-none'
                   : 'opacity-100 translate-y-0'
               }`}
             >
-              {todayLockup.weekday}, {todayLockup.dayMonth}{' '}
-              <span className="mx-1 text-slate-300 dark:text-slate-600">·</span>{' '}
-              <span className="tabular-nums font-semibold text-[#0B1220] dark:text-white">{todayLockup.time}</span>
+              {todayLockup.weekday}, {todayLockup.dayMonth}
             </span>
           </div>
         </div>

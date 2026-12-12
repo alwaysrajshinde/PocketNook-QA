@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Target, Plus, Trash2, CheckCircle2 } from 'lucide-react';
+import { X, Target, Plus, Trash2, CheckCircle2, Wallet } from 'lucide-react';
 import {
   loadSavingsGoals,
   createSavingsGoal,
@@ -8,7 +8,12 @@ import {
   computeGoalProgress
 } from '../services/savingsGoalsService';
 
-const GOAL_PRESETS = ['Emergency Fund', 'New Phone', 'Vacation', 'Bike / Car'];
+const GOAL_PRESETS = [
+  { label: 'Emergency Fund', amount: '50000' },
+  { label: 'New Phone', amount: '35000' },
+  { label: 'Vacation', amount: '25000' },
+  { label: 'Bike / Car', amount: '100000' }
+];
 
 function getGoalEmoji(title = '') {
   const lower = String(title).toLowerCase();
@@ -73,6 +78,7 @@ export default function SavingsGoalsModal({
 }) {
   const [goals, setGoals] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
+  const [expandedGoalId, setExpandedGoalId] = useState(null);
   const [title, setTitle] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
   const [savedAmount, setSavedAmount] = useState('');
@@ -84,6 +90,7 @@ export default function SavingsGoalsModal({
     if (isOpen) {
       setGoals(loadSavingsGoals());
       setError('');
+      setExpandedGoalId(null);
     }
   }, [isOpen]);
 
@@ -127,62 +134,67 @@ export default function SavingsGoalsModal({
 
   const totalSavedAll = goals.reduce((acc, g) => acc + (Number(g.savedAmount) || 0), 0);
   const totalTargetAll = goals.reduce((acc, g) => acc + (Number(g.targetAmount) || 0), 0);
+  const totalRemainingAll = Math.max(0, totalTargetAll - totalSavedAll);
   const overallPct = totalTargetAll > 0 ? Math.min(100, Math.round((totalSavedAll / totalTargetAll) * 100)) : 0;
   const achievedCount = goals.filter((g) => computeGoalProgress(g).achieved).length;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in"
       data-testid="savings-goals-modal"
     >
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-white/40 dark:border-white/10">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-              <Target size={16} />
-            </div>
-            <div>
-              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Savings Goals</h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Tracked separately from your monthly expenses</p>
-            </div>
+      <div className="relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto bg-[#F8FAFC] dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-200/80 dark:border-white/10">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white tracking-tight">
+              Savings Goals
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Track targets separate from daily expenses
+            </p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowAdd((v) => !v)}
-              className="px-2.5 py-1.5 rounded-full bg-[#1D72B8] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1.5 rounded-full bg-[#1D72B8] hover:bg-[#165c96] text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <Plus size={12} />
-              <span>New Goal</span>
+              <Plus size={13} />
+              <span>{showAdd ? 'Cancel' : 'New Goal'}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close savings goals"
-              className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
             >
               <X size={16} />
             </button>
           </div>
         </div>
 
+        {/* New Goal Form */}
         {showAdd && (
-          <form onSubmit={handleCreate} className="p-4 rounded-3xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-3">
+          <form onSubmit={handleCreate} className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
             {error && <div className="text-[11px] font-semibold text-rose-600">{error}</div>}
             <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
               {GOAL_PRESETS.map((preset) => (
                 <button
-                  key={preset}
+                  key={preset.label}
                   type="button"
-                  onClick={() => setTitle(preset)}
-                  className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border whitespace-nowrap cursor-pointer transition-colors ${
-                    title === preset
+                  onClick={() => {
+                    setTitle(preset.label);
+                    if (!targetAmount) setTargetAmount(preset.amount);
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap cursor-pointer transition-colors ${
+                    title === preset.label
                       ? 'bg-[#1D72B8] text-white border-[#1D72B8]'
                       : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'
                   }`}
                 >
-                  {preset}
+                  {preset.label}
                 </button>
               ))}
             </div>
@@ -191,7 +203,7 @@ export default function SavingsGoalsModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Goal name (e.g., Emergency Fund)"
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
+              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 text-xs font-semibold text-[#0B1220] dark:text-white"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -199,161 +211,172 @@ export default function SavingsGoalsModal({
                 min="1"
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
-                placeholder="Target amount"
-                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
+                placeholder="Target (₹)"
+                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 text-xs font-semibold text-[#0B1220] dark:text-white"
               />
               <input
                 type="number"
                 min="0"
                 value={savedAmount}
                 onChange={(e) => setSavedAmount(e.target.value)}
-                placeholder="Saved so far (0)"
-                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
+                placeholder="Saved so far (₹0)"
+                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 text-xs font-semibold text-[#0B1220] dark:text-white"
               />
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
               <input
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-900 dark:text-white"
+                className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 text-xs font-semibold text-[#0B1220] dark:text-white"
               />
-              <button type="submit" className="px-4 py-2 rounded-xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer">
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#165c96] text-white text-xs font-bold cursor-pointer">
                 Save Goal
               </button>
             </div>
           </form>
         )}
 
+        {/* Summary Card */}
         {goals.length > 0 && (
-          <div className="dark-matte-card rounded-2xl p-4 text-white shadow-lg space-y-2.5">
-            <div className="flex items-center justify-between">
+          <div className="rounded-2xl p-4 bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Saved Across Goals</div>
-                <div className="text-xl font-black text-white mt-0.5 tabular-nums">
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Saved</div>
+                <div className="text-xl font-extrabold text-[#0B1220] dark:text-white tabular-nums mt-0.5">
                   {formatCurrency(totalSavedAll)}{' '}
-                  <span className="text-xs font-semibold text-slate-400 tabular-nums">/ {formatCurrency(totalTargetAll)}</span>
+                  <span className="text-xs font-medium text-slate-400">/ {formatCurrency(totalTargetAll)}</span>
                 </div>
               </div>
               <div className="text-right">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold text-[#93C5FD]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] text-[11px] font-bold">
                   {overallPct}% funded
                 </span>
-                {achievedCount > 0 && (
-                  <div className="text-[10px] text-emerald-400 font-semibold mt-1">{achievedCount} achieved</div>
-                )}
+                <div className="text-[10.5px] text-slate-400 mt-1 tabular-nums">
+                  {achievedCount > 0 ? `${achievedCount} achieved` : `${formatCurrency(totalRemainingAll)} to go`}
+                </div>
               </div>
             </div>
-            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#1D72B8] to-[#60A5FA] transition-all duration-300"
+                className="h-full rounded-full bg-[#1D72B8] dark:bg-[#60A5FA] transition-all duration-500"
                 style={{ width: `${overallPct}%` }}
               />
             </div>
           </div>
         )}
 
+        {/* Goal List */}
         <div className="space-y-2.5 max-h-80 overflow-y-auto">
           {goals.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-white/80 dark:bg-white/5 text-center space-y-1.5">
-              <Target size={26} className="mx-auto text-[#1D72B8]" />
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">No savings goals yet</p>
-              <p className="text-[11px] text-slate-500">Tap New Goal to start tracking an emergency fund or purchase target.</p>
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#111B2E] border border-dashed border-slate-200 dark:border-white/10 text-center space-y-2">
+              <Target size={24} className="mx-auto text-[#1D72B8]" />
+              <p className="text-xs font-bold text-[#0B1220] dark:text-white">No savings goals yet</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Create a goal for an emergency fund, gadget, or trip.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowAdd(true)}
+                className="px-4 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+              >
+                + Create First Goal
+              </button>
             </div>
           ) : (
             goals.map((g) => {
               const prog = computeGoalProgress(g);
               const daysLeftLabel = getDaysLeftLabel(g.targetDate);
+              const remaining = Math.max(0, (Number(g.targetAmount) || 0) - (Number(g.savedAmount) || 0));
+              const isExpanded = expandedGoalId === g.id;
+
               return (
-                <div key={g.id} className="p-4 rounded-3xl bg-white/95 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
+                <div
+                  key={g.id}
+                  className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 space-y-3"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <GoalRing pct={prog.pct} achieved={prog.achieved} />
                       <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
+                        <div className="text-xs font-extrabold text-[#0B1220] dark:text-white flex items-center gap-1.5 truncate">
                           <span aria-hidden="true">{getGoalEmoji(g.title)}</span>
                           <span className="truncate">{g.title}</span>
                           {prog.achieved && <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />}
                         </div>
                         <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
-                          {formatCurrency(g.savedAmount)} <span className="text-slate-400">/ {formatCurrency(g.targetAmount)}</span>
+                          {formatCurrency(g.savedAmount)} / {formatCurrency(g.targetAmount)}
                         </div>
-                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                          {daysLeftLabel && !prog.achieved && (
-                            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                              {daysLeftLabel}
-                            </span>
-                          )}
+                        <div className="flex items-center gap-2 flex-wrap mt-0.5 text-[10.5px] text-slate-400">
+                          {!prog.achieved && <span>{formatCurrency(remaining)} left</span>}
+                          {daysLeftLabel && !prog.achieved && <span>· {daysLeftLabel}</span>}
                           {prog.monthlyNeeded && !prog.achieved && (
-                            <span className="text-[10px] text-[#1D72B8] dark:text-[#93C5FD] font-bold">
-                              ~{formatCurrency(prog.monthlyNeeded)}/mo
+                            <span className="text-[#1D72B8] dark:text-[#60A5FA] font-semibold">
+                              · ~{formatCurrency(prog.monthlyNeeded)}/mo
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setGoals(deleteSavingsGoal(g.id))}
-                      aria-label={`Delete ${g.title}`}
-                      className="w-8 h-8 rounded-full hover:bg-rose-500/10 flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer shrink-0"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
 
-                  {/* Milestone Stepper */}
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {[25, 50, 75, 100].map((m) => {
-                      const reached = prog.pct >= m;
-                      return (
-                        <div
-                          key={m}
-                          className={`text-center py-1 rounded-lg text-[10px] font-extrabold border transition-colors ${
-                            reached
-                              ? m === 100
-                                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                                : 'bg-[#1D72B8]/12 border-[#1D72B8]/25 text-[#1D72B8] dark:text-[#93C5FD]'
-                              : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/60 dark:border-white/5 text-slate-400'
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!prog.achieved && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedGoalId(isExpanded ? null : g.id)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+                            isExpanded
+                              ? 'bg-[#1D72B8] text-white'
+                              : 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] hover:bg-[#1D72B8]/20'
                           }`}
                         >
-                          {m}%
-                        </div>
-                      );
-                    })}
+                          <Wallet size={11} />
+                          <span>Add</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setGoals(deleteSavingsGoal(g.id))}
+                        aria-label={`Delete ${g.title}`}
+                        className="w-7 h-7 rounded-full hover:bg-rose-500/10 flex items-center justify-center text-slate-400 hover:text-rose-500 cursor-pointer"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </div>
 
-                  {!prog.achieved && (
-                    <div className="flex items-center gap-1.5">
-                      {[500, 1000, 5000].map((amt) => (
+                  {isExpanded && !prog.achieved && (
+                    <div className="pt-2 border-t border-slate-100 dark:border-white/5 space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        {[500, 1000, 5000].map((amt) => (
+                          <button
+                            key={amt}
+                            type="button"
+                            onClick={() => handleQuickContribute(g.id, amt)}
+                            className="flex-1 py-1.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#60A5FA] text-[11px] font-bold cursor-pointer transition-colors"
+                          >
+                            +{formatCurrency(amt)}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          placeholder="Custom amount"
+                          value={contribInputs[g.id] || ''}
+                          onChange={(e) => setContribInputs((p) => ({ ...p, [g.id]: e.target.value }))}
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0B1220] border border-slate-200 dark:border-white/10 text-xs text-[#0B1220] dark:text-white"
+                        />
                         <button
-                          key={amt}
                           type="button"
-                          onClick={() => handleQuickContribute(g.id, amt)}
-                          className="px-2 py-1 rounded-lg bg-[#1D72B8]/10 hover:bg-[#1D72B8]/20 text-[#1D72B8] dark:text-[#93C5FD] text-[10px] font-bold cursor-pointer"
+                          onClick={() => handleContribute(g.id)}
+                          className="px-3.5 py-1.5 rounded-xl bg-[#1D72B8] hover:bg-[#165c96] text-white text-xs font-bold cursor-pointer"
                         >
-                          +{formatCurrency(amt)}
+                          Save
                         </button>
-                      ))}
+                      </div>
                     </div>
                   )}
-
-                  <div className="flex items-center gap-1.5 pt-0.5">
-                    <input
-                      type="number"
-                      placeholder="+ Add saved amount"
-                      value={contribInputs[g.id] || ''}
-                      onChange={(e) => setContribInputs((p) => ({ ...p, [g.id]: e.target.value }))}
-                      className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#0D1526] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleContribute(g.id)}
-                      className="px-3 py-1.5 rounded-xl bg-[#1D72B8] hover:bg-[#155a96] text-white text-xs font-bold cursor-pointer"
-                    >
-                      Update
-                    </button>
-                  </div>
                 </div>
               );
             })

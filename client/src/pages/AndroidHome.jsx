@@ -240,8 +240,10 @@ export default function AndroidHome({
             </div>
             <div className="flex items-center justify-between text-[10px] font-semibold text-white/75 dark:text-[#0B1220]/65">
               <span className="inline-flex items-center gap-1.5 tracking-wide">
-                <PocketNookLogo size={11} className="opacity-90" />
-                <span className="font-extrabold tracking-tight">PocketNook</span>
+                <PocketNookLogo size={11} className="text-[#60A5FA] dark:text-[#1D72B8]" />
+                <span className="font-extrabold tracking-tight text-white dark:text-[#0B1220]">
+                  Pocket<span className="text-[#60A5FA] dark:text-[#1D72B8]">Nook</span>
+                </span>
                 <span className="opacity-45">·</span>
                 <span className="font-mono tracking-wider">{selectedMonth || 'BUDGET'}</span>
               </span>

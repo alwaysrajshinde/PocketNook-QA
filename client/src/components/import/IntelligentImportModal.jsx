@@ -363,25 +363,27 @@ export default function IntelligentImportModal({
         {/* ========================================================
             TOP MODAL HEADER & STEP PROGRESS
             ======================================================== */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10 flex-shrink-0 bg-slate-50/50 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1D72B8] text-white flex items-center justify-center shadow-md shadow-blue-900/25">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-white/10 flex-shrink-0 bg-slate-50/50 dark:bg-white/[0.02]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#1D72B8] text-white flex items-center justify-center shadow-md shadow-blue-900/25 shrink-0">
               <Upload size={20} />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Intelligent Expense Import</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#1D72B8] dark:text-[#60A5FA]">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                <span className="truncate">Intelligent Import</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-[#1D72B8] dark:text-[#60A5FA] whitespace-nowrap shrink-0">
                   Step {currentStep} of 7
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">Excel, CSV, Bank Statements &amp; Direct Paste</p>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">Excel, CSV, Bank Statements &amp; Paste</p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer"
+            aria-label="Close import modal"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer shrink-0"
           >
             <X size={18} />
           </button>

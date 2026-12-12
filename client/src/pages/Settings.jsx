@@ -15,6 +15,7 @@ import CategoryManagerModal from '../components/CategoryManagerModal';
 import FontSizeSettingsControl from '../components/FontSizeSettingsControl';
 import ComingSoonPreviewModal from '../components/common/ComingSoonPreviewModal';
 import InstallModal from '../components/InstallModal';
+import BottomSheet from '../components/common/BottomSheet';
 import { MenuSection, MenuItem, QuickActionTile } from '../components/settings/MoreComponents';
 import { useTheme } from '../context/ThemeContext';
 import { useFontSize } from '../context/FontSizeContext';
@@ -2301,16 +2302,9 @@ export default function Settings({
             <MenuItem
               icon={HelpCircle}
               label={t('helpSupport', 'Help & Support')}
+              subtitle="App tour & developer contact"
               onClick={() => setActiveModal('help')}
             />
-            {onOpenTour && (
-              <MenuItem
-                icon={Sparkles}
-                iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
-                label="Quick App Tour"
-                onClick={onOpenTour}
-              />
-            )}
             <MenuItem
               icon={FileText}
               label={t('privacyPolicy', 'Privacy Policy')}
@@ -2365,96 +2359,92 @@ export default function Settings({
       {/* ========================================================
           SUB-MODAL 1: MONTHLY BUDGET DIALOG
          ======================================================== */}
-      {activeModal === 'budget' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <Target size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Monthly Target Budget</h3>
-                  <p className="text-xs text-slate-400">Set your spending ceiling for {selectedMonth || 'this month'}</p>
-                </div>
-              </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
+      <BottomSheet
+        isOpen={activeModal === 'budget'}
+        onClose={() => closeModal()}
+        title="Monthly Target Budget"
+        subtitle={`Set your spending ceiling for ${selectedMonth || 'this month'}`}
+        icon={<Target size={18} />}
+        footer={
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const budgetKey = 'et_budget_configured_' + (user?.uid || user?.email || 'guest');
+                localStorage.setItem(budgetKey, 'true');
+                closeModal();
+                showToast('Budget setup skipped. You can configure it anytime in Settings.', 'info');
+              }}
+              className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer py-2"
+            >
+              Skip for now
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => closeModal()}
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="budget-sheet-form"
+                disabled={saving}
+                className="px-5 py-2.5 rounded-xl bg-[#1D72B8] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/25 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              >
+                {saving && <RefreshCw size={13} className="animate-spin" />}
+                <span>Save Budget</span>
               </button>
             </div>
-
-            <form onSubmit={handleSaveBudget} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
-                  Monthly Budget Amount ({currencyVal})
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#1D72B8] dark:text-[#93C5FD]">
-                    {currencyVal}
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    value={budgetVal}
-                    onChange={(e) => setBudgetVal(e.target.value)}
-                    placeholder="12000"
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
-                  />
-                </div>
-              </div>
-
-              {/* Quick Preset Buttons */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {[10000, 15000, 20000, 25000, 30000].map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setBudgetVal(String(amt))}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#1D72B8] hover:text-white hover:border-[#1D72B8] transition-all cursor-pointer"
-                  >
-                    {formatCurrency(amt)}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const budgetKey = 'et_budget_configured_' + (user?.uid || user?.email || 'guest');
-                    localStorage.setItem(budgetKey, 'true');
-                    closeModal();
-                    showToast('Budget setup skipped. You can configure it anytime in Settings.', 'info');
-                  }}
-                  className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                >
-                  Skip for now
-                </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => closeModal()}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-6 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {saving && <RefreshCw size={13} className="animate-spin" />}
-                    <span>Save Budget</span>
-                  </button>
-                </div>
-              </div>
-            </form>
           </div>
-        </div>,
-        document.body
-      )}
+        }
+      >
+        <form id="budget-sheet-form" onSubmit={handleSaveBudget} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              Monthly Budget Amount ({currencyVal})
+            </label>
+            <div className="relative">
+              <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#1D72B8] dark:text-[#93C5FD]">
+                {currencyVal}
+              </span>
+              <input
+                type="number"
+                min="0"
+                step="500"
+                value={budgetVal}
+                onChange={(e) => setBudgetVal(e.target.value)}
+                placeholder="12000"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
+              />
+            </div>
+          </div>
+
+          {/* Quick Preset Buttons */}
+          <div>
+            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              Quick Presets
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[10000, 15000, 20000, 25000, 30000].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setBudgetVal(String(amt))}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    Number(budgetVal) === amt
+                      ? 'bg-[#1D72B8] text-white border-[#1D72B8] shadow-xs'
+                      : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#1D72B8] hover:text-white hover:border-[#1D72B8]'
+                  }`}
+                >
+                  {formatCurrency(amt)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </form>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 2: COMPREHENSIVE CATEGORIES MANAGER MODAL
@@ -2598,412 +2588,279 @@ export default function Settings({
       {/* ========================================================
           SUB-MODAL 4: EXPORT TRANSACTIONS & DATA BACKUP DIALOG
          ======================================================== */}
-      {activeModal === 'export' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <Download size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Export &amp; Sovereign Data</h3>
-                  <p className="text-xs text-slate-400">Download your personal financial records</p>
-                </div>
+      <BottomSheet
+        isOpen={activeModal === 'export'}
+        onClose={() => closeModal()}
+        title="Backup & Export Data"
+        subtitle="Download your personal financial records"
+        icon={<Download size={18} />}
+      >
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={handleExcelExport}
+            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center shrink-0">
+                <FileSpreadsheet size={18} />
               </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              <div
-                className="w-full p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] opacity-75 select-none cursor-default"
-                title="Google Sheets export is coming soon"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                    <FileSpreadsheet size={18} />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <span>Google Sheets</span>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-500/15 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/30">Coming Soon</span>
-                    </div>
-                  </div>
+              <div className="text-left min-w-0">
+                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                  Excel Spreadsheet (.xlsx)
                 </div>
-                <Lock size={16} className="text-slate-400 shrink-0" />
+                <div className="text-[11px] text-slate-400">Formatted workbook with monthly summaries</div>
               </div>
-
-              <button
-                type="button"
-                onClick={handleExcelExport}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center">
-                    <FileSpreadsheet size={18} />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                      Excel Spreadsheet (.xlsx)
-                    </div>
-                    <div className="text-[11px] text-slate-400">Formatted workbook with summaries</div>
-                  </div>
-                </div>
-                <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleJsonExport}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center">
-                    <Database size={18} />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                      Full JSON Data Backup
-                    </div>
-                    <div className="text-[11px] text-slate-400">Transactions &amp; user categories</div>
-                  </div>
-                </div>
-                <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8]" />
-              </button>
-
-              {onOpenImportHistory && (
-                <button
-                  type="button"
-                  onClick={() => { closeModal(); onOpenImportHistory(); }}
-                  className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] flex items-center justify-center">
-                      <History size={18} />
-                    </div>
-                    <div className="text-left">
-                      <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                        Import History &amp; 1-Click Safe Undo
-                      </div>
-                      <div className="text-[11px] text-slate-400">View previous imports and revert batches</div>
-                    </div>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-400 group-hover:text-[#1D72B8]" />
-                </button>
-              )}
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+            <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleJsonExport}
+            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
+                <Database size={18} />
+              </div>
+              <div className="text-left min-w-0">
+                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                  Full JSON Data Backup
+                </div>
+                <div className="text-[11px] text-slate-400">Complete transactions &amp; custom categories</div>
+              </div>
+            </div>
+            <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+          </button>
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 5: SECURITY & ACCOUNT DIALOG
          ======================================================== */}
-      {activeModal === 'security' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <Shield size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Security &amp; Account</h3>
-                  <p className="text-xs text-slate-400">{user?.email}</p>
-                </div>
+      <BottomSheet
+        isOpen={activeModal === 'security'}
+        onClose={() => closeModal()}
+        title="Security & Account"
+        subtitle={user?.email || 'Manage account authentication'}
+        icon={<Shield size={18} />}
+      >
+        <div className="space-y-3">
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-slate-900 dark:text-white">Authentication Method</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                {user?.isGoogleUser ? 'Google OAuth 2.0 (Single Sign-On)' : 'Firebase Email & Password Auth'}
               </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
+            </div>
+            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+              isEmailVerified || user?.isGoogleUser
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            }`}>
+              {isEmailVerified || user?.isGoogleUser ? 'Verified' : 'Unverified'}
+            </span>
+          </div>
+
+          {!user?.isGoogleUser && (
+            <button
+              type="button"
+              onClick={handlePasswordReset}
+              className="w-full py-3 px-4 rounded-2xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Key size={14} />
+              <span>Send Password Reset Email</span>
+            </button>
+          )}
+
+          {!isEmailVerified && !user?.isGoogleUser && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handleCheckVerification}
+                disabled={checkingVerification}
+                className="w-full py-3 px-4 rounded-2xl bg-blue-500/10 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/20 text-xs font-bold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                {checkingVerification ? <RefreshCw size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
+                <span>Check Verification Status</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleResendEmail}
+                className="w-full py-3 px-4 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-bold hover:bg-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                <CheckCircle2 size={14} />
+                <span>Resend Email Verification Link</span>
               </button>
             </div>
-
-            <div className="space-y-3">
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1">
-                <div className="text-xs font-bold text-slate-900 dark:text-white">Authentication Method</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  {user?.isGoogleUser ? 'Google OAuth 2.0 (Single Sign-On)' : 'Firebase Email & Password Auth'}
-                </div>
-              </div>
-
-              {!user?.isGoogleUser && (
-                <button
-                  type="button"
-                  onClick={handlePasswordReset}
-                  className="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Key size={14} />
-                  <span>Send Password Reset Email</span>
-                </button>
-              )}
-
-              {!isEmailVerified && !user?.isGoogleUser && (
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={handleCheckVerification}
-                    disabled={checkingVerification}
-                    className="w-full py-2.5 px-4 rounded-xl bg-blue-500/10 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/20 text-xs font-bold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  >
-                    {checkingVerification ? <RefreshCw size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
-                    <span>Check Verification Status</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResendEmail}
-                    className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-bold hover:bg-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  >
-                    <CheckCircle2 size={14} />
-                    <span>Resend Email Verification Link</span>
-                  </button>
-                </div>
-              )}
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => { closeModal(); if (onLogout) onLogout(); }}
-                  className="w-full py-2.5 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/40 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <LogOut size={14} />
-                  <span>Log Out of Account</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          )}
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 6: HELP & SUPPORT DIALOG
          ======================================================== */}
-      {activeModal === 'help' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <HelpCircle size={18} />
+      <BottomSheet
+        isOpen={activeModal === 'help'}
+        onClose={() => closeModal()}
+        title="Help & Support"
+        subtitle="App tour, guides & developer contact"
+        icon={<HelpCircle size={18} />}
+      >
+        <div className="space-y-3">
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={() => { closeModal(); onOpenTour(); }}
+              className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
+                  <Sparkles size={18} />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Help &amp; Support</h3>
-                  <p className="text-xs text-slate-400">Guides, tours and contact support</p>
+                <div className="text-left min-w-0">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                    Quick App Tour
+                  </div>
+                  <div className="text-[11px] text-slate-400">Walk through PocketNook key features</div>
                 </div>
               </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
-              </button>
+              <ChevronRight size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+            </button>
+          )}
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 space-y-2 text-xs">
+            <div className="font-bold text-slate-900 dark:text-white">Contact Developer &amp; Support</div>
+            <div className="text-slate-500 dark:text-slate-400">
+              Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#1D72B8] dark:text-[#93C5FD] underline font-medium">raaajshinde@gmail.com</a>
             </div>
-
-            <div className="space-y-3 pt-1">
-              <button
-                type="button"
-                onClick={() => { closeModal(); if (onOpenTour) onOpenTour(); }}
-                className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] flex items-center justify-center">
-                    <Sparkles size={18} />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                      Restart Guided Tour
-                    </div>
-                    <div className="text-[11px] text-slate-400">Review 3-step app onboarding tour</div>
-                  </div>
-                </div>
-                <ChevronRight size={16} className="text-slate-400 group-hover:text-[#1D72B8]" />
-              </button>
-
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 space-y-1 text-xs">
-                <div className="font-bold text-slate-900 dark:text-white">Contact Developer &amp; Support</div>
-                <div className="text-slate-500 dark:text-slate-400">
-                  Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#1D72B8] dark:text-[#93C5FD] underline">raaajshinde@gmail.com</a>
-                </div>
-                <div className="text-slate-500 dark:text-slate-400 mt-2">
-                  Open Source GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#1D72B8] dark:text-[#93C5FD] underline">Repository</a>
-                </div>
-              </div>
+            <div className="text-slate-500 dark:text-slate-400">
+              Open Source GitHub: <a href="https://github.com/Alwaysrajshinde/Expense-Tracker" target="_blank" rel="noreferrer" className="text-[#1D72B8] dark:text-[#93C5FD] underline font-medium">Repository</a>
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 7: PROFILE EDIT DIALOG
          ======================================================== */}
-      {activeModal === 'profile' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <User size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">User Profile</h3>
-                  <p className="text-xs text-slate-400">Display name &amp; currency preferences</p>
-                </div>
-              </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Your Full Name
-                </label>
-                <input
-                  type="text"
-                  value={userNameVal}
-                  onChange={(e) => setUserNameVal(e.target.value)}
-                  placeholder="Raj Kumar"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                  Currency Symbol
-                </label>
-                <CustomDropdown
-                  value={currencyVal}
-                  onChange={(val) => setCurrencyVal(val)}
-                  options={[
-                    { value: '₹', label: '₹ Indian Rupee (INR)' },
-                    { value: '$', label: '$ US Dollar (USD)' },
-                    { value: '€', label: '€ Euro (EUR)' },
-                    { value: '£', label: '£ British Pound (GBP)' }
-                  ]}
-                  ariaLabel="Currency Symbol"
-                  className="w-full"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4">
-                <button
-                  type="button"
-                  onClick={() => closeModal()}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-6 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 flex items-center gap-1.5 cursor-pointer"
-                >
-                  {saving && <RefreshCw size={13} className="animate-spin" />}
-                  <span>Save Profile</span>
-                </button>
-              </div>
-            </form>
+      <BottomSheet
+        isOpen={activeModal === 'profile'}
+        onClose={() => closeModal()}
+        title="Personal Information"
+        subtitle="Display name & currency preferences"
+        icon={<User size={18} />}
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => closeModal()}
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="profile-sheet-form"
+              disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-[#1D72B8] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-md shadow-blue-600/25 flex items-center gap-1.5 cursor-pointer"
+            >
+              {saving && <RefreshCw size={13} className="animate-spin" />}
+              <span>Save Profile</span>
+            </button>
           </div>
-        </div>,
-        document.body
-      )}
+        }
+      >
+        <form id="profile-sheet-form" onSubmit={handleSaveProfile} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              Your Full Name
+            </label>
+            <input
+              type="text"
+              value={userNameVal}
+              onChange={(e) => setUserNameVal(e.target.value)}
+              placeholder="Raj Kumar"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+              Currency Symbol
+            </label>
+            <CustomDropdown
+              value={currencyVal}
+              onChange={(val) => setCurrencyVal(val)}
+              options={[
+                { value: '₹', label: '₹ Indian Rupee (INR)' },
+                { value: '$', label: '$ US Dollar (USD)' },
+                { value: '€', label: '€ Euro (EUR)' },
+                { value: '£', label: '£ British Pound (GBP)' }
+              ]}
+              ariaLabel="Currency Symbol"
+              className="w-full"
+            />
+          </div>
+        </form>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 8: LANGUAGE SELECTION DIALOG
          ======================================================== */}
-      {activeModal === 'language' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  <Globe size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Choose Language</h3>
-                  <p className="text-xs text-slate-400">Select your preferred app language</p>
-                </div>
-              </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="space-y-2 pt-1">
-              {availableLanguages.map((lang) => {
-                const isSelected = language === lang.code;
-                return (
-                  <button
-                    key={lang.code}
-                    type="button"
-                    onClick={() => {
-                      setLanguage(lang.code);
-                      showToast(`Language switched to ${lang.label}`, 'success');
-                      closeModal();
-                    }}
-                    className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
-                      isSelected
-                        ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 ring-2 ring-[#1D72B8]/20'
-                        : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/[0.02]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{lang.flag}</span>
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">{lang.nativeName}</div>
-                        <div className="text-[11px] text-slate-400">{lang.label}</div>
-                      </div>
-                    </div>
-                    {isSelected && (
-                      <span className="w-5 h-5 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-xs font-bold">
-                        ✓
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-2">
+      <BottomSheet
+        isOpen={activeModal === 'language'}
+        onClose={() => closeModal()}
+        title="Choose Language"
+        subtitle="Select your preferred app language"
+        icon={<Globe size={18} />}
+      >
+        <div className="space-y-2">
+          {availableLanguages.map((lang) => {
+            const isSelected = language === lang.code;
+            return (
               <button
+                key={lang.code}
                 type="button"
-                onClick={() => closeModal()}
-                className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
+                onClick={() => {
+                  setLanguage(lang.code);
+                  showToast(`Language switched to ${lang.label}`, 'success');
+                  closeModal();
+                }}
+                className={`w-full p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                  isSelected
+                    ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 ring-2 ring-[#1D72B8]/20'
+                    : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-50 dark:hover:bg-white/[0.02]'
+                }`}
               >
-                Close
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{lang.flag}</span>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">{lang.nativeName}</div>
+                    <div className="text-[11px] text-slate-400">{lang.label}</div>
+                  </div>
+                </div>
+                {isSelected && (
+                  <span className="w-5 h-5 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                    ✓
+                  </span>
+                )}
               </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+            );
+          })}
+        </div>
+      </BottomSheet>
 
-      {activeModal === 'notifications_prefs' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 z-10 space-y-4 border border-slate-100 dark:border-white/10 animate-slide-up">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notification Preferences</h3>
-              <button
-                type="button"
-                onClick={() => closeModal()}
-                aria-label="Close notification preferences"
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            {renderNotificationPreferences()}
-          </div>
-        </div>,
-        document.body
-      )}
+      <BottomSheet
+        isOpen={activeModal === 'notifications_prefs'}
+        onClose={() => closeModal()}
+        title="Notification Preferences"
+        subtitle="Manage alerts, reminders & daily digests"
+        icon={<Bell size={18} />}
+      >
+        {renderNotificationPreferences()}
+      </BottomSheet>
 
       {/* Global Legal Modal (Privacy Policy & Terms) */}
       <LegalModal

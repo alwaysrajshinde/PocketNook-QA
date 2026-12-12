@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronRight, Eye, EyeOff, Wallet, Zap, CheckCircle2, Calendar, Target, CalendarClock } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
-import PocketNookLogo from '../components/PocketNookLogo';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import useCountUp from '../hooks/useCountUp';
@@ -240,7 +239,6 @@ export default function AndroidHome({
             </div>
             <div className="flex items-center justify-between text-[10px] font-semibold text-white/75 dark:text-[#0B1220]/65">
               <span className="inline-flex items-center gap-1.5 tracking-wide">
-                <PocketNookLogo size={11} className="text-[#60A5FA] dark:text-[#1D72B8]" />
                 <span className="font-extrabold tracking-tight text-white dark:text-[#0B1220]">
                   Pocket<span className="text-[#60A5FA] dark:text-[#1D72B8]">Nook</span>
                 </span>

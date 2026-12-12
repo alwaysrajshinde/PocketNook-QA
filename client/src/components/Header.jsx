@@ -3,7 +3,6 @@ import { Bell, Sun, Moon, Search, X, ArrowLeft } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { IS_QA } from '../utils/appBrand';
-import PocketNookLogo from './PocketNookLogo';
 
 let hasPlayedHeaderGreetingThisLoad = false;
 
@@ -76,13 +75,10 @@ export default function Header({
           }}
         >
           {/* Line 1: Clean Centered PocketNook Wordmark */}
-          <div className="inline-flex items-center gap-2">
-            <PocketNookLogo size={18} className="text-[#1D72B8] dark:text-[#60A5FA]" />
-            <span className="text-[18px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
-              Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
-              {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
-            </span>
-          </div>
+          <span className="text-[18px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
+            Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
+            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
+          </span>
 
           {/* Line 2: Balanced Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Month Day) */}
           <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">

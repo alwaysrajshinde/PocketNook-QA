@@ -74,11 +74,13 @@ export default function Header({
             if (showHeaderGreeting) setShowHeaderGreeting(false);
           }}
         >
-          {/* Line 1: Clean Centered PocketNook Wordmark */}
-          <span className="text-[18px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
-            Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
-            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
-          </span>
+          {/* Line 1: PocketNook Wordmark matching Navbar Brand Colors */}
+          <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#0B1220]/95 dark:bg-white/95 border border-white/10 dark:border-slate-200 shadow-xs">
+            <span className="text-[15px] font-extrabold tracking-tight text-white dark:text-[#0B1220] leading-none">
+              Pocket<span className="text-[#60A5FA] dark:text-[#1D72B8]">Nook</span>
+              {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-400 dark:text-amber-600 align-middle">QA</span>}
+            </span>
+          </div>
 
           {/* Line 2: Balanced Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Month Day) */}
           <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">

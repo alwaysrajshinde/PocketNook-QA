@@ -14,6 +14,42 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../firebase/config';
 import rajHistoricalData from '../data/rajHistoricalData.json';
+import { IS_QA } from '../utils/appBrand';
+
+export function buildQaTesterSampleTransactions() {
+  const now = new Date();
+  const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevYm = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+  const d = (monthStr, day) => `${monthStr}-${String(Math.min(day, Math.max(1, now.getDate()))).padStart(2, '0')}`;
+  const dp = (monthStr, day) => `${monthStr}-${String(day).padStart(2, '0')}`;
+  return [
+    { id: 'QA-SEED-01', date: d(ym, 1), month_key: ym, category: 'Groceries', payment_mode: 'UPI', amount: 1450, description: 'DMart Weekly Groceries', type: 'expense' },
+    { id: 'QA-SEED-02', date: d(ym, 2), month_key: ym, category: 'Food & Dining', payment_mode: 'UPI', amount: 340, description: 'Swiggy Lunch Order', type: 'expense' },
+    { id: 'QA-SEED-03', date: d(ym, 3), month_key: ym, category: 'Transportation', payment_mode: 'UPI', amount: 220, description: 'Uber Auto Commute', type: 'expense' },
+    { id: 'QA-SEED-04', date: d(ym, 4), month_key: ym, category: 'Utilities', payment_mode: 'Net Banking', amount: 999, description: 'Jio Fiber Broadband', type: 'expense' },
+    { id: 'QA-SEED-05', date: d(ym, 5), month_key: ym, category: 'Shopping', payment_mode: 'Card', amount: 2150, description: 'Amazon Home Essentials', type: 'expense' },
+    { id: 'QA-SEED-06', date: d(ym, 6), month_key: ym, category: 'Food & Dining', payment_mode: 'UPI', amount: 180, description: 'Chai & Snacks', type: 'expense' },
+    { id: 'QA-SEED-07', date: d(ym, 8), month_key: ym, category: 'Entertainment', payment_mode: 'Card', amount: 499, description: 'Netflix Monthly Plan', type: 'expense' },
+    { id: 'QA-SEED-08', date: d(ym, 10), month_key: ym, category: 'Transportation', payment_mode: 'UPI', amount: 650, description: 'HPCL Petrol Refill', type: 'expense' },
+    { id: 'QA-SEED-09', date: dp(prevYm, 8), month_key: prevYm, category: 'Utilities', payment_mode: 'Net Banking', amount: 999, description: 'Jio Fiber Broadband', type: 'expense' },
+    { id: 'QA-SEED-10', date: dp(prevYm, 12), month_key: prevYm, category: 'Entertainment', payment_mode: 'Card', amount: 499, description: 'Netflix Monthly Plan', type: 'expense' },
+    { id: 'QA-SEED-11', date: dp(prevYm, 18), month_key: prevYm, category: 'Groceries', payment_mode: 'UPI', amount: 2100, description: 'BigBasket Monthly', type: 'expense' },
+    { id: 'QA-SEED-12', date: dp(prevYm, 24), month_key: prevYm, category: 'Food & Dining', payment_mode: 'UPI', amount: 780, description: 'Zomato Weekend Dinner', type: 'expense' }
+  ];
+}
+
+async function seedQaTesterData(userId) {
+  await seedDefaultCategories(userId);
+  const samples = buildQaTesterSampleTransactions();
+  const batch = writeBatch(db);
+  samples.forEach((tx) => {
+    const ref = doc(db, 'users', userId, 'transactions', tx.id);
+    batch.set(ref, { ...tx, created_at: serverTimestamp() }, { merge: true });
+  });
+  batch.set(doc(db, 'users', userId), { migrated: true }, { merge: true });
+  await batch.commit();
+}
 import { 
   computeDashboardFromTransactions, 
   computeReportsFromTransactions,
@@ -104,30 +140,38 @@ export async function ensureUserProfile(userId, email, displayName = '') {
     const snap = await getDoc(userRef);
 
     if (!snap.exists()) {
-      const isRaj = email.toLowerCase() === 'raaajshinde@gmail.com';
-      const name = displayName || (isRaj ? 'Raj Shinde' : email.split('@')[0]);
+      const cleanEmail = email.toLowerCase();
+      const isRaj = cleanEmail === 'raaajshinde@gmail.com';
+      const isQaTester = IS_QA && cleanEmail === 'rajmailtemp@gmail.com';
+      const name = displayName || (isRaj ? 'Raj Shinde' : (isQaTester ? 'QA Tester' : email.split('@')[0]));
 
       await setDoc(userRef, {
-        email: email.toLowerCase(),
+        email: cleanEmail,
         displayName: name,
-        monthly_budget: isRaj ? 12000 : 0,
+        monthly_budget: isRaj ? 12000 : (isQaTester ? 15000 : 0),
         currency: '₹',
         migrated: false,
-        onboarding_completed: isRaj,
+        onboarding_completed: isRaj || isQaTester,
         created_at: serverTimestamp()
       });
 
       // If Raj Shinde, run historical data migration
       if (isRaj) {
         await migrateRajHistoricalData(userId);
+      } else if (isQaTester) {
+        await seedQaTesterData(userId);
       } else {
         await seedDefaultCategories(userId);
       }
     } else {
       const data = snap.data();
-      const isRaj = email.toLowerCase() === 'raaajshinde@gmail.com';
+      const cleanEmail = email.toLowerCase();
+      const isRaj = cleanEmail === 'raaajshinde@gmail.com';
+      const isQaTester = IS_QA && cleanEmail === 'rajmailtemp@gmail.com';
       if (isRaj && !data.migrated) {
         await migrateRajHistoricalData(userId);
+      } else if (isQaTester && !data.migrated) {
+        await seedQaTesterData(userId);
       }
     }
   } catch (err) {

@@ -39,6 +39,8 @@ import notificationService from './services/notificationService';
 import shareBridgeService from './services/shareBridgeService';
 import { hydrateReviewedDatesFromSettings } from './services/habitAnalyticsService';
 import { hydrateSavingsGoalsFromSettings } from './services/savingsGoalsService';
+import { hydrateSpeedChipsFromSettings } from './services/speedChipsService';
+import { hydrateRecurringFromSettings } from './services/recurringExpensesService';
 import { APP_VERSION, APP_CHANGELOG_SUMMARY, APP_SHORT_DATE, APP_RELEASE_TIME } from './constants/version';
 import { exportTransactionsToExcel, exportDataToJson } from './services/exportService';
 import * as routeService from './services/routeService';
@@ -629,6 +631,8 @@ function MainApp() {
       setSettings(updatedSettings);
       hydrateReviewedDatesFromSettings(sett);
       hydrateSavingsGoalsFromSettings(sett);
+      hydrateSpeedChipsFromSettings(sett);
+      hydrateRecurringFromSettings(sett);
       if (sett.email_verify_dismissed === 'true') {
         setDismissedEmailBanner(true);
       }

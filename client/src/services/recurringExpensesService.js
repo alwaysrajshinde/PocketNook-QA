@@ -10,9 +10,25 @@
  * - 1-Click reconciliation and instant ledger logging
  */
 
-import { createTransaction } from './api.js';
+import { createTransaction, getCurrentUserId, updateSettings } from './api.js';
 
 const STORAGE_KEY = 'expense_tracker_recurring_subs';
+
+function getScopedRecurringKey(userId = getCurrentUserId()) {
+  return `${STORAGE_KEY}_${userId || 'guest'}`;
+}
+
+function persistRecurringSubscriptions(updated, userId = getCurrentUserId()) {
+  try {
+    const payload = JSON.stringify(updated);
+    localStorage.setItem(getScopedRecurringKey(userId), payload);
+    localStorage.setItem(STORAGE_KEY, payload);
+    window.dispatchEvent(new CustomEvent('recurring_subscriptions_updated', { detail: { subscriptions: updated } }));
+    updateSettings({ recurring_subs_json: payload }).catch(() => {});
+  } catch (e) {
+    console.error('Failed to persist recurring subscriptions:', e);
+  }
+}
 
 // Initial starter templates for first-time users
 const DEFAULT_SAMPLE_SUBSCRIPTIONS = [
@@ -119,16 +135,18 @@ export function calculateNextDueDate(frequency = 'monthly', billingDay = 1, from
  * Initializes starter templates if completely uninitialized
  * @returns {Array<object>}
  */
-export function getRecurringSubscriptions() {
+export function getRecurringSubscriptions(userId = getCurrentUserId()) {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const scopedRaw = localStorage.getItem(getScopedRecurringKey(userId));
+    const raw = scopedRaw || localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       // Seed with sample templates
       const seeded = DEFAULT_SAMPLE_SUBSCRIPTIONS.map(sub => ({
         ...sub,
         nextDueDate: calculateNextDueDate(sub.frequency, sub.billingDay)
       }));
+      localStorage.setItem(getScopedRecurringKey(userId), JSON.stringify(seeded));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     }
@@ -138,6 +156,27 @@ export function getRecurringSubscriptions() {
     console.error('Failed to load recurring subscriptions:', e);
     return [];
   }
+}
+
+export function hydrateRecurringFromSettings(settings = {}, userId = getCurrentUserId()) {
+  if (!settings?.recurring_subs_json || typeof localStorage === 'undefined') return;
+  try {
+    const cloudSubs = JSON.parse(settings.recurring_subs_json);
+    if (!Array.isArray(cloudSubs)) return;
+    const scopedRaw = localStorage.getItem(getScopedRecurringKey(userId));
+    let isUntouchedStarter = !scopedRaw;
+    if (scopedRaw) {
+      const localList = JSON.parse(scopedRaw);
+      const starterIds = new Set(DEFAULT_SAMPLE_SUBSCRIPTIONS.map((s) => s.id));
+      isUntouchedStarter = Array.isArray(localList) && localList.length <= 3 && localList.every((s) => starterIds.has(s.id));
+    }
+    if (isUntouchedStarter) {
+      const payload = JSON.stringify(cloudSubs);
+      localStorage.setItem(getScopedRecurringKey(userId), payload);
+      localStorage.setItem(STORAGE_KEY, payload);
+      window.dispatchEvent(new CustomEvent('recurring_subscriptions_updated', { detail: { subscriptions: cloudSubs } }));
+    }
+  } catch (e) {}
 }
 
 /**
@@ -174,12 +213,7 @@ export function saveRecurringSubscription(subscription) {
     updated = [newSub, ...current];
   }
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('recurring_subscriptions_updated', { detail: { subscriptions: updated } }));
-  } catch (e) {
-    console.error('Failed to save recurring subscriptions:', e);
-  }
+  persistRecurringSubscriptions(updated);
   return updated;
 }
 
@@ -191,12 +225,7 @@ export function saveRecurringSubscription(subscription) {
 export function deleteRecurringSubscription(id) {
   const current = getRecurringSubscriptions();
   const updated = current.filter(s => s.id !== id);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('recurring_subscriptions_updated', { detail: { subscriptions: updated } }));
-  } catch (e) {
-    console.error('Failed to delete subscription:', e);
-  }
+  persistRecurringSubscriptions(updated);
   return updated;
 }
 
@@ -220,12 +249,7 @@ export function toggleSubscriptionStatus(id) {
     return s;
   });
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    window.dispatchEvent(new CustomEvent('recurring_subscriptions_updated', { detail: { subscriptions: updated } }));
-  } catch (e) {
-    console.error('Failed to toggle subscription status:', e);
-  }
+  persistRecurringSubscriptions(updated);
   return updated;
 }
 

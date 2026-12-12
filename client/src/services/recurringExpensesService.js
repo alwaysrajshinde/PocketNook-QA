@@ -82,6 +82,20 @@ const DEFAULT_SAMPLE_SUBSCRIPTIONS = [
   }
 ];
 
+function toLocalISODate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseLocalISODate(iso) {
+  if (!iso || typeof iso !== 'string') return null;
+  const parts = iso.slice(0, 10).split('-').map((v) => parseInt(v, 10));
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
 /**
  * Calculates the next due date based on frequency and billing day
  * @param {string} frequency - 'weekly' | 'monthly' | 'yearly'
@@ -102,17 +116,17 @@ export function calculateNextDueDate(frequency = 'monthly', billingDay = 1, from
     if (diff <= 0) diff += 7;
     const next = new Date(base);
     next.setDate(base.getDate() + diff);
-    return next.toISOString().slice(0, 10);
+    return toLocalISODate(next);
   }
 
   if (frequency === 'yearly') {
-    let year = base.getFullYear();
+    const year = base.getFullYear();
     const month = base.getMonth(); // same month as base
     let candidate = new Date(year, month, targetDay);
     if (candidate <= base) {
       candidate = new Date(year + 1, month, targetDay);
     }
-    return candidate.toISOString().slice(0, 10);
+    return toLocalISODate(candidate);
   }
 
   // Default: Monthly
@@ -136,7 +150,7 @@ export function calculateNextDueDate(frequency = 'monthly', billingDay = 1, from
     candidate = new Date(year, month, clampedDayNext);
   }
 
-  return candidate.toISOString().slice(0, 10);
+  return toLocalISODate(candidate);
 }
 
 /**
@@ -325,10 +339,10 @@ export function getUpcomingRenewals(subscriptions = null, withinDays = 7) {
   return list
     .filter(s => s.status === 'active' && s.nextDueDate)
     .map(sub => {
-      const dueDate = new Date(sub.nextDueDate);
+      const dueDate = parseLocalISODate(sub.nextDueDate) || new Date(sub.nextDueDate);
       dueDate.setHours(0, 0, 0, 0);
       const diffMs = dueDate.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
       return {
         ...sub,
         daysRemaining: diffDays,
@@ -347,7 +361,7 @@ export function getUpcomingRenewals(subscriptions = null, withinDays = 7) {
  * @returns {Promise<object>} Created transaction
  */
 export async function recordBillPaymentAsExpense(subscription, customDate = null) {
-  const txDate = customDate || new Date().toISOString().slice(0, 10);
+  const txDate = customDate || toLocalISODate(new Date());
   const txData = {
     description: `${subscription.name} (Recurring)`,
     amount: Number(subscription.amount),
@@ -360,15 +374,21 @@ export async function recordBillPaymentAsExpense(subscription, customDate = null
 
   const createdTx = await createTransaction(txData);
 
-  // Advance nextDueDate
+  // Advance from whichever is later: today or the current nextDueDate, so paying early moves to the next cycle
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const currentDue = parseLocalISODate(subscription.nextDueDate);
+  const baseDate = currentDue && currentDue > today ? currentDue : today;
+
   const advancedDate = calculateNextDueDate(
     subscription.frequency || 'monthly',
     subscription.billingDay || 1,
-    new Date(Date.now() + 24 * 60 * 60 * 1000) // from tomorrow
+    baseDate
   );
 
   saveRecurringSubscription({
     ...subscription,
+    lastPaidDate: txDate,
     nextDueDate: advancedDate
   });
 

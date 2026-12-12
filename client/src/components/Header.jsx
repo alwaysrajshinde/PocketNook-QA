@@ -72,10 +72,10 @@ export default function Header({
           className="flex flex-col items-center justify-center pt-1.5 pb-0.5 select-none cursor-pointer"
           onClick={() => setShowHeaderGreeting((prev) => !prev)}
         >
-          {/* Line 1: PocketNook Wordmark (White + #60A5FA, no background) */}
-          <span className="text-[20px] font-extrabold tracking-[-0.02em] text-white leading-none">
-            Pocket<span className="text-[#60A5FA]">Nook</span>
-            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-400 align-middle">QA</span>}
+          {/* Line 1: PocketNook Wordmark (Black + #1D72B8 in light mode, White + #60A5FA in dark mode) */}
+          <span className="text-[20px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
+            Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
+            {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
           </span>
 
           {/* Line 2: Larger, Noticeable Subtitle Slot-Roll (Welcome back, Name -> Weekday, Month Day) */}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Check, Plus, Flame } from 'lucide-react';
+import { ArrowLeft, Check, Plus, Flame, CheckCircle2, ReceiptText } from 'lucide-react';
+import CategoryIcon from './CategoryIcon';
 import {
   getDayCheckinSummary,
   getReviewedDates,
@@ -22,7 +23,7 @@ function shiftISODate(iso, deltaDays) {
 function formatDayHeading(iso, todayIso) {
   const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
   const formatted = new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
     month: 'short'
   });
@@ -67,7 +68,7 @@ export default function DailyCheckinModal({
       const dt = new Date(y, m - 1, d);
       return {
         iso,
-        shortDay: dt.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        shortDay: dt.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2),
         dayNum: d,
         isReviewed: Boolean(reviewedMap[iso])
       };
@@ -84,7 +85,6 @@ export default function DailyCheckinModal({
     return streak;
   }, [todayIso, reviewedMap]);
 
-  // Compute user's recent daily average spend for meaningful comparison
   const recentDailyAvg = useMemo(() => {
     const cutoff = shiftISODate(todayIso, -30);
     const dayTotals = new Map();
@@ -106,6 +106,19 @@ export default function DailyCheckinModal({
   const summary = getDayCheckinSummary(transactions, selectedDate);
   const diffFromAvg = recentDailyAvg > 0 ? summary.totalSpent - recentDailyAvg : 0;
 
+  // Group top categories for the selected day
+  const categoryTotals = [];
+  const catMap = new Map();
+  for (const tx of summary.transactions) {
+    if (tx.is_refund || tx.type === 'refund' || tx.type === 'income') continue;
+    const key = tx.category || 'Other';
+    catMap.set(key, (catMap.get(key) || 0) + Math.abs(parseFloat(tx.amount) || 0));
+  }
+  for (const [name, total] of catMap.entries()) {
+    categoryTotals.push({ name, total });
+  }
+  categoryTotals.sort((a, b) => b.total - a.total);
+
   const handleToggleReviewed = () => {
     if (summary.isReviewed) {
       unmarkDayReviewed(selectedDate);
@@ -117,116 +130,163 @@ export default function DailyCheckinModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/50 sm:backdrop-blur-xs flex justify-center animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/60 sm:backdrop-blur-xs flex justify-center animate-fade-in"
       data-testid="daily-checkin-modal"
     >
-      <div className="w-full sm:max-w-lg sm:my-6 sm:rounded-3xl bg-[#F4F7FB] dark:bg-[#070B14] sm:border sm:border-slate-200/80 dark:sm:border-white/10 flex flex-col h-full sm:h-auto sm:max-h-[88vh] overflow-hidden shadow-2xl">
-        {/* Native Top Bar */}
+      <div className="w-full sm:max-w-lg sm:my-6 sm:rounded-3xl bg-[#F4F7FB] dark:bg-[#070B14] sm:border sm:border-slate-200/80 dark:sm:border-white/10 flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl">
+        {/* Top Bar */}
         <div className="px-4 pt-4 pb-3 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
             aria-label="Back"
-            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs cursor-pointer"
           >
             <ArrowLeft size={17} />
           </button>
-          <span className="text-sm font-bold text-[#0B1220] dark:text-white">Daily Check-in</span>
-          <div className="w-9 flex items-center justify-end">
+          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tracking-tight">
+            Daily Check-in
+          </span>
+          <div className="min-w-9 flex justify-end">
             {reviewStreak > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                <Flame size={14} />
-                <span>{reviewStreak}</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                <Flame size={12} />
+                <span>{reviewStreak}d</span>
               </span>
             )}
           </div>
         </div>
 
-        {/* 7-Day Selector */}
-        <div className="px-4 pb-3 grid grid-cols-7 gap-1">
-          {recent7Days.map((d) => {
-            const isSelected = d.iso === selectedDate;
-            return (
-              <button
-                key={d.iso}
-                type="button"
-                onClick={() => setSelectedDate(d.iso)}
-                className="flex flex-col items-center gap-1 py-1 cursor-pointer"
-              >
-                <span className="text-[10px] font-semibold text-slate-400">{d.shortDay}</span>
-                <span
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold tabular-nums transition-all ${
+        {/* 7-Day Selector Card */}
+        <div className="px-4 pb-3">
+          <div className="grid grid-cols-7 gap-1 p-1.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs">
+            {recent7Days.map((d) => {
+              const isSelected = d.iso === selectedDate;
+              return (
+                <button
+                  key={d.iso}
+                  type="button"
+                  onClick={() => setSelectedDate(d.iso)}
+                  className={`py-2 rounded-xl flex flex-col items-center gap-1 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#0B1220] dark:bg-white text-white dark:text-[#0B1220]'
-                      : 'text-[#0B1220] dark:text-slate-200 hover:bg-white dark:hover:bg-[#111B2E]'
+                      ? 'bg-[#1D72B8] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
                   }`}
                 >
-                  {d.dayNum}
-                </span>
-                <span
-                  className={`w-1 h-1 rounded-full ${
-                    d.isReviewed ? 'bg-emerald-500' : 'bg-transparent'
-                  }`}
-                />
-              </button>
-            );
-          })}
+                  <span className={`text-[10px] font-semibold ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>
+                    {d.shortDay}
+                  </span>
+                  <span className="text-xs font-extrabold tabular-nums">{d.dayNum}</span>
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      d.isReviewed
+                        ? isSelected ? 'bg-emerald-300' : 'bg-emerald-500'
+                        : 'bg-transparent'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-5">
-          {/* Open Hero Summary */}
-          <div className="pt-2 pb-1 text-center space-y-1">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {formatDayHeading(selectedDate, todayIso)}
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-4">
+          {/* Day Hero Card */}
+          <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D4E89] text-white shadow-md space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-blue-100/85">
+                {formatDayHeading(selectedDate, todayIso)}
+              </span>
+              {summary.isReviewed ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-bold">
+                  <CheckCircle2 size={12} />
+                  <span>Reviewed</span>
+                </span>
+              ) : (
+                <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100 text-[11px] font-semibold">
+                  Pending
+                </span>
+              )}
             </div>
-            <div className="text-4xl font-extrabold text-[#0B1220] dark:text-white tabular-nums tracking-tight">
-              {formatCurrency(summary.totalSpent)}
+
+            <div>
+              <div className="text-3xl font-extrabold tracking-tight tabular-nums">
+                {formatCurrency(summary.totalSpent)}
+              </div>
+              <div className="text-xs text-blue-100/75 mt-1">
+                {summary.expenseCount === 0
+                  ? 'No expenses recorded for this day'
+                  : recentDailyAvg > 0
+                    ? `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} · ${
+                        diffFromAvg <= 0
+                          ? `${formatCurrency(Math.abs(diffFromAvg))} below your daily avg`
+                          : `${formatCurrency(diffFromAvg)} above your daily avg`
+                      }`
+                    : `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} logged`}
+              </div>
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              {summary.expenseCount === 0
-                ? 'No expenses logged'
-                : recentDailyAvg > 0
-                  ? `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} · ${
-                      diffFromAvg <= 0
-                        ? `${formatCurrency(Math.abs(diffFromAvg))} below your daily avg`
-                        : `${formatCurrency(diffFromAvg)} above your daily avg`
-                    }`
-                  : `${summary.expenseCount} ${summary.expenseCount === 1 ? 'entry' : 'entries'} logged`}
-            </div>
+
+            {categoryTotals.length > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                {categoryTotals.slice(0, 3).map((cat) => (
+                  <span
+                    key={cat.name}
+                    className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-white tabular-nums"
+                  >
+                    {cat.name} · {formatCurrency(cat.total)}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Grouped Transaction List */}
-          {summary.transactions.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 p-6 text-center space-y-1">
-              <p className="text-sm font-semibold text-[#0B1220] dark:text-white">Nothing logged for this day</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Add any missed spend, or confirm a ₹0 spend day below.
-              </p>
+          {/* Day Entries */}
+          <div className="space-y-2">
+            <div className="px-1 text-xs font-bold text-slate-500 dark:text-slate-400">
+              Transactions ({summary.transactions.length})
             </div>
-          ) : (
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              {summary.transactions.map((tx) => (
-                <div key={tx.id} className="px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">
-                      {tx.description || tx.category}
+
+            {summary.transactions.length === 0 ? (
+              <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 p-6 text-center space-y-1.5">
+                <ReceiptText size={22} className="mx-auto text-slate-400" />
+                <p className="text-sm font-bold text-[#0B1220] dark:text-white">No expenses logged</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Add any missed spend or confirm a ₹0 spend day below.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {summary.transactions.map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
+                        <CategoryIcon name={tx.category} color="#1D72B8" size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">
+                          {tx.description || tx.category}
+                        </div>
+                        <div className="text-xs text-slate-400 truncate">
+                          {tx.category} · {tx.payment_mode || 'UPI'}
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-400">
-                      {tx.category} · {tx.payment_mode || 'UPI'}
+                    <div className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                      {formatCurrency(Math.abs(parseFloat(tx.amount) || 0))}
                     </div>
                   </div>
-                  <div className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums shrink-0">
-                    {formatCurrency(Math.abs(parseFloat(tx.amount) || 0))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Sticky Bottom Bar */}
-        <div className="px-4 py-3.5 pb-safe bg-white/90 dark:bg-[#0B1220]/95 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2.5">
+        {/* Sticky Footer */}
+        <div className="px-4 py-3.5 pb-safe bg-white dark:bg-[#0B1220] border-t border-slate-200/80 dark:border-white/10 flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => {
@@ -251,7 +311,7 @@ export default function DailyCheckinModal({
             <Check size={15} />
             <span>
               {summary.isReviewed
-                ? 'Reviewed'
+                ? 'Reviewed ✓'
                 : summary.expenseCount === 0
                   ? 'Confirm ₹0 Spend'
                   : 'Mark Reviewed'}

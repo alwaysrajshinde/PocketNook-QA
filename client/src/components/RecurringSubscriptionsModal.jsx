@@ -7,8 +7,10 @@ import {
   Play,
   Trash2,
   Pencil,
-  Sparkles
+  Sparkles,
+  CalendarClock
 } from 'lucide-react';
+import CategoryIcon from './CategoryIcon';
 import {
   getRecurringSubscriptions,
   saveRecurringSubscription,
@@ -39,7 +41,6 @@ export default function RecurringSubscriptionsModal({
   const [editingSub, setEditingSub] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form state
   const [formName, setFormName] = useState('');
   const [formAmount, setFormAmount] = useState('');
   const [formCategory, setFormCategory] = useState('Subscriptions');
@@ -170,46 +171,55 @@ export default function RecurringSubscriptionsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/50 sm:backdrop-blur-xs flex justify-center animate-fade-in"
+      className="fixed inset-0 z-50 bg-slate-950/60 sm:backdrop-blur-xs flex justify-center animate-fade-in"
       data-testid="recurring-subscriptions-modal"
     >
       <div className="w-full sm:max-w-lg sm:my-6 sm:rounded-3xl bg-[#F4F7FB] dark:bg-[#070B14] sm:border sm:border-slate-200/80 dark:sm:border-white/10 flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden shadow-2xl">
-        {/* Native Top Bar */}
+        {/* Top Bar */}
         <div className="px-4 pt-4 pb-3 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
             aria-label="Back"
-            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs cursor-pointer"
           >
             <ArrowLeft size={17} />
           </button>
-          <span className="text-sm font-bold text-[#0B1220] dark:text-white">Recurring &amp; Bills</span>
+          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tracking-tight">
+            Recurring &amp; Bills
+          </span>
           <button
             type="button"
             data-testid="btn-add-subscription"
             onClick={() => (showForm ? setShowForm(false) : handleStartAdd())}
-            className="px-3 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-[#1D72B8] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
           >
             <Plus size={13} />
-            <span>{showForm ? 'Close' : 'Add'}</span>
+            <span>{showForm ? 'Close' : 'Add Bill'}</span>
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-5">
-          {/* Open Hero */}
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto px-4 pb-6 space-y-4">
+          {/* Hero Summary Card */}
           {!showForm && (
-            <div className="pt-2 pb-1 text-center space-y-1">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Monthly Fixed Bills</div>
-              <div
-                className="text-4xl font-extrabold text-[#0B1220] dark:text-white tabular-nums tracking-tight"
-                data-testid="monthly-burn-rate-amount"
-              >
-                {formatCurrency(burnRate.monthlyTotal)}
+            <div className="rounded-2xl p-5 bg-gradient-to-br from-[#0F1B33] via-[#13284A] to-[#1D4E89] text-white shadow-md flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-medium text-blue-100/80">Monthly Fixed Bills</div>
+                <div
+                  className="text-3xl font-extrabold tabular-nums mt-0.5"
+                  data-testid="monthly-burn-rate-amount"
+                >
+                  {formatCurrency(burnRate.monthlyTotal)}
+                </div>
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {burnRate.activeCount} active · {formatCurrency(burnRate.yearlyTotal)}/yr
+              <div className="text-right text-xs text-blue-100/80 tabular-nums space-y-0.5">
+                <div>
+                  <strong className="text-white">{formatCurrency(burnRate.yearlyTotal)}</strong>/yr
+                </div>
+                <div>
+                  <strong className="text-white">{burnRate.activeCount}</strong> active
+                </div>
               </div>
             </div>
           )}
@@ -218,9 +228,9 @@ export default function RecurringSubscriptionsModal({
           {showForm ? (
             <form
               onSubmit={handleSaveForm}
-              className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 space-y-3"
+              className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3"
             >
-              <div className="text-sm font-bold text-[#0B1220] dark:text-white">
+              <div className="text-sm font-extrabold text-[#0B1220] dark:text-white">
                 {editingSub ? 'Edit Recurring Bill' : 'New Recurring Bill'}
               </div>
 
@@ -310,7 +320,7 @@ export default function RecurringSubscriptionsModal({
                   data-testid="btn-save-subscription"
                   className="flex-1 py-2.5 rounded-xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
                 >
-                  {editingSub ? 'Update' : 'Save Bill'}
+                  {editingSub ? 'Update Bill' : 'Save Bill'}
                 </button>
                 <button
                   type="button"
@@ -323,27 +333,27 @@ export default function RecurringSubscriptionsModal({
             </form>
           ) : (
             <>
-              {/* Due Within 7 Days Section */}
+              {/* Due Within 7 Days */}
               {upcomingRenewals.length > 0 && (
                 <div className="space-y-2">
                   <div className="px-1 text-xs font-bold text-amber-600 dark:text-amber-400">
                     Due within 7 days ({upcomingRenewals.length})
                   </div>
-                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-amber-500/30 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+                  <div className="space-y-2">
                     {upcomingRenewals.map((sub) => (
                       <div
                         key={sub.id}
                         data-testid={`upcoming-item-${sub.id}`}
-                        className="px-4 py-3 flex items-center justify-between gap-3"
+                        className="p-3.5 rounded-2xl bg-amber-500/8 dark:bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sub.name}</div>
-                          <div className="text-xs text-amber-600 dark:text-amber-400">
+                          <div className="text-xs text-amber-700 dark:text-amber-300">
                             {sub.daysRemaining === 0 ? 'Due today' : `Due in ${sub.daysRemaining}d`} · {sub.nextDueDate}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <span className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
                             {formatCurrency(sub.amount)}
                           </span>
                           <button
@@ -369,11 +379,14 @@ export default function RecurringSubscriptionsModal({
                     <Sparkles size={13} />
                     <span>Detected from your spending</span>
                   </div>
-                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+                  <div className="space-y-2">
                     {suggestions.map((sug) => (
-                      <div key={sug.patternKey} className="px-4 py-3 flex items-center justify-between gap-2">
+                      <div
+                        key={sug.patternKey}
+                        className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-[#1D72B8]/25 shadow-xs flex items-center justify-between gap-2"
+                      >
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">{sug.name}</div>
+                          <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">{sug.name}</div>
                           <div className="text-xs text-slate-400 capitalize">
                             {formatCurrency(sug.amount)} · {sug.frequency}
                           </div>
@@ -416,21 +429,24 @@ export default function RecurringSubscriptionsModal({
                 </div>
               )}
 
-              {/* All Bills Grouped List */}
+              {/* All Bills */}
               <div className="space-y-2">
                 <div className="px-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                   All Bills ({subscriptions.length})
                 </div>
 
                 {subscriptions.length === 0 ? (
-                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 p-8 text-center space-y-2">
+                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 p-8 text-center space-y-2.5 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center mx-auto">
+                      <CalendarClock size={22} />
+                    </div>
                     <p className="text-sm font-bold text-[#0B1220] dark:text-white">No recurring bills yet</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Add rent, Wi-Fi, or subscriptions to track monthly fixed costs.
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+                  <div className="space-y-2">
                     {subscriptions.map((sub) => {
                       const isPaused = sub.status === 'paused';
                       const isExpanded = expandedId === sub.id;
@@ -439,23 +455,30 @@ export default function RecurringSubscriptionsModal({
                         <div
                           key={sub.id}
                           data-testid={`subscription-item-${sub.id}`}
-                          className={isPaused ? 'opacity-60' : ''}
+                          className={`rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden ${
+                            isPaused ? 'opacity-60' : ''
+                          }`}
                         >
                           <button
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : sub.id)}
-                            className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer"
+                            className="w-full p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
                           >
-                            <div className="min-w-0">
-                              <div className="text-sm font-semibold text-[#0B1220] dark:text-white truncate">
-                                {sub.name}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/10 flex items-center justify-center shrink-0">
+                                <CategoryIcon name={sub.category || 'Bills'} color="#1D72B8" size={16} />
                               </div>
-                              <div className="text-xs text-slate-400">
-                                {isPaused ? 'Paused' : `Next ${sub.nextDueDate || 'Auto'}`} · {sub.paymentMethod || 'UPI'}
+                              <div className="min-w-0">
+                                <div className="text-sm font-bold text-[#0B1220] dark:text-white truncate">
+                                  {sub.name}
+                                </div>
+                                <div className="text-xs text-slate-400 truncate">
+                                  {isPaused ? 'Paused' : `Next ${sub.nextDueDate || 'Auto'}`} · {sub.paymentMethod || 'UPI'}
+                                </div>
                               </div>
                             </div>
                             <div className="text-right shrink-0">
-                              <div className="text-sm font-bold text-[#0B1220] dark:text-white tabular-nums">
+                              <div className="text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
                                 {formatCurrency(sub.amount)}
                               </div>
                               <div className="text-[11px] text-slate-400">
@@ -465,7 +488,7 @@ export default function RecurringSubscriptionsModal({
                           </button>
 
                           {isExpanded && (
-                            <div className="px-4 pb-3 pt-1 flex items-center gap-2">
+                            <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-white/5 flex items-center gap-2">
                               {!isPaused && (
                                 <button
                                   type="button"

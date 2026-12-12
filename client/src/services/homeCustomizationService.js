@@ -17,6 +17,8 @@ export const DEFAULT_HOME_CUSTOMIZATION = {
   showTopCategories: true,
   multilingualDate: true,
   dateCycleLanguages: [...DEFAULT_DATE_CYCLE_LANGUAGES],
+  dateFormat: 'DD/MM/YYYY',
+  numberFormat: 'en-IN',
   quickTools: {
     checkin: true,
     calendar: true,
@@ -41,12 +43,18 @@ function sanitizePrefs(raw) {
   const filteredLangs = rawLangs.filter((code) => validLangs.has(code));
   const dateCycleLanguages = filteredLangs.length > 0 ? filteredLangs : [...DEFAULT_DATE_CYCLE_LANGUAGES];
 
+  const validDateFormats = new Set(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']);
+  const dateFormat = validDateFormats.has(src.dateFormat) ? src.dateFormat : 'DD/MM/YYYY';
+  const numberFormat = src.numberFormat === 'en-US' ? 'en-US' : 'en-IN';
+
   return {
     showTodayWeekStrip: src.showTodayWeekStrip !== false,
     showSpeedChips: src.showSpeedChips !== false,
     showTopCategories: src.showTopCategories !== false,
     multilingualDate: src.multilingualDate !== false,
     dateCycleLanguages,
+    dateFormat,
+    numberFormat,
     quickTools: {
       checkin: qtSrc.checkin !== false,
       calendar: qtSrc.calendar !== false,

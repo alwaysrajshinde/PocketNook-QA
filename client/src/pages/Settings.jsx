@@ -15,6 +15,7 @@ import CategoryManagerModal from '../components/CategoryManagerModal';
 import FontSizeSettingsControl from '../components/FontSizeSettingsControl';
 import ComingSoonPreviewModal from '../components/common/ComingSoonPreviewModal';
 import InstallModal from '../components/InstallModal';
+import { MenuSection, MenuItem, QuickActionTile } from '../components/settings/MoreComponents';
 import { useTheme } from '../context/ThemeContext';
 import { useFontSize } from '../context/FontSizeContext';
 import { useAuth } from '../context/AuthContext';
@@ -68,6 +69,8 @@ export default function Settings({
   onOpenWhatsAppAssistant,
   onOpenSmsParser,
   onOpenSpeedChips,
+  onOpenSavingsGoals,
+  onOpenRecurring,
   hasUnreadNotifs = false,
   settingsSearch: externalSettingsSearch,
   setSettingsSearch: externalSetSettingsSearch
@@ -79,6 +82,29 @@ export default function Settings({
   const { language, setLanguage, availableLanguages = SUPPORTED_LANGUAGES, t } = useLanguage();
 
   const [checkingVerification, setCheckingVerification] = useState(false);
+  const [isManualSyncing, setIsManualSyncing] = useState(false);
+
+  const handleManualSync = async () => {
+    if (isManualSyncing) return;
+    if (!navigator.onLine) {
+      showToast('You are offline. Changes will sync automatically when connected.', 'info');
+      return;
+    }
+    try {
+      setIsManualSyncing(true);
+      if (syncService.syncPending) {
+        await syncService.syncPending();
+      }
+      if (onRefreshAll) {
+        await onRefreshAll();
+      }
+      showToast('All records synced with cloud!', 'success');
+    } catch (err) {
+      showToast(err?.message || 'Sync failed. Please try again.', 'error');
+    } finally {
+      setIsManualSyncing(false);
+    }
+  };
 
   const handleCheckVerification = async () => {
     try {
@@ -878,6 +904,8 @@ export default function Settings({
       openWhatsAppAssistant: onOpenWhatsAppAssistant || (() => {}),
       openSmsParser: onOpenSmsParser || (() => {}),
       openSpeedChips: onOpenSpeedChips || (() => {}),
+      openCustomizeHome: () => handleOpenModal('customize_home'),
+      openSavingsGoals: onOpenSavingsGoals || (() => {}),
       openImport: onOpenImport || (() => handleOpenModal('import')),
       openImportHistory: onOpenImportHistory || (() => handleOpenModal('export')),
       openTour: onOpenTour || (() => {}),
@@ -2112,292 +2140,201 @@ export default function Settings({
               </div>
             </div>
 
-            {/* Quick-Access 2x2 Action Grid for Most Used Tools */}
+            {/* Quick-Access 2x2 Control Centre Grid */}
             <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
+              <QuickActionTile
+                icon={Target}
+                iconBgClass="bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#60A5FA]"
+                label={t('budget', 'Budget')}
+                value={formatCurrency(parseFloat(budgetVal) || 0)}
                 onClick={() => setActiveModal('budget')}
-                className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs text-left hover:border-[#1D72B8]/40 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-3 min-w-0"
-              >
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
-                  <Target size={17} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{t('budget', 'Budget')}</div>
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums truncate">
-                    {formatCurrency(parseFloat(budgetVal) || 0)}
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
+              />
+              <QuickActionTile
+                icon={Tag}
+                iconBgClass="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
+                label={t('categories', 'Categories')}
+                value={`${categories.length} active`}
                 onClick={() => setActiveModal('categories')}
-                className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs text-left hover:border-[#1D72B8]/40 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-3 min-w-0"
-              >
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <Tag size={17} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{t('categories', 'Categories')}</div>
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    {categories.length} active
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                data-testid="more-customize-home-btn"
+              />
+              <QuickActionTile
+                icon={Sliders}
+                iconBgClass="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                label="Customize"
+                value={`${Object.values(homePrefs.quickTools || {}).filter((v) => v !== false).length}/4 tools`}
+                testId="more-customize-home-btn"
                 onClick={() => setActiveModal('customize_home')}
-                className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs text-left hover:border-[#1D72B8]/40 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-3 min-w-0"
-              >
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                  <Sliders size={17} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Home Tools</div>
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    {Object.values(homePrefs.quickTools || {}).filter((v) => v !== false).length}/4 active
-                  </div>
-                </div>
-              </button>
-
-              <button
-                type="button"
+              />
+              <QuickActionTile
+                icon={Download}
+                iconBgClass="bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
+                label="Backup"
+                value="Export data"
                 onClick={() => setActiveModal('export')}
-                className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs text-left hover:border-[#1D72B8]/40 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-3 min-w-0"
-              >
-                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Download size={17} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">Backup</div>
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    Export data
-                  </div>
-                </div>
-              </button>
+              />
             </div>
 
             {/* Section 1: Account & Security */}
-            <div className="space-y-1.5">
-              <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Account &amp; Security
-              </div>
-              <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('profile')}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <User size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Personal Information</span>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('security')}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Shield size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('security', 'Security & Password')}</span>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-                </button>
-              </div>
-            </div>
+            <MenuSection title="Account & Security">
+              <MenuItem
+                icon={User}
+                label="Personal Information"
+                subtitle="Name, email & verification"
+                onClick={() => setActiveModal('profile')}
+              />
+              <MenuItem
+                icon={Shield}
+                label={t('security', 'Security & Password')}
+                subtitle="Password reset & account protection"
+                onClick={() => setActiveModal('security')}
+              />
+            </MenuSection>
           </div>
 
-          {/* Section 2: App & Shortcuts */}
-          <div className="space-y-1.5">
-            <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              App &amp; Shortcuts
-            </div>
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <button
-                type="button"
-                data-testid="more-app-font-size-row"
-                onClick={() => {
-                  setAppearanceModalTab('theme');
-                  setActiveModal('theme');
-                }}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Moon size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('appearanceAccessibility', 'Appearance & Text')}</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs text-slate-400"><span className="capitalize">{theme}</span> · {fontSizePx}px</span>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                </div>
-              </button>
+          {/* Section 2: Financial Tools & Shortcuts */}
+          <MenuSection title="Financial Tools">
+            {onOpenSpeedChips && (
+              <MenuItem
+                icon={Zap}
+                iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
+                label="Speed Chips (1-Tap)"
+                subtitle="Quick-log shortcuts on Home"
+                value="Customize"
+                onClick={onOpenSpeedChips}
+              />
+            )}
+            {onOpenSavingsGoals && (
+              <MenuItem
+                icon={Target}
+                iconClassName="text-emerald-600 dark:text-emerald-400"
+                label="Savings Goals"
+                subtitle="Track targets & milestones"
+                onClick={onOpenSavingsGoals}
+              />
+            )}
+            {onOpenRecurring && (
+              <MenuItem
+                icon={CalendarClock}
+                iconClassName="text-amber-600 dark:text-amber-400"
+                label="Recurring & Bills"
+                subtitle="Monthly bills, EMIs & subscriptions"
+                onClick={onOpenRecurring}
+              />
+            )}
+            <MenuItem
+              icon={Share2}
+              iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
+              label="Share to Expense"
+              subtitle="Auto-read shared UPI receipts"
+              value="Guide"
+              testId="more-share-to-expense-btn"
+              onClick={() => setIsShareGuideOpen(true)}
+            />
+          </MenuSection>
 
-              <button
-                type="button"
-                onClick={() => setActiveModal('language')}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Globe size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('language', 'Language')}</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs text-slate-400">{availableLanguages.find(l => l.code === language)?.nativeName || 'English'}</span>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                </div>
-              </button>
+          {/* Section 3: Data & Cloud Sync */}
+          <MenuSection title="Data & Cloud Sync">
+            <MenuItem
+              icon={RefreshCw}
+              iconClassName={`${isManualSyncing ? 'animate-spin ' : ''}text-[#1D72B8] dark:text-[#60A5FA]`}
+              label="Cloud Sync"
+              subtitle={!syncState.isOnline ? 'Offline · Saved locally' : syncState.pendingCount > 0 ? `${syncState.pendingCount} pending changes` : 'All records up to date'}
+              value={isManualSyncing ? 'Syncing...' : 'Sync Now'}
+              valueClassName="text-xs font-semibold text-[#1D72B8] dark:text-[#60A5FA]"
+              hideChevron
+              disabled={isManualSyncing}
+              onClick={handleManualSync}
+            />
+            <MenuItem
+              icon={Upload}
+              label="Import Transactions"
+              subtitle="Excel, CSV & bank statements"
+              onClick={onOpenImport}
+            />
+            {onOpenImportHistory && (
+              <MenuItem
+                icon={History}
+                label="Import History & Undo"
+                subtitle="Review or revert past imports"
+                onClick={onOpenImportHistory}
+              />
+            )}
+          </MenuSection>
 
-              <button
-                type="button"
-                data-testid="settings-notifications-prefs-row"
-                onClick={() => setActiveModal('notifications_prefs')}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Bell size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Notifications &amp; Reminders</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className={`text-xs ${hasUnreadNotifs ? 'font-semibold text-[#1D72B8] dark:text-blue-400' : 'text-slate-400'}`}>
-                    {hasUnreadNotifs ? 'Unread' : notifPrefs.systemEnabled ? 'On' : 'Off'}
-                  </span>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                </div>
-              </button>
+          {/* Section 4: App Preferences */}
+          <MenuSection title="App Preferences">
+            <MenuItem
+              icon={Moon}
+              label={t('appearanceAccessibility', 'Appearance & Text')}
+              value={<><span className="capitalize">{theme}</span> · {fontSizePx}px</>}
+              testId="more-app-font-size-row"
+              onClick={() => {
+                setAppearanceModalTab('theme');
+                setActiveModal('theme');
+              }}
+            />
+            <MenuItem
+              icon={Globe}
+              label={t('language', 'Language')}
+              value={availableLanguages.find(l => l.code === language)?.nativeName || 'English'}
+              onClick={() => setActiveModal('language')}
+            />
+            <MenuItem
+              icon={Calendar}
+              label="Date & Number Format"
+              value={`${homePrefs.dateFormat || 'DD/MM/YYYY'} · ${homePrefs.numberFormat === 'en-US' ? '100,000' : '1,00,000'}`}
+              testId="more-format-prefs-row"
+              onClick={() => setActiveModal('format_prefs')}
+            />
+            <MenuItem
+              icon={Bell}
+              iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
+              label="Notifications & Reminders"
+              value={hasUnreadNotifs ? 'Unread' : notifPrefs.systemEnabled ? 'On' : 'Off'}
+              valueClassName={`text-xs ${hasUnreadNotifs ? 'font-semibold text-[#1D72B8] dark:text-[#60A5FA]' : 'text-slate-400'}`}
+              testId="settings-notifications-prefs-row"
+              onClick={() => setActiveModal('notifications_prefs')}
+            />
+          </MenuSection>
 
-              {onOpenSpeedChips && (
-                <button
-                  type="button"
-                  onClick={onOpenSpeedChips}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Zap size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
-                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Speed Chips (1-Tap)</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <span className="text-xs text-slate-400">Customize</span>
-                    <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                  </div>
-                </button>
-              )}
+          {/* Section 5: Support & About */}
+          <MenuSection title="Support & About">
+            <MenuItem
+              icon={HelpCircle}
+              label={t('helpSupport', 'Help & Support')}
+              onClick={() => setActiveModal('help')}
+            />
+            {onOpenTour && (
+              <MenuItem
+                icon={Sparkles}
+                iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
+                label="Quick App Tour"
+                onClick={onOpenTour}
+              />
+            )}
+            <MenuItem
+              icon={FileText}
+              label={t('privacyPolicy', 'Privacy Policy')}
+              onClick={() => setLegalModalType('privacy')}
+            />
+            <MenuItem
+              icon={Info}
+              label="About PocketNook"
+              value={<span className="font-mono">{APP_VERSION}</span>}
+              onClick={onOpenReleaseNotes}
+            />
+          </MenuSection>
 
-              <button
-                type="button"
-                onClick={() => setIsShareGuideOpen(true)}
-                data-testid="more-share-to-expense-btn"
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Share2 size={17} className="text-[#1D72B8] dark:text-blue-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Share to Expense</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs text-slate-400">UPI Receipts</span>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Section 3: Data & Imports */}
-          <div className="space-y-1.5">
-            <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Data &amp; Imports
-            </div>
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <button
-                type="button"
-                onClick={onOpenImport}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Upload size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Import Transactions</span>
-                </div>
-                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-              </button>
-
-              {onOpenImportHistory && (
-                <button
-                  type="button"
-                  onClick={onOpenImportHistory}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <History size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                    <span className="text-sm font-medium text-slate-900 dark:text-white truncate">Import History &amp; Undo</span>
-                  </div>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Section 4: Support & About */}
-          <div className="space-y-1.5">
-            <div className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Support &amp; About
-            </div>
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setActiveModal('help')}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <HelpCircle size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('helpSupport', 'Help & Support')}</span>
-                </div>
-                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLegalModalType('privacy')}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <FileText size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">{t('privacyPolicy', 'Privacy Policy')}</span>
-                </div>
-                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 flex-shrink-0" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenReleaseNotes}
-                className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Info size={17} className="text-slate-500 dark:text-slate-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-slate-900 dark:text-white truncate">About PocketNook</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs text-slate-400 font-mono">{APP_VERSION}</span>
-                  <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                </div>
-              </button>
-            </div>
-          </div>
-
-            {/* Log Out Card */}
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
-              <button
-                type="button"
-                onClick={onLogout}
-                className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer text-rose-600 dark:text-rose-400"
-              >
-                <LogOut size={17} className="flex-shrink-0" />
-                <span className="text-sm font-semibold">{t('logOut', 'Log out')}</span>
-              </button>
-            </div>
+            {/* Log Out Card (with Confirmation Dialog) */}
+            <MenuSection>
+              <MenuItem
+                icon={LogOut}
+                label={t('logOut', 'Log out')}
+                danger
+                hideChevron
+                testId="more-logout-btn"
+                onClick={() => setActiveModal('logout_confirm')}
+              />
+            </MenuSection>
           </div>
           )}
 
@@ -3205,6 +3142,157 @@ export default function Settings({
                   Try Sample Receipt
                 </button>
               </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ========================================================
+          SUB-MODAL: DATE & NUMBER FORMAT PREFERENCES
+         ======================================================== */}
+      {activeModal === 'format_prefs' && createPortal(
+        <div className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0" onClick={() => closeModal()} />
+          <div
+            className="relative z-10 w-full sm:max-w-md soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white/60 dark:border-white/10 overflow-hidden animate-slide-up max-h-[85dvh] flex flex-col"
+            style={{ overscrollBehavior: 'contain' }}
+          >
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/60 dark:border-white/10 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
+                  <Calendar size={16} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate">Date &amp; Number Format</h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Synced to your account</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => closeModal()}
+                aria-label="Close format preferences"
+                className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="p-4 pb-safe space-y-4 overflow-y-auto">
+              <div className="space-y-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Date Format</span>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'DD/MM/YYYY', sample: '12/12/2026' },
+                    { id: 'MM/DD/YYYY', sample: '12/31/2026' },
+                    { id: 'YYYY-MM-DD', sample: '2026-12-12' }
+                  ].map((opt) => {
+                    const active = (homePrefs.dateFormat || 'DD/MM/YYYY') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          const updated = saveHomeCustomization({ dateFormat: opt.id });
+                          setHomePrefs(updated);
+                          showToast(`Date format set to ${opt.id}`, 'success');
+                        }}
+                        className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                            : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
+                        }`}
+                      >
+                        <div className="text-[11px] font-extrabold">{opt.id}</div>
+                        <div className={`text-[10px] mt-0.5 tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Number Grouping</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'en-IN', label: 'Indian (Lakhs)', sample: '₹1,25,000' },
+                    { id: 'en-US', label: 'International', sample: '₹125,000' }
+                  ].map((opt) => {
+                    const active = (homePrefs.numberFormat || 'en-IN') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          const updated = saveHomeCustomization({ numberFormat: opt.id });
+                          setHomePrefs(updated);
+                          showToast(`Number grouping set to ${opt.label}`, 'success');
+                        }}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                            : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{opt.label}</div>
+                        <div className={`text-[11px] mt-0.5 font-mono tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ========================================================
+          SUB-MODAL: LOGOUT CONFIRMATION DIALOG
+         ======================================================== */}
+      {activeModal === 'logout_confirm' && createPortal(
+        <div className="fixed inset-0 z-[10040] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
+          <div className="fixed inset-0" onClick={() => closeModal()} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm Sign Out"
+            className="relative z-10 w-full max-w-sm bg-white dark:bg-[#111B2E] rounded-3xl p-6 border border-slate-200/80 dark:border-white/10 shadow-2xl space-y-4 animate-scale-in"
+            style={{ overscrollBehavior: 'contain' }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <LogOut size={18} />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white">Sign Out?</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {syncState.pendingCount > 0
+                    ? `${syncState.pendingCount} offline change(s) are waiting to sync.`
+                    : 'Your cloud & offline ledger remains safely stored.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => closeModal()}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-testid="confirm-logout-btn"
+                onClick={() => {
+                  closeModal();
+                  if (onLogout) onLogout();
+                  else if (logout) logout();
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-sm"
+              >
+                Sign Out
+              </button>
             </div>
           </div>
         </div>,

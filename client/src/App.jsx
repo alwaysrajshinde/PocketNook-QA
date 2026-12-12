@@ -1115,6 +1115,8 @@ function MainApp() {
                     onOpenWhatsAppAssistant={null}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
                     onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
+                    onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
+                    onOpenRecurring={() => setIsRecurringModalOpen(true)}
                     onSectionChange={(sec) => setSettingsSection(sec)}
                     settingsSearch={settingsSearch}
                     setSettingsSearch={setSettingsSearch}
@@ -1368,6 +1370,8 @@ function MainApp() {
                     onOpenWhatsAppAssistant={null}
                     onOpenSmsParser={() => setIsSmsParserOpen(true)}
                     onOpenSpeedChips={() => setIsSpeedChipsOpen(true)}
+                    onOpenSavingsGoals={() => setIsSavingsGoalsOpen(true)}
+                    onOpenRecurring={() => setIsRecurringModalOpen(true)}
                     onSectionChange={(sec) => handleNavigate({ tab: 'settings', section: sec }, true)}
                     settingsSearch={settingsSearch}
                     setSettingsSearch={setSettingsSearch}

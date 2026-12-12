@@ -66,29 +66,29 @@ export default function Header({
   const todayLockup = getTodayLockup();
 
   return (
-    <header className="px-4 pt-3.5 pb-2 relative transition-colors bg-transparent">
-      {/* HOME HEADER: Centered Quiet PocketNook Wordmark + Welcome-to-Date Subtitle */}
+    <header className="px-4 pt-3 pb-1.5 relative transition-colors bg-transparent">
+      {/* HOME HEADER: Centered PocketNook Wordmark + Welcome-to-Date Subtitle */}
       {activeTab === 'home' ? (
         <div
-          className="flex flex-col items-center justify-center pt-2.5 pb-1 select-none cursor-pointer"
+          className="flex flex-col items-center justify-center pt-1.5 pb-0.5 select-none cursor-pointer"
           onClick={() => {
             if (showHeaderGreeting) setShowHeaderGreeting(false);
           }}
         >
-          {/* Line 1: Clean Centered PocketNook Wordmark (No box, no chrome) */}
-          <div className="inline-flex items-center gap-1.5">
-            <PocketNookLogo size={14} className="text-[#1D72B8] dark:text-[#60A5FA]" />
-            <span className="text-[15px] font-extrabold tracking-tight text-[#0B1220] dark:text-white leading-none">
+          {/* Line 1: Clean Centered PocketNook Wordmark */}
+          <div className="inline-flex items-center gap-2">
+            <PocketNookLogo size={18} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+            <span className="text-[18px] font-extrabold tracking-[-0.02em] text-[#0B1220] dark:text-white leading-none">
               Pocket<span className="text-[#1D72B8] dark:text-[#60A5FA]">Nook</span>
-              {IS_QA && <span className="ml-1 text-[10px] font-bold text-amber-500">QA</span>}
+              {IS_QA && <span className="ml-1.5 text-[10px] font-bold text-amber-500 align-middle">QA</span>}
             </span>
           </div>
 
-          {/* Line 2: Quiet Subtitle Slot-Roll (WELCOME BACK, NAME -> WEEKDAY, MONTH DAY) */}
-          <div className="relative h-4 w-full overflow-hidden flex items-center justify-center mt-1">
+          {/* Line 2: Balanced Subtitle Slot-Roll (Welcome Back, Name -> Weekday, Month Day) */}
+          <div className="relative h-5 w-full overflow-hidden flex items-center justify-center mt-1.5">
             <span
               data-testid="mobile-welcome-greeting"
-              className={`absolute text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[12.5px] font-semibold tracking-[0.01em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 -translate-y-3 pointer-events-none'
@@ -98,7 +98,7 @@ export default function Header({
             </span>
             <span
               data-testid="mobile-today-date"
-              className={`absolute text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`absolute text-[12.5px] font-semibold tracking-[0.01em] text-slate-500 dark:text-slate-400 whitespace-nowrap transition-all duration-500 delay-75 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 showHeaderGreeting
                   ? 'opacity-0 translate-y-3 pointer-events-none'
                   : 'opacity-100 translate-y-0'

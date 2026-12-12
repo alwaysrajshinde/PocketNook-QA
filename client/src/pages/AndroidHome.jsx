@@ -125,9 +125,9 @@ export default function AndroidHome({
   const dailySafePace = budget > 0 && remaining_budget > 0 ? Math.round(remaining_budget / daysLeft) : 0;
 
   return (
-    <div className="space-y-5 px-4 pb-4 pt-5">
+    <div className="space-y-5 px-4 pb-4 pt-2">
       {/* 1. OPEN ATMOSPHERIC HERO + POCKETNOOK SAFE-PACE PILL */}
-      <section className="pt-4 pb-2 text-center space-y-2.5">
+      <section className="pt-2 pb-2 text-center space-y-2.5">
         <div className="inline-flex items-center justify-center gap-1.5">
           <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {t('thisMonthSpend', 'This Month Spend')}

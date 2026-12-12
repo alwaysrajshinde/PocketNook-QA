@@ -146,18 +146,42 @@ export default function AndroidHome({
           {maskAmount(animatedTotalSpent)}
         </div>
 
-        <div>
-          {budget > 0 ? (
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${
-              isOverBudget
-                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                : 'bg-white/75 dark:bg-white/10 text-slate-700 dark:text-slate-200'
-            }`}>
-              {isOverBudget
-                ? `Over budget by ${maskAmount(Math.abs(remaining_budget))}`
-                : `${maskAmount(dailySafePace)}/day safe pace · ${daysLeft}d left`}
-            </span>
-          ) : (
+        {budget > 0 ? (
+          <button
+            type="button"
+            onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
+            className="mx-auto flex flex-col items-center gap-2 pt-1 group cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <div className="w-56 h-1.5 rounded-full bg-slate-200/90 dark:bg-white/10 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  percentSpentVal >= 100
+                    ? 'bg-rose-500'
+                    : percentSpentVal >= 80
+                    ? 'bg-amber-400'
+                    : 'bg-[#1D72B8] dark:bg-[#60A5FA]'
+                }`}
+                style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
+              />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className={`font-semibold ${isOverBudget ? 'text-rose-600 dark:text-rose-400' : 'text-[#0B1220] dark:text-white'}`}>
+                {isOverBudget
+                  ? `Over by ${maskAmount(Math.abs(remaining_budget))}`
+                  : `${maskAmount(animatedRemainingBudget)} left`}
+              </span>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span>
+                {isOverBudget
+                  ? `of ${maskAmount(budget)}`
+                  : `${maskAmount(dailySafePace)}/day pace`}
+              </span>
+              <ChevronRight size={13} className="text-slate-400 group-hover:text-[#1D72B8] dark:group-hover:text-[#60A5FA] transition-colors" />
+            </div>
+          </button>
+        ) : (
+          <div>
             <button
               type="button"
               onClick={onSetBudget}
@@ -165,49 +189,11 @@ export default function AndroidHome({
             >
               + Set monthly budget
             </button>
-          )}
-        </div>
-      </section>
-
-      {/* 2. MINIMAL BUDGET BAR */}
-      <button
-        type="button"
-        onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
-        className="w-full rounded-2xl px-4 py-3.5 bg-[#0F1B33] dark:bg-[#111B2E] text-white border border-slate-800/80 dark:border-white/10 shadow-xs hover:border-[#1D72B8]/60 active:scale-[0.99] transition-all duration-150 cursor-pointer text-left space-y-2.5"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-medium text-slate-300">
-            {budget > 0 ? t('remainingBudget', 'Remaining Budget') : t('monthlyBudget', 'Monthly Budget')}
-          </span>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className={`text-base font-bold tracking-tight tabular-nums truncate ${
-              isOverBudget ? 'text-rose-400' : 'text-white'
-            }`}>
-              {budget > 0
-                ? (isOverBudget ? `-${maskAmount(animatedRemainingBudget)}` : maskAmount(animatedRemainingBudget))
-                : 'Set Budget'}
-            </span>
-            <ChevronRight size={14} className="text-slate-400 flex-shrink-0" />
-          </div>
-        </div>
-
-        {budget > 0 && (
-          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                percentSpentVal >= 100
-                  ? 'bg-rose-400'
-                  : percentSpentVal >= 80
-                  ? 'bg-amber-300'
-                  : 'bg-[#60A5FA]'
-              }`}
-              style={{ width: `${Math.min(percentSpentVal, 100)}%` }}
-            />
           </div>
         )}
-      </button>
+      </section>
 
-      {/* 3. TODAY & THIS WEEK COMPACT PILL STRIP */}
+      {/* 2. TODAY & THIS WEEK COMPACT PILL STRIP */}
       <div className="grid grid-cols-2 gap-2.5">
         <div className="bg-white dark:bg-[#111B2E] rounded-2xl px-3.5 py-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-1.5 min-w-0">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('today', 'Today')}</span>

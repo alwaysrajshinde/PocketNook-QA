@@ -3,12 +3,12 @@
  * Automatically updated on every build, commit, and push
  */
 
-export const APP_VERSION = 'v2.5.14';
+export const APP_VERSION = 'v2.5.15';
 export const APP_RELEASE_DATE = 'December 13, 2026';
-export const APP_RELEASE_TIME = '08:24 PM IST';
+export const APP_RELEASE_TIME = '09:20 PM IST';
 export const APP_SHORT_DATE = '13 Dec 2026';
-export const APP_INKED_DATETIME = '13 Dec 2026, 08:24 PM IST';
-export const APP_BUILD_TIMESTAMP = '2026-12-13T14:54:06.309Z';
+export const APP_INKED_DATETIME = '13 Dec 2026, 09:20 PM IST';
+export const APP_BUILD_TIMESTAMP = '2026-12-13T15:50:52.251Z';
 
 // Inked version string combining version number and exact last updated date & time
 export const APP_INKED_VERSION = `${APP_VERSION} · Last updated ${APP_SHORT_DATE}, ${APP_RELEASE_TIME}`;

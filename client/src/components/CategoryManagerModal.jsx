@@ -11,6 +11,8 @@ import {
 import CategoryIcon from './CategoryIcon';
 import CustomDropdown from './CustomDropdown';
 import * as api from '../services/api';
+import { compareTransactionsNewestFirst } from '../utils/txSort';
+import { getLocalMonthKey } from '../utils/localDate';
 import { SUGGESTED_OPTIONAL_CATEGORIES } from '../services/firestoreService';
 
 export default function CategoryManagerModal({
@@ -46,6 +48,8 @@ export default function CategoryManagerModal({
   const [newIsQuick, setNewIsQuick] = useState(false);
   const [newError, setNewError] = useState('');
   const [isAdding, setIsAdding] = useState(Boolean(initialAdd));
+  const [previewCategory, setPreviewCategory] = useState(null);
+  const [previewScope, setPreviewScope] = useState('month'); // 'month' | 'all'
 
   useEffect(() => {
     if (isOpen) {
@@ -53,8 +57,27 @@ export default function CategoryManagerModal({
       if (initialAdd !== undefined) setIsAdding(Boolean(initialAdd));
       setSearchQuery('');
       setShowSearch(false);
+      setPreviewCategory(null);
     }
   }, [isOpen, initialTab, initialAdd]);
+
+  const previewTransactions = useMemo(() => {
+    if (!isOpen || !previewCategory) return [];
+    const target = String(previewCategory.name || '').toLowerCase();
+    const curMonth = getLocalMonthKey();
+    const all = api.getLocalTransactions().filter(
+      (tx) => String(tx.category || '').toLowerCase() === target
+    );
+    const filtered = previewScope === 'month'
+      ? all.filter((tx) => (tx.month_key || (tx.date ? tx.date.slice(0, 7) : '')) === curMonth)
+      : all;
+    return filtered.sort(compareTransactionsNewestFirst);
+  }, [isOpen, previewCategory, previewScope]);
+
+  const previewTotal = useMemo(
+    () => previewTransactions.reduce((sum, tx) => sum + Math.abs(parseFloat(tx.amount) || 0), 0),
+    [previewTransactions]
+  );
 
   // Removing Category / Smart Confirmation state
   const [removingCategory, setRemovingCategory] = useState(null);
@@ -371,19 +394,31 @@ export default function CategoryManagerModal({
         <div className="flex items-center justify-between px-4 pt-safe pt-3 pb-2.5 bg-white/95 dark:bg-[#0B1220]/95 sm:bg-transparent border-b border-slate-200/60 dark:border-white/10 sm:border-b-0 flex-shrink-0">
           <button
             type="button"
-            onClick={onClose}
-            aria-label="Close categories"
+            onClick={() => {
+              if (previewCategory) setPreviewCategory(null);
+              else onClose();
+            }}
+            aria-label={previewCategory ? 'Back to categories' : 'Close categories'}
             className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 sm:bg-white/90 sm:hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} strokeWidth={2} className="sm:hidden" />
-            <X size={16} strokeWidth={2} className="hidden sm:block" />
+            <ArrowLeft size={16} strokeWidth={2} className={previewCategory ? '' : 'sm:hidden'} />
+            {!previewCategory && <X size={16} strokeWidth={2} className="hidden sm:block" />}
           </button>
 
-          <h2 className="text-sm font-bold text-[#0B1220] dark:text-white tracking-tight">
-            Categories
+          <h2 className="text-sm font-bold text-[#0B1220] dark:text-white tracking-tight truncate px-2">
+            {previewCategory ? previewCategory.name : 'Categories'}
           </h2>
 
-          {!isAdding && activeTab === 'active' ? (
+          {previewCategory ? (
+            <button
+              type="button"
+              onClick={() => handleOpenEdit(previewCategory)}
+              className="h-9 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] flex items-center gap-1 cursor-pointer"
+            >
+              <Edit2 size={13} />
+              <span>Edit</span>
+            </button>
+          ) : !isAdding && activeTab === 'active' ? (
             <button
               type="button"
               onClick={() => setIsAdding(true)}
@@ -397,7 +432,8 @@ export default function CategoryManagerModal({
           )}
         </div>
 
-        {/* Clean Segmented Tabs + Compact Search Icon */}
+        {/* Clean Segmented Tabs + Compact Search Icon (hidden during in-place preview) */}
+        {!previewCategory && (
         <div className="px-4 pb-2.5 space-y-2 flex-shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex-1 grid grid-cols-2 gap-1 p-1 rounded-full bg-white/85 dark:bg-[#111B2E] border border-white/80 dark:border-white/10 shadow-xs">
@@ -469,9 +505,90 @@ export default function CategoryManagerModal({
             </div>
           )}
         </div>
+        )}
 
         {/* Scrollable Category Content Area */}
         <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4">
+          {previewCategory ? (
+            <div className="space-y-3 pt-2 animate-fade-in" data-testid="category-inline-preview">
+              {/* Summary Card */}
+              <div className="dark-matte-card rounded-2xl p-4 text-white space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${previewCategory.color || '#1D72B8'}30` }}
+                    >
+                      <CategoryIcon icon={previewCategory.icon || 'Tag'} size={17} color="#FFFFFF" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-300 truncate">
+                        {previewScope === 'month' ? 'This Month' : 'All Time'}
+                      </div>
+                      <div className="text-xl font-black tabular-nums">
+                        ₹{Math.round(previewTotal).toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold text-slate-200 shrink-0">
+                    {previewTransactions.length} {previewTransactions.length === 1 ? 'entry' : 'entries'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewScope('month')}
+                    className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      previewScope === 'month' ? 'bg-white text-[#0B1220]' : 'text-slate-200'
+                    }`}
+                  >
+                    This Month
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewScope('all')}
+                    className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      previewScope === 'all' ? 'bg-white text-[#0B1220]' : 'text-slate-200'
+                    }`}
+                  >
+                    All Time
+                  </button>
+                </div>
+              </div>
+
+              {/* In-Place Transactions List */}
+              {previewTransactions.length === 0 ? (
+                <div className="p-8 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-center space-y-1">
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    No entries in {previewCategory.name}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    {previewScope === 'month' ? 'Try switching to All Time above.' : 'Transactions logged under this category will appear here.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+                  {previewTransactions.map((tx) => (
+                    <div key={tx.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
+                          {tx.description || previewCategory.name}
+                        </div>
+                        <div className="text-[10.5px] text-slate-400 truncate">
+                          {tx.date} · {tx.payment_mode || 'UPI'}
+                        </div>
+                      </div>
+                      <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                        {tx.type === 'income' || tx.is_refund ? '+' : ''}₹{Math.abs(parseFloat(tx.amount) || 0).toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+          <>
 
           {/* Duplicate Categories Auto-Merge Banner */}
           {duplicateExtraCount > 0 && (
@@ -611,9 +728,9 @@ export default function CategoryManagerModal({
                       >
                         <button
                           type="button"
-                          onClick={() => onViewCategoryTransactions && onViewCategoryTransactions(cat.name)}
+                          onClick={() => setPreviewCategory(cat)}
                           className="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer group"
-                          title={`View ${cat.name} transactions`}
+                          title={`Preview ${cat.name} transactions`}
                         >
                           <div
                             className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -742,6 +859,8 @@ export default function CategoryManagerModal({
                 </div>
               )}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

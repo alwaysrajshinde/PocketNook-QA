@@ -1,16 +1,14 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
 import PocketNookLogo from './PocketNookLogo';
+import BottomSheet from './common/BottomSheet';
 import {
   Sparkles,
-  X,
   ShieldCheck,
   Zap,
   FileSpreadsheet,
   WifiOff,
   Tag,
   LayoutDashboard,
-  Calendar,
   Mail
 } from 'lucide-react';
 import {
@@ -61,48 +59,40 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
     }
   ];
 
-  return createPortal(
-    <div className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
-      <div className="fixed inset-0" onClick={onClose} />
-      <div
-        className="relative w-full max-w-lg bg-white dark:bg-[#111B2E] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 z-10 border border-slate-200/80 dark:border-white/10 space-y-4 animate-slide-up max-h-[90dvh] flex flex-col"
-        style={{ overscrollBehavior: 'contain' }}
-      >
-        {/* Drag Handle + Header */}
-        <div className="flex-shrink-0">
-          <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-white dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/15 flex items-center justify-center shadow-xs shrink-0">
-                <PocketNookLogo size={26} />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white truncate">
-                    About PocketNook
-                  </h3>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#1D72B8] dark:text-[#60A5FA] text-[10px] font-black tracking-wide shrink-0">
-                    v{APP_VERSION}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                  <Calendar size={11} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate">
-                    Updated: <strong className="text-slate-700 dark:text-slate-200">{APP_SHORT_DATE} · {APP_RELEASE_TIME}</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer shrink-0"
-            >
-              <X size={16} />
-            </button>
-          </div>
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="About PocketNook"
+      subtitle={`Updated: ${APP_SHORT_DATE} · ${APP_RELEASE_TIME}`}
+      icon={<PocketNookLogo size={22} />}
+      maxWidthClass="sm:max-w-lg"
+      headerExtra={
+        <span className="px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-[#1D72B8] dark:text-[#60A5FA] text-[10px] font-black tracking-wide shrink-0">
+          v{APP_VERSION}
+        </span>
+      }
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <a
+            href="https://github.com/alwaysrajshinde/PocketNook"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[11px] font-semibold text-[#1D72B8] dark:text-[#60A5FA] hover:underline truncate"
+          >
+            github.com/alwaysrajshinde/PocketNook
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            className="py-2 px-5 bg-[#1D72B8] hover:bg-[#165C96] text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
+          >
+            Done
+          </button>
         </div>
+      }
+    >
+      <div className="space-y-4">
 
         {/* 3-Pillar Architecture Summary */}
         <div className="dark-matte-card rounded-2xl p-4 text-white space-y-3 flex-shrink-0">
@@ -133,8 +123,8 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* Scrollable Highlights */}
-        <div className="space-y-2.5 overflow-y-auto pr-1 flex-1">
+        {/* Highlights */}
+        <div className="space-y-2.5">
           {highlights.map((h, i) => {
             const Icon = h.icon;
             return (
@@ -162,27 +152,7 @@ export default function ReleaseNotesModal({ isOpen, onClose }) {
             );
           })}
         </div>
-
-        {/* Footer */}
-        <div className="pt-3 pb-safe border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-2 flex-shrink-0">
-          <a
-            href="https://github.com/alwaysrajshinde/PocketNook"
-            target="_blank"
-            rel="noreferrer"
-            className="text-[11px] font-semibold text-[#1D72B8] dark:text-[#60A5FA] hover:underline truncate"
-          >
-            github.com/alwaysrajshinde/PocketNook
-          </a>
-          <button
-            type="button"
-            onClick={onClose}
-            className="py-2 px-5 bg-[#1D72B8] hover:bg-[#165C96] text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0"
-          >
-            Done
-          </button>
-        </div>
       </div>
-    </div>,
-    document.body
+    </BottomSheet>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { X, ShieldCheck, FileText, Lock, Globe, Check } from 'lucide-react';
+import { ShieldCheck, FileText, Lock, Globe, Check } from 'lucide-react';
 import { APP_INKED_VERSION } from '../constants/version';
+import BottomSheet from './common/BottomSheet';
 
 export default function LegalModal({ isOpen, onClose, initialTab = 'privacy' }) {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -20,64 +20,59 @@ export default function LegalModal({ isOpen, onClose, initialTab = 'privacy' }) 
 
   if (!isOpen) return null;
 
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-      <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#111B2E] rounded-3xl shadow-2xl z-10 max-h-[85vh] flex flex-col overflow-hidden border border-slate-100 dark:border-white/10 transition-colors animate-scale-in" style={{ overscrollBehavior: 'contain' }}>
-        
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center">
-              {activeTab === 'privacy' ? <ShieldCheck size={20} /> : <FileText size={20} />}
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-800 dark:text-white">
-                {activeTab === 'privacy' ? 'Privacy Policy & Data Sovereign Charter' : 'Terms of Service & Usage Agreement'}
-              </h2>
-              <p className="text-xs text-slate-400">PocketNook Legal Governance · {APP_INKED_VERSION}</p>
-            </div>
-          </div>
+  return (
+    <BottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title={activeTab === 'privacy' ? 'Privacy Policy & Data Charter' : 'Terms of Service'}
+      subtitle={`PocketNook Legal Governance · ${APP_INKED_VERSION}`}
+      icon={activeTab === 'privacy' ? <ShieldCheck size={18} /> : <FileText size={18} />}
+      maxWidthClass="sm:max-w-2xl"
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] text-slate-400 truncate">
+            Support: <a href="mailto:raaajshinde@gmail.com" className="text-[#1D72B8] hover:underline">raaajshinde@gmail.com</a>
+          </span>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
+            className="px-5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#19629E] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
           >
-            <X size={18} />
+            <Check size={14} />
+            <span>I Understand</span>
           </button>
         </div>
-
+      }
+    >
+      <div className="space-y-4">
         {/* Segmented Tab Switcher */}
-        <div className="flex border-b border-slate-100 dark:border-white/5 px-6 pt-3 bg-slate-50/50 dark:bg-white/[0.02]">
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-200/70 dark:bg-white/5">
           <button
+            type="button"
             onClick={() => setActiveTab('privacy')}
-            className={`pb-3 px-4 text-xs font-bold transition-all relative ${
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'privacy'
-                ? 'text-[#1D72B8] dark:text-[#60A5FA]'
-                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                ? 'bg-white dark:bg-[#111B2E] text-[#1D72B8] dark:text-[#60A5FA] shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             Privacy Policy
-            {activeTab === 'privacy' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1D72B8] dark:bg-[#60A5FA] rounded-full" />
-            )}
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('terms')}
-            className={`pb-3 px-4 text-xs font-bold transition-all relative ${
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'terms'
-                ? 'text-[#1D72B8] dark:text-[#60A5FA]'
-                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                ? 'bg-white dark:bg-[#111B2E] text-[#1D72B8] dark:text-[#60A5FA] shadow-xs'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
             }`}
           >
             Terms of Service
-            {activeTab === 'terms' && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1D72B8] dark:bg-[#60A5FA] rounded-full" />
-            )}
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-6 overflow-y-auto space-y-5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div className="space-y-5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           {activeTab === 'privacy' ? (
             <>
               <section className="space-y-1.5">
@@ -154,23 +149,7 @@ export default function LegalModal({ isOpen, onClose, initialTab = 'privacy' }) 
             </>
           )}
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
-          <span className="text-[11px] text-slate-400">
-            Questions? Contact support at <a href="mailto:raaajshinde@gmail.com" className="text-[#1D72B8] hover:underline">raaajshinde@gmail.com</a>
-          </span>
-          <button
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-[#1D72B8] hover:bg-[#19629E] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <Check size={14} />
-            <span>I Understand</span>
-          </button>
-        </div>
-
       </div>
-    </div>,
-    document.body
+    </BottomSheet>
   );
 }

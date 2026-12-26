@@ -2475,121 +2475,108 @@ export default function Settings({
       {/* ========================================================
           SUB-MODAL 3: APPEARANCE & ACCESSIBILITY DIALOG
          ======================================================== */}
-      {activeModal === 'theme' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in" style={{ touchAction: 'none' }}>
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#111B2E] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-white/10 shadow-2xl z-10 space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center">
-                  {appearanceModalTab === 'font' ? <Type size={18} /> : <Moon size={18} />}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Appearance &amp; Accessibility</h3>
-                  <p className="text-xs text-slate-400">Themes, visual presentation &amp; device font sizing</p>
-                </div>
-              </div>
-              <button onClick={() => closeModal()} aria-label="Close dialog" className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Modal Tabs: Theme & Style vs App Font Size */}
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-white/5">
-              <button
-                type="button"
-                data-testid="modal-tab-theme"
-                onClick={() => setAppearanceModalTab('theme')}
-                className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  appearanceModalTab === 'theme'
-                    ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                <Moon size={13} />
-                <span>Theme &amp; Style</span>
-              </button>
-              <button
-                type="button"
-                data-testid="modal-tab-font-size"
-                onClick={() => setAppearanceModalTab('font')}
-                className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  appearanceModalTab === 'font'
-                    ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                <Type size={13} />
-                <span>App Font Size</span>
-              </button>
-            </div>
-
-            {appearanceModalTab === 'font' ? (
-              <FontSizeSettingsControl
-                isCompact={true}
-                showTitle={false}
-                onClose={() => closeModal()}
-              />
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-2.5 pt-1 max-h-[60vh] overflow-y-auto pr-1">
-                  {availableThemes.map((t) => {
-                    const isSelected = theme === t.id;
-                    const Icon = t.id === 'light' ? Sun
-                      : t.id === 'dark' ? Moon
-                      : t.id === 'midnight' ? Shield
-                      : t.id === 'ocean' ? Droplets
-                      : t.id === 'emerald' ? Sparkles
-                      : t.id === 'rose' ? Heart
-                      : Laptop;
-
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          setTheme(t.id);
-                        }}
-                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer space-y-1.5 relative ${isSelected
-                          ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#1D72B8]/20'
-                          : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
-                          }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div 
-                            className="w-7 h-7 rounded-xl flex items-center justify-center text-white"
-                            style={{ backgroundColor: t.accent }}
-                          >
-                            <Icon size={14} />
-                          </div>
-                          {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-[10px] font-bold">
-                              ✓
-                            </span>
-                          )}
-                        </div>
-                        <div className="font-bold text-xs text-slate-900 dark:text-white truncate">{t.name}</div>
-                        <div className="text-[10px] text-slate-400 line-clamp-1">{t.description}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => closeModal()}
-                    className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </>
-            )}
+      <BottomSheet
+        isOpen={activeModal === 'theme'}
+        onClose={() => closeModal()}
+        title="Appearance & Accessibility"
+        subtitle="Themes, visual presentation & device font sizing"
+        icon={appearanceModalTab === 'font' ? <Type size={18} /> : <Moon size={18} />}
+        maxWidthClass="sm:max-w-lg"
+        footer={
+          appearanceModalTab === 'theme' ? (
+            <button
+              type="button"
+              onClick={() => closeModal()}
+              className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+            >
+              Done
+            </button>
+          ) : null
+        }
+      >
+        <div className="space-y-4">
+          {/* Modal Tabs: Theme & Style vs App Font Size */}
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-200/70 dark:bg-white/5">
+            <button
+              type="button"
+              data-testid="modal-tab-theme"
+              onClick={() => setAppearanceModalTab('theme')}
+              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                appearanceModalTab === 'theme'
+                  ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+              }`}
+            >
+              <Moon size={13} />
+              <span>Theme &amp; Style</span>
+            </button>
+            <button
+              type="button"
+              data-testid="modal-tab-font-size"
+              onClick={() => setAppearanceModalTab('font')}
+              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                appearanceModalTab === 'font'
+                  ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+              }`}
+            >
+              <Type size={13} />
+              <span>App Font Size</span>
+            </button>
           </div>
-        </div>,
-        document.body
-      )}
+
+          {appearanceModalTab === 'font' ? (
+            <FontSizeSettingsControl
+              isCompact={true}
+              showTitle={false}
+              onClose={() => closeModal()}
+            />
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              {availableThemes.map((t) => {
+                const isSelected = theme === t.id;
+                const Icon = t.id === 'light' ? Sun
+                  : t.id === 'dark' ? Moon
+                  : t.id === 'midnight' ? Shield
+                  : t.id === 'ocean' ? Droplets
+                  : t.id === 'emerald' ? Sparkles
+                  : t.id === 'rose' ? Heart
+                  : Laptop;
+
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setTheme(t.id);
+                    }}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer space-y-1.5 relative bg-white dark:bg-[#111B2E] ${isSelected
+                      ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#1D72B8]/20'
+                      : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="w-7 h-7 rounded-xl flex items-center justify-center text-white"
+                        style={{ backgroundColor: t.accent }}
+                      >
+                        <Icon size={14} />
+                      </div>
+                      {isSelected && (
+                        <span className="w-4 h-4 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-[10px] font-bold">
+                          ✓
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-bold text-xs text-slate-900 dark:text-white truncate">{t.name}</div>
+                    <div className="text-[10px] text-slate-400 line-clamp-1">{t.description}</div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL 4: EXPORT TRANSACTIONS & DATA BACKUP DIALOG
@@ -2638,6 +2625,28 @@ export default function Settings({
               </div>
             </div>
             <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              closeModal();
+              handleOpenGoogleSheets();
+            }}
+            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <FileSpreadsheet size={18} />
+              </div>
+              <div className="text-left min-w-0">
+                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                  Google Sheets Live Export
+                </div>
+                <div className="text-[11px] text-slate-400">Sync &amp; update your personal Google Sheet</div>
+              </div>
+            </div>
+            <ExternalLink size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
           </button>
         </div>
       </BottomSheet>
@@ -2779,6 +2788,22 @@ export default function Settings({
         }
       >
         <form id="profile-sheet-form" onSubmit={handleSaveProfile} className="space-y-4">
+          {user?.email && (
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Account Email</div>
+                <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate mt-0.5">{user.email}</div>
+              </div>
+              <span className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold shrink-0 ${
+                isEmailVerified || user?.isGoogleUser
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+              }`}>
+                {isEmailVerified || user?.isGoogleUser ? 'Verified' : 'Unverified'}
+              </span>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
               Your Full Name
@@ -2919,196 +2944,148 @@ export default function Settings({
       />
 
       {/* Share to Expense Guide & Sample Try-It Sheet */}
-      {isShareGuideOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 animate-fade-in"
-          data-testid="share-to-expense-guide-modal"
-          style={{ overscrollBehavior: 'contain' }}
-        >
-          <div className="fixed inset-0" onClick={() => setIsShareGuideOpen(false)} />
-          <div className="relative z-10 w-full sm:max-w-md max-h-[85dvh] flex flex-col bg-white dark:bg-[#0B1220] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/10 overflow-hidden animate-slide-up">
-            <div className="px-5 pt-3 pb-3 border-b border-slate-100 dark:border-white/10 shrink-0">
-              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-white/15 mx-auto mb-3 sm:hidden" />
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white">Share to Expense</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Works with GPay, PhonePe, Paytm, Kotak811 &amp; Bank SMS
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsShareGuideOpen(false)}
-                  aria-label="Close Share to Expense guide"
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-5 pb-safe overflow-y-auto space-y-4">
-              <div className="space-y-2.5">
-                {[
-                  {
-                    step: '1',
-                    title: 'Complete a payment',
-                    desc: 'On GPay, PhonePe, Paytm, Kotak811, or copy a bank debit SMS.'
-                  },
-                  {
-                    step: '2',
-                    title: 'Tap Share on the receipt',
-                    desc: 'Use the Share Receipt / Screenshot button right after paying.'
-                  },
-                  {
-                    step: '3',
-                    title: 'Pick PocketNook',
-                    desc: 'Amount, merchant, date, and UTR auto-fill. Multiple shares queue cleanly.'
-                  }
-                ].map((item) => (
-                  <div
-                    key={item.step}
-                    className="p-3 rounded-2xl bg-slate-50/90 dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-start gap-3"
-                  >
-                    <span className="w-6 h-6 rounded-full bg-[#1D72B8] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                      {item.step}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#0B1220] dark:text-white">{item.title}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsShareGuideOpen(false)}
-                  className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-[#0B1220] dark:text-white cursor-pointer"
-                >
-                  Got it
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsShareGuideOpen(false);
-                    enqueueSharePayload({
-                      shareId: `sample_share_${Date.now()}`,
-                      type: 'text',
-                      text: 'Transaction Successful\nPaid to Swiggy\n₹240\nPhonePe Transaction ID T2612121052001\nUTR: 986747094062\nDebited from XXXXXXXX6949',
-                      receivedAt: Date.now()
-                    });
-                  }}
-                  className="flex-1 py-3 rounded-2xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
-                >
-                  Try Sample Receipt
-                </button>
-              </div>
-            </div>
+      <BottomSheet
+        isOpen={isShareGuideOpen}
+        onClose={() => setIsShareGuideOpen(false)}
+        title="Share to Expense"
+        subtitle="Works with GPay, PhonePe, Paytm, Kotak811 & Bank SMS"
+        icon={<Share2 size={18} />}
+        footer={
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsShareGuideOpen(false)}
+              className="flex-1 py-3 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-[#0B1220] dark:text-white cursor-pointer"
+            >
+              Got it
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsShareGuideOpen(false);
+                enqueueSharePayload({
+                  shareId: `sample_share_${Date.now()}`,
+                  type: 'text',
+                  text: 'Transaction Successful\nPaid to Swiggy\n₹240\nPhonePe Transaction ID T2612121052001\nUTR: 986747094062\nDebited from XXXXXXXX6949',
+                  receivedAt: Date.now()
+                });
+              }}
+              className="flex-1 py-3 rounded-2xl bg-[#1D72B8] text-white text-xs font-bold cursor-pointer"
+            >
+              Try Sample Receipt
+            </button>
           </div>
-        </div>,
-        document.body
-      )}
+        }
+      >
+        <div className="space-y-2.5" data-testid="share-to-expense-guide-modal">
+          {[
+            {
+              step: '1',
+              title: 'Complete a payment',
+              desc: 'On GPay, PhonePe, Paytm, Kotak811, or copy a bank debit SMS.'
+            },
+            {
+              step: '2',
+              title: 'Tap Share on the receipt',
+              desc: 'Use the Share Receipt / Screenshot button right after paying.'
+            },
+            {
+              step: '3',
+              title: 'Pick PocketNook',
+              desc: 'Amount, merchant, date, and UTR auto-fill. Multiple shares queue cleanly.'
+            }
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="p-3.5 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 flex items-start gap-3"
+            >
+              <span className="w-6 h-6 rounded-full bg-[#1D72B8] text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                {item.step}
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#0B1220] dark:text-white">{item.title}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL: DATE & NUMBER FORMAT PREFERENCES
          ======================================================== */}
-      {activeModal === 'format_prefs' && createPortal(
-        <div className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div
-            className="relative z-10 w-full sm:max-w-md soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white/60 dark:border-white/10 overflow-hidden animate-slide-up max-h-[85dvh] flex flex-col"
-            style={{ overscrollBehavior: 'contain' }}
-          >
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/60 dark:border-white/10 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
-                  <Calendar size={16} />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate">Date &amp; Number Format</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Synced to your account</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => closeModal()}
-                aria-label="Close format preferences"
-                className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0"
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            <div className="p-4 pb-safe space-y-4 overflow-y-auto">
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Date Format</span>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'DD/MM/YYYY', sample: '12/12/2026' },
-                    { id: 'MM/DD/YYYY', sample: '12/31/2026' },
-                    { id: 'YYYY-MM-DD', sample: '2026-12-12' }
-                  ].map((opt) => {
-                    const active = (homePrefs.dateFormat || 'DD/MM/YYYY') === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          const updated = saveHomeCustomization({ dateFormat: opt.id });
-                          setHomePrefs(updated);
-                          showToast(`Date format set to ${opt.id}`, 'success');
-                        }}
-                        className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
-                            : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
-                        }`}
-                      >
-                        <div className="text-[11px] font-extrabold">{opt.id}</div>
-                        <div className={`text-[10px] mt-0.5 tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Number Grouping</span>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { id: 'en-IN', label: 'Indian (Lakhs)', sample: '₹1,25,000' },
-                    { id: 'en-US', label: 'International', sample: '₹125,000' }
-                  ].map((opt) => {
-                    const active = (homePrefs.numberFormat || 'en-IN') === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          const updated = saveHomeCustomization({ numberFormat: opt.id });
-                          setHomePrefs(updated);
-                          showToast(`Number grouping set to ${opt.label}`, 'success');
-                        }}
-                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
-                            : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
-                        }`}
-                      >
-                        <div className="text-xs font-bold">{opt.label}</div>
-                        <div className={`text-[11px] mt-0.5 font-mono tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+      <BottomSheet
+        isOpen={activeModal === 'format_prefs'}
+        onClose={() => closeModal()}
+        title="Date & Number Format"
+        subtitle="Synced to your account"
+        icon={<Calendar size={18} />}
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Date Format</span>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'DD/MM/YYYY', sample: '12/12/2026' },
+                { id: 'MM/DD/YYYY', sample: '12/31/2026' },
+                { id: 'YYYY-MM-DD', sample: '2026-12-12' }
+              ].map((opt) => {
+                const active = (homePrefs.dateFormat || 'DD/MM/YYYY') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      const updated = saveHomeCustomization({ dateFormat: opt.id });
+                      setHomePrefs(updated);
+                      showToast(`Date format set to ${opt.id}`, 'success');
+                    }}
+                    className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                        : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
+                    }`}
+                  >
+                    <div className="text-[11px] font-extrabold">{opt.id}</div>
+                    <div className={`text-[10px] mt-0.5 tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+
+          <div className="space-y-2">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 block">Number Grouping</span>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'en-IN', label: 'Indian (Lakhs)', sample: '₹1,25,000' },
+                { id: 'en-US', label: 'International', sample: '₹125,000' }
+              ].map((opt) => {
+                const active = (homePrefs.numberFormat || 'en-IN') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      const updated = saveHomeCustomization({ numberFormat: opt.id });
+                      setHomePrefs(updated);
+                      showToast(`Number grouping set to ${opt.label}`, 'success');
+                    }}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                        : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{opt.label}</div>
+                    <div className={`text-[11px] mt-0.5 font-mono tabular-nums ${active ? 'text-blue-100' : 'text-slate-400'}`}>{opt.sample}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </BottomSheet>
 
       {/* ========================================================
           SUB-MODAL: LOGOUT CONFIRMATION DIALOG
@@ -3165,188 +3142,165 @@ export default function Settings({
       {/* ========================================================
           SUB-MODAL: CUSTOMIZE HOME & SMALL FEATURES (Account-Synced)
          ======================================================== */}
-      {activeModal === 'customize_home' && createPortal(
-        <div className="fixed inset-0 z-[10040] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
-          <div className="fixed inset-0" onClick={() => closeModal()} />
-          <div
-            className="relative w-full sm:max-w-md soft-blue-atmosphere rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white/60 dark:border-white/10 z-10 overflow-hidden animate-slide-up max-h-[86dvh] flex flex-col"
-            style={{ overscrollBehavior: 'contain' }}
-          >
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-200/60 dark:border-white/10 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-[#1D72B8]/15 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
-                  <Sliders size={16} />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate">Customize Home</h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Synced automatically to your account</p>
-                </div>
-              </div>
+      <BottomSheet
+        isOpen={activeModal === 'customize_home'}
+        onClose={() => closeModal()}
+        title="Customize Home"
+        subtitle="Synced automatically to your account"
+        icon={<Sliders size={18} />}
+        footer={
+          <div className="flex items-center gap-2">
+            {onOpenSpeedChips && (
               <button
                 type="button"
-                onClick={() => closeModal()}
-                aria-label="Close Customize Home"
-                className="w-8 h-8 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0"
+                onClick={() => {
+                  closeModal();
+                  onOpenSpeedChips();
+                }}
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <X size={15} />
+                <Zap size={14} />
+                <span>Edit Speed Chips</span>
               </button>
+            )}
+            <button
+              type="button"
+              onClick={handleResetHomePrefs}
+              className="min-h-[42px] px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw size={13} />
+              <span>Reset</span>
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* Quick Tools Dock (Toggle & Reorder) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Quick Tools Dock</span>
+              <span className="text-[10.5px] font-medium text-slate-400">Show &amp; reorder</span>
             </div>
-
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-              {/* Quick Tools Dock (Toggle & Reorder) */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200">Quick Tools Dock</span>
-                  <span className="text-[10.5px] font-medium text-slate-400">Show &amp; reorder</span>
-                </div>
-                <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                  {(homePrefs.quickToolsOrder || ['checkin', 'calendar', 'goals', 'bills']).map((toolId, idx, arr) => {
-                    const meta = {
-                      checkin: { label: 'Daily Check-in', desc: 'Evening spending review', icon: CheckCircle2 },
-                      calendar: { label: 'Activity Calendar', desc: 'Day-by-day spend view', icon: Calendar },
-                      goals: { label: 'Savings Goals', desc: 'Track targets & milestones', icon: Target },
-                      bills: { label: 'Recurring & Bills', desc: 'Upcoming bills & EMIs', icon: CalendarClock }
-                    }[toolId];
-                    if (!meta) return null;
-                    const Icon = meta.icon;
-                    const enabled = homePrefs.quickTools?.[toolId] !== false;
-                    return (
-                      <div key={toolId} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-8 h-8 rounded-xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
-                            <Icon size={15} />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{meta.label}</div>
-                            <div className="text-[10.5px] text-slate-400 truncate">{meta.desc}</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => handleMoveQuickTool(toolId, -1)}
-                            aria-label={`Move ${meta.label} up`}
-                            className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                          >
-                            <ArrowUp size={12} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === arr.length - 1}
-                            onClick={() => handleMoveQuickTool(toolId, 1)}
-                            aria-label={`Move ${meta.label} down`}
-                            className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                          >
-                            <ArrowDown size={12} />
-                          </button>
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={enabled}
-                            aria-label={`Toggle ${meta.label}`}
-                            onClick={() => handleToggleQuickTool(toolId)}
-                            className={`ml-1 w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
-                              enabled ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
-                            }`}
-                          >
-                            <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${enabled ? 'translate-x-4' : 'translate-x-0'}`} />
-                          </button>
-                        </div>
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+              {(homePrefs.quickToolsOrder || ['checkin', 'calendar', 'goals', 'bills']).map((toolId, idx, arr) => {
+                const meta = {
+                  checkin: { label: 'Daily Check-in', desc: 'Evening spending review', icon: CheckCircle2 },
+                  calendar: { label: 'Activity Calendar', desc: 'Day-by-day spend view', icon: Calendar },
+                  goals: { label: 'Savings Goals', desc: 'Track targets & milestones', icon: Target },
+                  bills: { label: 'Recurring & Bills', desc: 'Upcoming bills & EMIs', icon: CalendarClock }
+                }[toolId];
+                if (!meta) return null;
+                const Icon = meta.icon;
+                const enabled = homePrefs.quickTools?.[toolId] !== false;
+                return (
+                  <div key={toolId} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                        <Icon size={15} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{meta.label}</div>
+                        <div className="text-[10.5px] text-slate-400 truncate">{meta.desc}</div>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Overview Sections */}
-              <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200 px-1 block">Home Sections</span>
-                <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                  {[
-                    { key: 'showTodayWeekStrip', label: 'Today & This Week Strip', desc: 'Quick daily and weekly spend pills' },
-                    { key: 'showSpeedChips', label: '1-Tap Speed Chips', desc: 'Quick-log shortcut pills on Home' },
-                    { key: 'showTopCategories', label: 'Where Your Money Went', desc: 'Top spending categories breakdown' },
-                    { key: 'multilingualDate', label: 'Multilingual Date Cycle', desc: 'Cycle header date across supported languages' }
-                  ].map((item) => {
-                    const enabled = homePrefs[item.key] !== false;
-                    return (
-                      <div key={item.key} className="px-3.5 py-2.5 space-y-2.5">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{item.label}</div>
-                            <div className="text-[10.5px] text-slate-400 truncate">{item.desc}</div>
-                          </div>
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={enabled}
-                            aria-label={`Toggle ${item.label}`}
-                            onClick={() => handleToggleHomePref(item.key)}
-                            className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                              enabled ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
-                            }`}
-                          >
-                            <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${enabled ? 'translate-x-4' : 'translate-x-0'}`} />
-                          </button>
-                        </div>
-                        {item.key === 'multilingualDate' && enabled && (
-                          <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                            {SUPPORTED_LANGUAGES.map((langOpt) => {
-                              const selected = (homePrefs.dateCycleLanguages || ['en', 'hi', 'mr', 'es']).includes(langOpt.code);
-                              return (
-                                <button
-                                  key={langOpt.code}
-                                  type="button"
-                                  onClick={() => handleToggleDateCycleLang(langOpt.code)}
-                                  className={`px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-semibold border transition-all cursor-pointer flex items-center gap-1 ${
-                                    selected
-                                      ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
-                                      : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
-                                  }`}
-                                >
-                                  <span>{langOpt.nativeName}</span>
-                                  {selected && <Check size={11} strokeWidth={2.8} />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Shortcut to Speed Chips + Reset */}
-              <div className="flex items-center gap-2 pt-1 pb-safe">
-                {onOpenSpeedChips && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      closeModal();
-                      onOpenSpeedChips();
-                    }}
-                    className="flex-1 min-h-[42px] px-3 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Zap size={14} />
-                    <span>Edit Speed Chips</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleResetHomePrefs}
-                  className="min-h-[42px] px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw size={13} />
-                  <span>Reset</span>
-                </button>
-              </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMoveQuickTool(toolId, -1)}
+                        aria-label={`Move ${meta.label} up`}
+                        className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                      >
+                        <ArrowUp size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === arr.length - 1}
+                        onClick={() => handleMoveQuickTool(toolId, 1)}
+                        aria-label={`Move ${meta.label} down`}
+                        className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                      >
+                        <ArrowDown size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={enabled}
+                        aria-label={`Toggle ${meta.label}`}
+                        onClick={() => handleToggleQuickTool(toolId)}
+                        className={`ml-1 w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
+                          enabled ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+                        }`}
+                      >
+                        <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${enabled ? 'translate-x-4' : 'translate-x-0'}`} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>,
-        document.body
-      )}
+
+          {/* Overview Sections */}
+          <div className="space-y-2">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 px-1 block">Home Sections</span>
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+              {[
+                { key: 'showTodayWeekStrip', label: 'Today & This Week Strip', desc: 'Quick daily and weekly spend pills' },
+                { key: 'showSpeedChips', label: '1-Tap Speed Chips', desc: 'Quick-log shortcut pills on Home' },
+                { key: 'showTopCategories', label: 'Where Your Money Went', desc: 'Top spending categories breakdown' },
+                { key: 'multilingualDate', label: 'Multilingual Date Cycle', desc: 'Cycle header date across supported languages' }
+              ].map((item) => {
+                const enabled = homePrefs[item.key] !== false;
+                return (
+                  <div key={item.key} className="px-3.5 py-2.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">{item.label}</div>
+                        <div className="text-[10.5px] text-slate-400 truncate">{item.desc}</div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={enabled}
+                        aria-label={`Toggle ${item.label}`}
+                        onClick={() => handleToggleHomePref(item.key)}
+                        className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                          enabled ? 'bg-[#1D72B8]' : 'bg-slate-300 dark:bg-white/20'
+                        }`}
+                      >
+                        <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${enabled ? 'translate-x-4' : 'translate-x-0'}`} />
+                      </button>
+                    </div>
+                    {item.key === 'multilingualDate' && enabled && (
+                      <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                        {SUPPORTED_LANGUAGES.map((langOpt) => {
+                          const selected = (homePrefs.dateCycleLanguages || ['en', 'hi', 'mr', 'es']).includes(langOpt.code);
+                          return (
+                            <button
+                              key={langOpt.code}
+                              type="button"
+                              onClick={() => handleToggleDateCycleLang(langOpt.code)}
+                              className={`px-2.5 py-1 min-h-[30px] rounded-full text-[11px] font-semibold border transition-all cursor-pointer flex items-center gap-1 ${
+                                selected
+                                  ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                                  : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              <span>{langOpt.nativeName}</span>
+                              {selected && <Check size={11} strokeWidth={2.8} />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

@@ -166,7 +166,7 @@ export default function Header({
                 </h1>
               ) : activeTab === 'reports' ? (
                 <h1 className="text-xl font-extrabold text-[#0B1220] dark:text-white tracking-tight truncate">
-                  {t('reports', 'Insights')}
+                  {t('reports', 'Analytics')}
                 </h1>
               ) : settingsSection === 'app-settings' ? (
                 <div className="flex items-center gap-2">

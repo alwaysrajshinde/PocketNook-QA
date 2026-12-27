@@ -214,7 +214,7 @@ export default function Reports({
   if (!reportsData) {
     return (
       <div className="flex items-center justify-center p-12 text-slate-400 text-sm">
-        Loading insights...
+        Loading analytics...
       </div>
     );
   }
@@ -307,7 +307,7 @@ export default function Reports({
       <div className="hidden lg:flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#0B1220] dark:text-white tracking-tight">
-            {t('reports', 'Insights')}
+            {t('reports', 'Analytics')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isYearly

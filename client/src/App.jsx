@@ -1299,9 +1299,47 @@ function MainApp() {
             </div>
           )}
 
+          {/* Pinned Header on Passbook tab so only transactions scroll */}
+          {activeTab === 'transactions' && (
+            <Header
+              userName={settings.user_name || user?.name || 'User'}
+              userEmail={settings.user_email || user?.email || ''}
+              selectedMonth={selectedMonth}
+              availableMonths={availableMonths}
+              onSelectMonth={setSelectedMonth}
+              onOpenNotifications={openNotificationsModal}
+              onOpenProfile={() => {
+                handleNavigate({ tab: 'settings', section: 'account' });
+              }}
+              onOpenAppSettings={() => {
+                setSettingsSearch('');
+                handleNavigate({ tab: 'settings', section: 'app-settings' });
+              }}
+              onBackHome={() => {
+                setSettingsSearch('');
+                handleNavigate({ tab: 'home', section: null });
+              }}
+              settingsSection={settingsSection}
+              onLogout={handleLogout}
+              hasUnreadNotifications={hasUnreadNotifs}
+              activeTab={activeTab}
+              authProvider={user?.providerId || 'password'}
+              emailVerified={Boolean(user?.emailVerified || user?.isGoogleUser)}
+              onResendVerification={handleResendVerification}
+              onOpenImport={() => setIsImportModalOpen(true)}
+              onExportExcel={handleExportExcel}
+              onExportJson={handleExportJson}
+              reportsActiveTab={reportsActiveTab}
+              onSelectReportsTab={handleReportsTabChange}
+              settingsSearch={settingsSearch}
+              onSettingsSearchChange={setSettingsSearch}
+            />
+          )}
+
           {/* Scrollable Mobile Content Area (keeps Navbar 100% static at bottom) */}
           <div ref={mobileScrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain">
-            {/* Android Mobile Header */}
+            {/* Android Mobile Header (scrolls with page on non-Passbook tabs) */}
+            {activeTab !== 'transactions' && (
             <Header
             userName={settings.user_name || user?.name || 'User'}
             userEmail={settings.user_email || user?.email || ''}
@@ -1335,6 +1373,7 @@ function MainApp() {
             settingsSearch={settingsSearch}
             onSettingsSearchChange={setSettingsSearch}
           />
+            )}
 
           {/* Android Mobile Main Tabs (with Left/Right Swipe Navigation) */}
           <main
@@ -1402,6 +1441,7 @@ function MainApp() {
                     formatCurrency={formatCurrency}
                     onOpenImport={() => setIsImportModalOpen(true)}
                     isMobileScreen={true}
+                    hideHeader={true}
                     initialCategoryFilter={txCategoryFilter}
                     onClearInitialCategoryFilter={() => setTxCategoryFilter('all')}
                   />

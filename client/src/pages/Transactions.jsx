@@ -332,6 +332,8 @@ export default function Transactions({
 
   return (
     <div className="space-y-3 pb-4">
+      {/* Pinned Controls Band on Mobile so only the transaction list scrolls */}
+      <div className={isMobileScreen ? 'sticky top-0 z-20 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB]/95 dark:bg-[#070B14]/95 backdrop-blur-md' : 'space-y-3'}>
       {/* Top Header: Swaps cleanly in Selection Mode */}
       {selectionMode ? (
         <div className="flex items-center justify-between gap-2 py-1" data-testid="tx-selection-header">
@@ -389,7 +391,32 @@ export default function Transactions({
               Passbook
             </h1>
           ) : (
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Passbook</span>
+            <div className="flex items-center gap-0.5 -ml-1.5">
+              <button
+                type="button"
+                onClick={() => stepMonth(-1)}
+                aria-label="Previous Month"
+                className="w-7 h-7 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center text-slate-400 cursor-pointer transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMonthModal(true)}
+                className="px-1.5 py-1 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/5 inline-flex items-center gap-1 text-[13px] font-extrabold tracking-tight text-[#0B1220] dark:text-white cursor-pointer transition-colors"
+              >
+                <span>{formatMonthLabel(monthFilter)}</span>
+                <ChevronDown size={14} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepMonth(1)}
+                aria-label="Next Month"
+                className="w-7 h-7 rounded-full hover:bg-slate-200/70 dark:hover:bg-white/10 flex items-center justify-center text-slate-400 cursor-pointer transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
 
           <div className="flex items-center gap-1.5 ml-auto">
@@ -434,7 +461,8 @@ export default function Transactions({
         </div>
       )}
 
-      {/* Clean Canvas Month Selector */}
+      {/* Clean Canvas Month Selector (when header is shown separately or in selectionMode) */}
+      {(!hideHeader || selectionMode) && (
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-0.5">
           <button
@@ -478,6 +506,7 @@ export default function Transactions({
           </button>
         )}
       </div>
+      )}
 
       {/* Expandable Search Bar */}
       {(searchOpen || search) && (
@@ -529,9 +558,26 @@ export default function Transactions({
             </button>
           ))}
         </div>
-        <span className="pb-2.5 text-[11px] font-bold tabular-nums text-slate-400">
-          {visibleTransactions.length} {visibleTransactions.length === 1 ? 'entry' : 'entries'}
-        </span>
+        <div className="pb-2.5 flex items-center gap-2.5">
+          {hideHeader && !selectionMode && (search || categoryFilter !== 'all' || paymentFilter !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCategoryFilter('all');
+                setPaymentFilter('all');
+                setPage(1);
+              }}
+              className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] hover:underline cursor-pointer"
+            >
+              Reset
+            </button>
+          )}
+          <span className="text-[11px] font-bold tabular-nums text-slate-400">
+            {visibleTransactions.length} {visibleTransactions.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+      </div>
       </div>
 
       {/* Edge-to-Edge Banking Passbook */}

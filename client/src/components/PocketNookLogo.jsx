@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Official PocketNook Layered Pocket Card + Geometric Rupee Mark.
+ * Official PocketNook Full-Area Expense Ledger & Rupee Coin Logo.
  */
 export default function PocketNookLogo({ className = 'w-5 h-5', size }) {
   return (
@@ -16,20 +16,26 @@ export default function PocketNookLogo({ className = 'w-5 h-5', size }) {
       aria-label="PocketNook Icon"
     >
       <defs>
-        <linearGradient id="pnPocketGrad" x1="34" y1="34" x2="152" y2="152" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#38BDF8" />
-          <stop offset="100%" stopColor="#1D72B8" />
+        <linearGradient id="pnBg1" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1D72B8" />
+          <stop offset="100%" stopColor="#0B1E3D" />
+        </linearGradient>
+        <linearGradient id="pnCoin1" x1="114" y1="26" x2="178" y2="90" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7DD3FC" />
+          <stop offset="100%" stopColor="#0EA5E9" />
         </linearGradient>
       </defs>
-      {/* Back pocket card */}
-      <rect x="30" y="30" width="122" height="122" rx="30" fill="url(#pnPocketGrad)" />
-      {/* Front wallet card */}
-      <rect x="48" y="48" width="122" height="122" rx="30" fill="#0F172A" stroke="#38BDF8" strokeWidth="6" />
-      {/* Geometric Rupee symbol */}
+      <rect width="200" height="200" rx="44" fill="url(#pnBg1)" />
+      <rect x="34" y="42" width="114" height="126" rx="24" fill="#0F172A" stroke="#38BDF8" strokeWidth="5" />
+      <rect x="48" y="62" width="10" height="86" rx="5" fill="#1D72B8" />
+      <rect x="70" y="72" width="58" height="11" rx="5.5" fill="#FFFFFF" />
+      <rect x="70" y="97" width="42" height="11" rx="5.5" fill="#38BDF8" />
+      <rect x="70" y="122" width="52" height="11" rx="5.5" fill="#FFFFFF" fillOpacity="0.72" />
+      <circle cx="144" cy="56" r="34" fill="url(#pnCoin1)" stroke="#FFFFFF" strokeWidth="5" />
       <path
-        d="M84 82 H132 M84 100 H128 M106 82 C119 82 125 89 125 98 C125 108 117 115 103 115 H86 L122 144"
+        d="M132 41 H156 M132 51 H153 M143 41 C150 41 153 45 153 50 C153 56 148 59 141 59 H134 L152 74"
         stroke="#FFFFFF"
-        strokeWidth="10.5"
+        strokeWidth="7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

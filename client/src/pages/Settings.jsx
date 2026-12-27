@@ -2174,6 +2174,12 @@ export default function Settings({
                   onClick={() => setActiveModal('export')}
                 />
                 <MenuItem
+                  icon={FileSpreadsheet}
+                  iconColor="#10B981"
+                  label="Google Sheets"
+                  onClick={handleOpenGoogleSheets}
+                />
+                <MenuItem
                   icon={Upload}
                   iconColor="#6366F1"
                   label="Import Statements"

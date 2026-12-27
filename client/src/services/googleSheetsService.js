@@ -98,6 +98,16 @@ export function getSavedSheetConfig(userId) {
 }
 
 /**
+ * Unlinks the saved spreadsheet metadata for the given user
+ */
+export function clearSheetConfig(userId) {
+  if (!userId || typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(`${CONFIG_STORAGE_PREFIX}${userId}`);
+  } catch (e) {}
+}
+
+/**
  * Saves spreadsheet metadata to localStorage and Cloud Firestore
  */
 export async function saveSheetConfig(userId, config) {

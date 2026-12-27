@@ -10,6 +10,7 @@ import { getTransactions } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalMonthKey } from '../utils/localDate';
+import { IS_QA } from '../utils/appBrand';
 
 export default function Transactions({
   selectedMonth,
@@ -333,7 +334,7 @@ export default function Transactions({
   return (
     <div className={isMobileScreen ? 'flex-1 min-h-0 flex flex-col' : 'space-y-3 pb-4'}>
       {/* Frozen Controls Band on Mobile so only the transaction list scrolls */}
-      <div className={isMobileScreen ? 'shrink-0 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB] dark:bg-[#070B14]' : 'space-y-3'}>
+      <div className={isMobileScreen ? 'shrink-0 -mx-4 px-4 pt-3 space-y-2.5 bg-[#F4F7FB] dark:bg-[#070B14]' : 'space-y-3'}>
       {/* Top Header: Swaps cleanly in Selection Mode */}
       {selectionMode ? (
         <div className="flex items-center justify-between gap-2 py-1" data-testid="tx-selection-header">
@@ -387,9 +388,16 @@ export default function Transactions({
       ) : (
         <div className="flex items-center justify-between gap-2">
           {!hideHeader ? (
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0B1220] dark:text-white">
-              Passbook
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0B1220] dark:text-white">
+                Passbook
+              </h1>
+              {IS_QA && (
+                <span className="px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200">
+                  QA
+                </span>
+              )}
+            </div>
           ) : (
             <div className="flex items-center gap-0.5 -ml-1.5">
               <button

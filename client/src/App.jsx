@@ -1299,45 +1299,6 @@ function MainApp() {
             </div>
           )}
 
-          {/* Pinned Header on Passbook tab so only transactions scroll (unified surface, zero stripes) */}
-          {activeTab === 'transactions' && (
-            <div className="shrink-0 bg-[#F4F7FB] dark:bg-[#070B14]">
-              <Header
-                userName={settings.user_name || user?.name || 'User'}
-                userEmail={settings.user_email || user?.email || ''}
-                selectedMonth={selectedMonth}
-                availableMonths={availableMonths}
-                onSelectMonth={setSelectedMonth}
-                onOpenNotifications={openNotificationsModal}
-                onOpenProfile={() => {
-                  handleNavigate({ tab: 'settings', section: 'account' });
-                }}
-                onOpenAppSettings={() => {
-                  setSettingsSearch('');
-                  handleNavigate({ tab: 'settings', section: 'app-settings' });
-                }}
-                onBackHome={() => {
-                  setSettingsSearch('');
-                  handleNavigate({ tab: 'home', section: null });
-                }}
-                settingsSection={settingsSection}
-                onLogout={handleLogout}
-                hasUnreadNotifications={hasUnreadNotifs}
-                activeTab={activeTab}
-                authProvider={user?.providerId || 'password'}
-                emailVerified={Boolean(user?.emailVerified || user?.isGoogleUser)}
-                onResendVerification={handleResendVerification}
-                onOpenImport={() => setIsImportModalOpen(true)}
-                onExportExcel={handleExportExcel}
-                onExportJson={handleExportJson}
-                reportsActiveTab={reportsActiveTab}
-                onSelectReportsTab={handleReportsTabChange}
-                settingsSearch={settingsSearch}
-                onSettingsSearchChange={setSettingsSearch}
-              />
-            </div>
-          )}
-
           {/* Scrollable Mobile Content Area (keeps Navbar 100% static at bottom; Passbook locks header/tabs and scrolls only rows) */}
           <div
             ref={mobileScrollRef}
@@ -1456,7 +1417,6 @@ function MainApp() {
                     formatCurrency={formatCurrency}
                     onOpenImport={() => setIsImportModalOpen(true)}
                     isMobileScreen={true}
-                    hideHeader={true}
                     initialCategoryFilter={txCategoryFilter}
                     onClearInitialCategoryFilter={() => setTxCategoryFilter('all')}
                   />

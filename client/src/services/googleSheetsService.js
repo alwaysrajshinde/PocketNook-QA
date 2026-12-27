@@ -21,7 +21,7 @@ export function getGoogleClientId() {
   if (typeof window !== 'undefined' && window.__TEST_GOOGLE_CLIENT_ID) {
     return window.__TEST_GOOGLE_CLIENT_ID;
   }
-  return import.meta.env.VITE_GOOGLE_CLIENT_ID || '506613300270-web-client.apps.googleusercontent.com';
+  return import.meta.env.VITE_GOOGLE_CLIENT_ID || '506613300270-idgckh9a7kjt35ot025lfmkpv3jqr5i8.apps.googleusercontent.com';
 }
 
 /**

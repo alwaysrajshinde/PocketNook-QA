@@ -331,9 +331,9 @@ export default function Transactions({
   const activeFilterCount = (categoryFilter !== 'all' ? 1 : 0) + (paymentFilter !== 'all' ? 1 : 0);
 
   return (
-    <div className={isMobileScreen ? 'pb-4' : 'space-y-3 pb-4'}>
-      {/* Pinned Controls Band on Mobile so only the transaction list scrolls */}
-      <div className={isMobileScreen ? 'sticky top-0 z-20 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB] dark:bg-[#070B14]' : 'space-y-3'}>
+    <div className={isMobileScreen ? 'flex-1 min-h-0 flex flex-col' : 'space-y-3 pb-4'}>
+      {/* Frozen Controls Band on Mobile so only the transaction list scrolls */}
+      <div className={isMobileScreen ? 'shrink-0 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB] dark:bg-[#070B14]' : 'space-y-3'}>
       {/* Top Header: Swaps cleanly in Selection Mode */}
       {selectionMode ? (
         <div className="flex items-center justify-between gap-2 py-1" data-testid="tx-selection-header">
@@ -580,7 +580,8 @@ export default function Transactions({
       </div>
       </div>
 
-      {/* Edge-to-Edge Banking Passbook */}
+      {/* Edge-to-Edge Banking Passbook (Only this area scrolls on mobile) */}
+      <div className={isMobileScreen ? 'flex-1 min-h-0 overflow-y-auto overscroll-y-contain -mx-4 px-4 pb-28' : ''}>
       {loading ? (
         <div className="p-12 text-center text-xs font-medium text-slate-400">
           Loading passbook...
@@ -793,6 +794,7 @@ export default function Transactions({
           )}
         </div>
       )}
+      </div>
 
       {/* Centered Month Picker Modal */}
       {showMonthModal && createPortal(

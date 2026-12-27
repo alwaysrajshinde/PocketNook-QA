@@ -276,7 +276,6 @@ export async function createNewSpreadsheet(token, userName = 'Personal', onProgr
     body: JSON.stringify({
       properties: {
         title: title,
-        locale: 'en_IN',
         autoRecalc: 'ON_CHANGE'
       },
       sheets: [

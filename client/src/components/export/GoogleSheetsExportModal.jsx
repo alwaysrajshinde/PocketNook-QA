@@ -396,9 +396,9 @@ export default function GoogleSheetsExportModal({
 
         {/* Error */}
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
-            <AlertCircle size={15} className="shrink-0" />
-            <span>{errorMsg}</span>
+          <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2">
+            <AlertCircle size={15} className="shrink-0 mt-0.5" />
+            <span className="min-w-0 break-words">{errorMsg}</span>
           </div>
         )}
 

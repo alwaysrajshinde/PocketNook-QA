@@ -1710,6 +1710,7 @@ export default function Settings({
                       const isSelected = theme === t.id;
                       const Icon = t.id === 'light' ? Sun
                         : t.id === 'dark' ? Moon
+                        : t.id === 'amoled' ? Smartphone
                         : t.id === 'midnight' ? Shield
                         : t.id === 'ocean' ? Droplets
                         : t.id === 'emerald' ? Sparkles
@@ -2466,6 +2467,7 @@ export default function Settings({
                 const isSelected = theme === t.id;
                 const Icon = t.id === 'light' ? Sun
                   : t.id === 'dark' ? Moon
+                  : t.id === 'amoled' ? Smartphone
                   : t.id === 'midnight' ? Shield
                   : t.id === 'ocean' ? Droplets
                   : t.id === 'emerald' ? Sparkles

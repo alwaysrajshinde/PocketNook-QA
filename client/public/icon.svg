@@ -1,22 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="PocketNook Icon">
-  <!-- Left deep-navy folded plane -->
-  <polygon points="30,36 100,66 100,170 30,140" fill="#0F172A" />
-  <!-- Crisp white Indian Rupee (₹) -->
-  <g transform="translate(65, 102) skewY(22)">
-    <text x="0" y="0"
-          text-anchor="middle"
-          dominant-baseline="central"
-          fill="#FFFFFF"
-          font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-          font-weight="700"
-          font-size="56">₹</text>
-  </g>
-  <!-- Right sky-blue folded plane -->
-  <polygon points="100,66 170,36 170,140 100,170" fill="#0EA5E9" />
-  <!-- Three clean expense-tally bars -->
-  <g transform="translate(115, 92) skewY(-22)">
-    <rect x="0" y="-14" width="40" height="8.5" rx="1.5" fill="#FFFFFF" />
-    <rect x="0" y="4" width="30" height="8.5" rx="1.5" fill="#FFFFFF" />
-    <rect x="0" y="22" width="19" height="8.5" rx="1.5" fill="#FFFFFF" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="pnPocketGrad" x1="34" y1="34" x2="152" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#1D72B8" />
+    </linearGradient>
+  </defs>
+  <rect x="30" y="30" width="122" height="122" rx="30" fill="url(#pnPocketGrad)" />
+  <rect x="48" y="48" width="122" height="122" rx="30" fill="#0F172A" stroke="#38BDF8" stroke-width="6" />
+  <path
+    d="M84 82 H132 M84 100 H128 M106 82 C119 82 125 89 125 98 C125 108 117 115 103 115 H86 L122 144"
+    stroke="#FFFFFF"
+    stroke-width="10.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   CreditCard,
-  ArrowLeft,
   Calendar,
   ArrowDownUp,
   Search,
@@ -43,6 +43,102 @@ function buildDonutSegments(items, total) {
   });
 }
 
+function InlinePreviewPanel({
+  filter,
+  scope,
+  onScopeChange,
+  monthLabel,
+  transactions,
+  total,
+  monthTotalSpent,
+  formatCurrency
+}) {
+  const avgTx = transactions.length > 0 ? total / transactions.length : 0;
+  const sharePct =
+    scope === 'month' && monthTotalSpent > 0
+      ? Math.min(100, Math.round((total / monthTotalSpent) * 100))
+      : null;
+
+  return (
+    <div
+      data-testid="reports-inpage-preview"
+      className="mt-3 pt-3 border-t border-slate-100 dark:border-white/10 space-y-2.5 animate-fade-in"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-white/5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onScopeChange('month');
+            }}
+            className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+              scope === 'month'
+                ? 'bg-white dark:bg-[#1D72B8] text-[#1D72B8] dark:text-white shadow-xs'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            {monthLabel}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onScopeChange('all');
+            }}
+            className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+              scope === 'all'
+                ? 'bg-white dark:bg-[#1D72B8] text-[#1D72B8] dark:text-white shadow-xs'
+                : 'text-slate-500 dark:text-slate-400'
+            }`}
+          >
+            All Time
+          </button>
+        </div>
+
+        <div className="text-right">
+          <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums block">
+            {formatCurrency(total)}
+          </span>
+          <span className="text-[11px] text-slate-400">
+            {transactions.length} {transactions.length === 1 ? 'entry' : 'entries'}
+            {sharePct !== null ? ` · ${sharePct}%` : ` · Avg ${formatCurrency(avgTx)}`}
+          </span>
+        </div>
+      </div>
+
+      {transactions.length === 0 ? (
+        <div className="py-4 text-center text-xs text-slate-400 rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03]">
+          No entries for {filter.name} in {scope === 'month' ? monthLabel : 'your ledger'}.
+        </div>
+      ) : (
+        <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] divide-y divide-slate-200/60 dark:divide-white/5 max-h-64 overflow-y-auto">
+          {transactions.map((tx, idx) => (
+            <div
+              key={tx.id || idx}
+              className="px-3 py-2.5 flex items-center justify-between gap-2.5"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
+                  {tx.description || tx.merchant || tx.category || 'Expense'}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+                  <span>{tx.date}</span>
+                  <span>·</span>
+                  <span>{tx.payment_mode || 'UPI'}</span>
+                </div>
+              </div>
+              <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                {formatCurrency(parseFloat(tx.amount) || 0)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Reports({
   reportsData,
   selectedMonth,
@@ -53,7 +149,7 @@ export default function Reports({
   onTabChange: externalOnTabChange
 }) {
   const { t } = useLanguage();
-  const [internalActiveTab, setInternalActiveTab] = useState('overview'); // 'overview' | 'category' | 'payment' | 'yearly'
+  const [internalActiveTab, setInternalActiveTab] = useState('overview');
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : internalActiveTab;
   const setActiveTab = externalOnTabChange || setInternalActiveTab;
 
@@ -66,8 +162,8 @@ export default function Reports({
   const [catSortBy, setCatSortBy] = useState('amount'); // 'amount' | 'count'
   const [catSearch, setCatSearch] = useState('');
 
-  // In-page preview state (never navigates away to Transactions page)
-  const [previewFilter, setPreviewFilter] = useState(null); // { type: 'category' | 'payment', name, color, icon }
+  // In-page inline preview state (expands inside the tapped card/row — never replaces the page)
+  const [previewFilter, setPreviewFilter] = useState(null); // { section, type, name }
   const [previewScope, setPreviewScope] = useState('month'); // 'month' | 'all'
 
   useEffect(() => {
@@ -76,7 +172,6 @@ export default function Reports({
     }
   }, [selectedMonth]);
 
-  // Clear in-page preview if user switches main report tab
   useEffect(() => {
     setPreviewFilter(null);
   }, [activeTab]);
@@ -110,7 +205,6 @@ export default function Reports({
     return list.sort((a, b) => parseFloat(b.total || b.amount || 0) - parseFloat(a.total || a.amount || 0));
   }, [reportsData?.category_breakdown, catSortBy, catSearch]);
 
-  // Top 3 largest expenses in selectedMonth from local ledger
   const topMonthExpenses = useMemo(() => {
     const all = getLocalTransactions();
     if (!Array.isArray(all) || !selectedMonth) return [];
@@ -125,7 +219,6 @@ export default function Reports({
       .slice(0, 3);
   }, [selectedMonth, reportsData]);
 
-  // In-page preview transactions (Category or Payment Channel)
   const previewTransactions = useMemo(() => {
     if (!previewFilter) return [];
     const all = getLocalTransactions();
@@ -191,7 +284,6 @@ export default function Reports({
     return date.toLocaleString('default', { month: 'short', year: 'numeric' });
   };
 
-  // Daily burn vs safe daily limit
   const [selY, selM] = (selectedMonth || currentCalendarMonth).split('-').map(Number);
   const daysInMonth = new Date(selY, selM, 0).getDate() || 30;
   const now = new Date();
@@ -202,7 +294,6 @@ export default function Reports({
   const budgetPct = budget > 0 ? Math.min(100, Math.round((total_spent / budget) * 100)) : 0;
   const savingsRate = total_income > 0 ? Math.round(((total_income - total_spent) / total_income) * 100) : null;
 
-  // Build continuous 6-month trend points for SVG area chart
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const trendMap = {};
   (monthly_trend || []).forEach((m) => {
@@ -223,176 +314,19 @@ export default function Reports({
   const donutSegments = buildDonutSegments(category_breakdown, total_spent);
   const channelSegments = buildDonutSegments(payment_breakdown, total_spent);
 
-  const openCategoryPreview = (cat) => {
-    const name = cat.name || cat.category || 'Other';
-    setPreviewScope(activeTab === 'yearly' ? 'all' : 'month');
-    setPreviewFilter({
-      type: 'category',
-      name,
-      color: cat.color || '#1D72B8',
-      icon: cat.icon || 'Tag'
-    });
+  const toggleInlinePreview = (section, type, name, defaultScope = 'month') => {
+    const isSame =
+      previewFilter &&
+      previewFilter.section === section &&
+      previewFilter.type === type &&
+      previewFilter.name === name;
+    if (isSame) {
+      setPreviewFilter(null);
+    } else {
+      setPreviewScope(defaultScope);
+      setPreviewFilter({ section, type, name });
+    }
   };
-
-  const openPaymentPreview = (pm, idx) => {
-    const name = pm.payment_mode || pm.mode || 'UPI';
-    setPreviewScope('month');
-    setPreviewFilter({
-      type: 'payment',
-      name,
-      color: PALETTE[idx % PALETTE.length],
-      icon: 'CreditCard'
-    });
-  };
-
-  // ========================================================
-  // IN-PAGE PREVIEW VIEW (Stays inside Reports page, never navigates away)
-  // ========================================================
-  if (previewFilter) {
-    const avgTx = previewTransactions.length > 0 ? previewTotal / previewTransactions.length : 0;
-    const sharePct =
-      previewScope === 'month' && total_spent > 0
-        ? Math.min(100, Math.round((previewTotal / total_spent) * 100))
-        : null;
-
-    return (
-      <div className="space-y-4 pb-8 animate-tab-content" data-testid="reports-inpage-preview">
-        {/* Top In-Page Back Bar */}
-        <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#111B2E] px-3 py-2.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setPreviewFilter(null)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-bold text-[#0B1220] dark:text-white cursor-pointer"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Reports</span>
-          </button>
-
-          <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-white/5">
-            <button
-              type="button"
-              onClick={() => setPreviewScope('month')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                previewScope === 'month'
-                  ? 'bg-white dark:bg-[#1D72B8] text-[#1D72B8] dark:text-white shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {formatMonthName(selectedMonth)}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewScope('all')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                previewScope === 'all'
-                  ? 'bg-white dark:bg-[#1D72B8] text-[#1D72B8] dark:text-white shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              All Time
-            </button>
-          </div>
-        </div>
-
-        {/* Summary Card for Selected Category / Channel */}
-        <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${previewFilter.color}18` }}
-              >
-                {previewFilter.type === 'payment' ? (
-                  <CreditCard size={20} style={{ color: previewFilter.color }} />
-                ) : (
-                  <CategoryIcon
-                    name={previewFilter.name}
-                    icon={previewFilter.icon}
-                    color={previewFilter.color}
-                    size={20}
-                  />
-                )}
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block">
-                  {previewFilter.type === 'payment' ? 'Payment Channel' : 'Category Preview'}
-                </span>
-                <h3 className="text-base font-extrabold text-[#0B1220] dark:text-white truncate">
-                  {previewFilter.name}
-                </h3>
-              </div>
-            </div>
-
-            <div className="text-right shrink-0">
-              <div className="text-xl font-black text-[#0B1220] dark:text-white tabular-nums">
-                {formatCurrency(previewTotal)}
-              </div>
-              <div className="text-[11px] font-semibold text-slate-400">
-                {previewTransactions.length} {previewTransactions.length === 1 ? 'entry' : 'entries'}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
-            <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.03] px-3 py-2">
-              <span className="text-[10px] text-slate-400 block">Average Entry</span>
-              <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums">
-                {formatCurrency(avgTx)}
-              </span>
-            </div>
-            <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.03] px-3 py-2">
-              <span className="text-[10px] text-slate-400 block">
-                {sharePct !== null ? 'Share of Month' : 'Scope'}
-              </span>
-              <span className="text-xs font-extrabold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
-                {sharePct !== null ? `${sharePct}% of spend` : 'All recorded'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* In-Page Transaction List */}
-        <div className="bg-white dark:bg-[#111B2E] rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-            <span className="text-xs font-extrabold text-[#0B1220] dark:text-white">
-              Transactions ({previewTransactions.length})
-            </span>
-            <span className="text-[10.5px] font-semibold text-slate-400">Newest first</span>
-          </div>
-
-          {previewTransactions.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">
-              No transactions found for {previewFilter.name} in{' '}
-              {previewScope === 'month' ? formatMonthName(selectedMonth) : 'your ledger'}.
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-white/5">
-              {previewTransactions.map((tx, idx) => (
-                <div
-                  key={tx.id || idx}
-                  className="px-4 py-3 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
-                      {tx.description || tx.merchant || tx.category || 'Expense'}
-                    </div>
-                    <div className="text-[10.5px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-                      <span>{tx.date}</span>
-                      <span>·</span>
-                      <span>{tx.payment_mode || 'UPI'}</span>
-                    </div>
-                  </div>
-                  <div className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
-                    {formatCurrency(parseFloat(tx.amount) || 0)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4 pb-8" data-testid="reports-page">
@@ -420,7 +354,7 @@ export default function Reports({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-[#1D72B8] text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -432,28 +366,28 @@ export default function Reports({
         </div>
       </div>
 
-      {/* Month Navigator Strip (when not in Annual tab) */}
+      {/* Month Navigator Strip (44px+ touch targets) */}
       {activeTab !== 'yearly' && (
-        <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#111B2E] px-2.5 py-2 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs">
+        <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#111B2E] px-2 py-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs">
           <button
             type="button"
             onClick={handlePrevMonth}
             disabled={!canGoPrev}
             aria-label="Previous month"
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer active:scale-95 transition-transform"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={18} />
           </button>
 
-          <div className="flex items-center gap-2 flex-1 justify-center max-w-[210px]">
-            <Calendar size={14} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
+          <div className="flex items-center gap-2 flex-1 justify-center max-w-[220px]">
+            <Calendar size={15} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
             <CustomDropdown
               value={selectedMonth}
               onChange={(val) => onSelectMonth(val)}
               options={availableMonths.map((m) => ({ value: m, label: formatMonthName(m) }))}
               ariaLabel="Select report month"
               className="w-full"
-              buttonClassName="rounded-xl py-1 text-xs font-extrabold justify-center border-0 bg-transparent"
+              buttonClassName="min-h-[40px] rounded-xl py-1 text-xs font-extrabold justify-center border-0 bg-transparent"
             />
           </div>
 
@@ -462,22 +396,21 @@ export default function Reports({
             onClick={handleNextMonth}
             disabled={!canGoNext}
             aria-label="Next month"
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer"
+            className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer active:scale-95 transition-transform"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={18} />
           </button>
         </div>
       )}
 
       {/* ========================================================
-          1. SUMMARY VIEW (SVG Spend Ring + Cashflow Strip + Area Pace + Top Expenses)
+          1. SUMMARY VIEW
          ======================================================== */}
       {activeTab === 'overview' && (
         <div className="space-y-4 animate-tab-content">
-          {/* Editorial Financial Pulse Card (Clean Light/Dark Surface + SVG Donut Ring) */}
+          {/* Financial Pulse Card */}
           <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-4">
             <div className="flex items-center gap-4">
-              {/* SVG Spend Ring */}
               <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                   <circle
@@ -505,7 +438,7 @@ export default function Reports({
                   ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     {budget > 0 ? 'Budget' : 'Entries'}
                   </span>
                   <span className="text-sm font-black text-[#0B1220] dark:text-white tabular-nums">
@@ -514,10 +447,9 @@ export default function Reports({
                 </div>
               </div>
 
-              {/* Right Metrics */}
               <div className="flex-1 min-w-0 space-y-2">
                 <div>
-                  <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#1D72B8] dark:text-[#60A5FA]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D72B8] dark:text-[#60A5FA]">
                     {formatMonthName(selectedMonth)} Spend
                   </span>
                   <div className="text-2xl sm:text-3xl font-black text-[#0B1220] dark:text-white tracking-tight tabular-nums truncate">
@@ -526,22 +458,21 @@ export default function Reports({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
+                  <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
                     {tx_count} {tx_count === 1 ? 'entry' : 'entries'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[10.5px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
+                  <span className="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
                     {formatCurrency(dailyAverage)}/day
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Budget Progress & Safe Daily Allowance */}
             {budget > 0 && (
               <div className="p-3 rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] space-y-2">
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-500 dark:text-slate-400">
-                    Monthly Limit ({formatCurrency(budget)})
+                    Limit ({formatCurrency(budget)})
                   </span>
                   <span className={`font-extrabold tabular-nums ${remaining_budget < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {remaining_budget < 0
@@ -558,8 +489,8 @@ export default function Reports({
                   />
                 </div>
                 {remaining_budget > 0 && selectedMonth === currentCalendarMonth && (
-                  <div className="text-[10.5px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                    <span>Safe daily pace for remaining {daysRemaining}d</span>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                    <span>Safe daily pace ({daysRemaining}d left)</span>
                     <strong className="text-[#0B1220] dark:text-white tabular-nums">
                       {formatCurrency(safeDailyLimit)}/day
                     </strong>
@@ -568,63 +499,62 @@ export default function Reports({
               </div>
             )}
 
-            {/* 3-Column Cashflow Pill Strip */}
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 px-2.5 py-2">
-                <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                  <TrendingUp size={11} /> Income
+              <div className="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/30 px-2.5 py-2.5">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                  <TrendingUp size={12} /> Income
                 </span>
-                <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-200 tabular-nums block mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-200 tabular-nums block mt-0.5 truncate">
                   {formatCurrency(total_income)}
                 </span>
               </div>
-              <div className="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/50 dark:border-rose-800/30 px-2.5 py-2">
-                <span className="text-[9.5px] font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1">
-                  <TrendingDown size={11} /> Spent
+              <div className="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/50 dark:border-rose-800/30 px-2.5 py-2.5">
+                <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                  <TrendingDown size={12} /> Spent
                 </span>
-                <span className="text-xs font-extrabold text-rose-800 dark:text-rose-200 tabular-nums block mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-extrabold text-rose-800 dark:text-rose-200 tabular-nums block mt-0.5 truncate">
                   {formatCurrency(total_spent)}
                 </span>
               </div>
-              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-800/30 px-2.5 py-2">
-                <span className="text-[9.5px] font-bold text-[#1D72B8] dark:text-[#93C5FD] flex items-center gap-1">
-                  <Wallet size={11} /> Saved
+              <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/50 dark:border-blue-800/30 px-2.5 py-2.5">
+                <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#93C5FD] flex items-center gap-1">
+                  <Wallet size={12} /> Saved
                 </span>
-                <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums block mt-0.5 truncate">
+                <span className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums block mt-0.5 truncate">
                   {savingsRate !== null ? `${savingsRate}%` : '—'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* 6-Month Spending Trajectory (SVG Smooth Polyline + Interactive Month Dots) */}
+          {/* 6-Month Trajectory (44px+ tappable columns + SVG sparkline) */}
           <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white">
                   6-Month Trajectory
                 </h3>
-                <p className="text-[10.5px] text-slate-400">Tap any month point to inspect</p>
+                <p className="text-[11px] text-slate-400">Tap any month to switch</p>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-[10.5px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
+              <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
                 Peak {formatCurrency(maxPace)}
               </span>
             </div>
 
             {(() => {
               const pts = sixMonthsPace.map((m, idx) => {
-                const x = 14 + idx * 54.4; // 6 points across 300px viewBox
-                const y = 70 - (m.total / maxPace) * 52;
+                const x = 14 + idx * 54.4;
+                const y = 64 - (m.total / maxPace) * 46;
                 return { ...m, x, y };
               });
               const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-              const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} 78 L ${pts[0].x.toFixed(1)} 78 Z`;
+              const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} 72 L ${pts[0].x.toFixed(1)} 72 Z`;
               return (
                 <div className="space-y-1.5">
-                  <svg viewBox="0 0 300 84" className="w-full h-24 overflow-visible">
+                  <svg viewBox="0 0 300 76" className="w-full h-20 overflow-visible">
                     <defs>
                       <linearGradient id="pnPulseGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1D72B8" stopOpacity="0.28" />
+                        <stop offset="0%" stopColor="#1D72B8" stopOpacity="0.25" />
                         <stop offset="100%" stopColor="#1D72B8" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
@@ -637,25 +567,17 @@ export default function Reports({
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
-                    {pts.map((p) => {
-                      const clickable = availableMonths.includes(p.month_key);
-                      return (
-                        <g
-                          key={p.month_key}
-                          onClick={() => clickable && onSelectMonth(p.month_key)}
-                          className={clickable ? 'cursor-pointer' : 'opacity-60'}
-                        >
-                          <circle
-                            cx={p.x}
-                            cy={p.y}
-                            r={p.is_current ? 5.5 : 3.5}
-                            fill={p.is_current ? '#1D72B8' : '#FFFFFF'}
-                            stroke="#1D72B8"
-                            strokeWidth="2.5"
-                          />
-                        </g>
-                      );
-                    })}
+                    {pts.map((p) => (
+                      <circle
+                        key={p.month_key}
+                        cx={p.x}
+                        cy={p.y}
+                        r={p.is_current ? 5.5 : 3.5}
+                        fill={p.is_current ? '#1D72B8' : '#FFFFFF'}
+                        stroke="#1D72B8"
+                        strokeWidth="2.5"
+                      />
+                    ))}
                   </svg>
                   <div className="grid grid-cols-6 gap-1">
                     {pts.map((p) => {
@@ -666,14 +588,14 @@ export default function Reports({
                           type="button"
                           disabled={!clickable}
                           onClick={() => clickable && onSelectMonth(p.month_key)}
-                          className={`text-center py-1 rounded-xl transition-colors ${
+                          className={`min-h-[44px] text-center px-0.5 py-1.5 rounded-xl transition-colors ${
                             p.is_current
-                              ? 'bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]'
-                              : 'text-slate-400 hover:text-slate-600'
+                              ? 'bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA]'
+                              : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5'
                           } ${clickable ? 'cursor-pointer' : 'cursor-default opacity-60'}`}
                         >
-                          <span className="text-[10px] font-extrabold block">{p.label}</span>
-                          <span className="text-[9px] tabular-nums block truncate">
+                          <span className="text-[11px] font-extrabold block">{p.label}</span>
+                          <span className="text-[10px] tabular-nums block truncate">
                             {p.total > 0 ? formatCurrency(p.total) : '—'}
                           </span>
                         </button>
@@ -685,7 +607,7 @@ export default function Reports({
             })()}
           </div>
 
-          {/* Top Categories (Tappable In-Page Preview) */}
+          {/* Top Categories with Inline Expandable Preview */}
           <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white">
@@ -695,7 +617,7 @@ export default function Reports({
                 <button
                   type="button"
                   onClick={() => setActiveTab('category')}
-                  className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] cursor-pointer"
+                  className="min-h-[36px] px-2 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] cursor-pointer"
                 >
                   See all ({category_breakdown.length})
                 </button>
@@ -713,41 +635,71 @@ export default function Reports({
                   const catTotal = parseFloat(cat.total || cat.amount || 0);
                   const pct = Math.min(100, parseFloat(cat.percentage) || 0);
                   const color = cat.color || PALETTE[idx % PALETTE.length];
+                  const isExpanded =
+                    previewFilter?.section === 'overview' &&
+                    previewFilter?.type === 'category' &&
+                    previewFilter?.name === catName;
+
                   return (
-                    <button
+                    <div
                       key={catName + idx}
-                      type="button"
-                      onClick={() => openCategoryPreview(cat)}
-                      className="w-full text-left p-2.5 rounded-2xl bg-[#F4F7FB]/80 dark:bg-white/[0.03] hover:bg-blue-50/50 dark:hover:bg-white/[0.06] transition-colors cursor-pointer space-y-1.5"
+                      className={`p-3 rounded-2xl border transition-colors ${
+                        isExpanded
+                          ? 'bg-white dark:bg-[#0D1628] border-[#1D72B8]/40 shadow-xs'
+                          : 'bg-[#F4F7FB]/80 dark:bg-white/[0.03] border-transparent'
+                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: `${color}20` }}
-                          >
-                            <CategoryIcon name={catName} icon={cat.icon} color={color} size={14} />
+                      <button
+                        type="button"
+                        onClick={() => toggleInlinePreview('overview', 'category', catName, 'month')}
+                        className="w-full min-h-[44px] text-left space-y-2 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                              style={{ backgroundColor: `${color}20` }}
+                            >
+                              <CategoryIcon name={catName} icon={cat.icon} color={color} size={15} />
+                            </div>
+                            <span className="text-xs sm:text-sm font-bold text-[#0B1220] dark:text-white truncate">
+                              {catName}
+                            </span>
                           </div>
-                          <span className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
-                            {catName}
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
+                              {formatCurrency(catTotal)}
+                            </span>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-white/10 text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
+                              {cat.percentage}%
+                            </span>
+                            <ChevronDown
+                              size={15}
+                              className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-[#1D72B8]' : ''}`}
+                            />
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums">
-                            {formatCurrency(catTotal)}
-                          </span>
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white dark:bg-white/10 text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
-                            {cat.percentage}%
-                          </span>
+                        <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${Math.max(4, pct)}%`, backgroundColor: color }}
+                          />
                         </div>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${Math.max(4, pct)}%`, backgroundColor: color }}
+                      </button>
+
+                      {isExpanded && (
+                        <InlinePreviewPanel
+                          filter={previewFilter}
+                          scope={previewScope}
+                          onScopeChange={setPreviewScope}
+                          monthLabel={formatMonthName(selectedMonth)}
+                          transactions={previewTransactions}
+                          total={previewTotal}
+                          monthTotalSpent={total_spent}
+                          formatCurrency={formatCurrency}
                         />
-                      </div>
-                    </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -762,7 +714,7 @@ export default function Reports({
                   <Receipt size={15} className="text-[#1D72B8]" />
                   <span>Largest Expenses</span>
                 </h3>
-                <span className="text-[10.5px] font-semibold text-slate-400">
+                <span className="text-[11px] font-semibold text-slate-400">
                   Top {topMonthExpenses.length}
                 </span>
               </div>
@@ -773,7 +725,7 @@ export default function Reports({
                       <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
                         {tx.description || tx.merchant || tx.category || 'Expense'}
                       </div>
-                      <div className="text-[10.5px] text-slate-400">
+                      <div className="text-[11px] text-slate-400">
                         {tx.category} · {tx.date}
                       </div>
                     </div>
@@ -789,27 +741,27 @@ export default function Reports({
       )}
 
       {/* ========================================================
-          2. CATEGORIES VIEW (Search + Sort + 2-Col Bento Grid + In-Page Preview)
+          2. CATEGORIES VIEW (In-Place Accordion Preview inside each Card)
          ======================================================== */}
       {activeTab === 'category' && (
         <div className="space-y-3 animate-tab-content">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={catSearch}
                 onChange={(e) => setCatSearch(e.target.value)}
                 placeholder="Filter categories..."
-                className="w-full pl-8 pr-3 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs text-[#0B1220] dark:text-white focus:outline-none focus:border-[#1D72B8]"
+                className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs text-[#0B1220] dark:text-white focus:outline-none focus:border-[#1D72B8]"
               />
             </div>
             <button
               type="button"
               onClick={() => setCatSortBy((s) => (s === 'amount' ? 'count' : 'amount'))}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] cursor-pointer shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] cursor-pointer shrink-0"
             >
-              <ArrowDownUp size={13} />
+              <ArrowDownUp size={14} />
               <span>{catSortBy === 'amount' ? 'Amount' : 'Count'}</span>
             </button>
           </div>
@@ -819,43 +771,65 @@ export default function Reports({
               No matching categories for {formatMonthName(selectedMonth)}.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="space-y-2.5">
               {sortedCategories.map((cat, idx) => {
                 const catName = cat.name || cat.category || 'Other';
                 const catTotal = parseFloat(cat.total || cat.amount || 0);
                 const txs = cat.count || cat.tx_count || 0;
                 const color = cat.color || PALETTE[idx % PALETTE.length];
+                const isExpanded =
+                  previewFilter?.section === 'category' &&
+                  previewFilter?.type === 'category' &&
+                  previewFilter?.name === catName;
+
                 return (
-                  <button
+                  <div
                     key={catName + idx}
-                    type="button"
-                    onClick={() => openCategoryPreview(cat)}
-                    className="w-full text-left bg-white dark:bg-[#111B2E] p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8]/50 shadow-xs space-y-2.5 transition-all cursor-pointer"
+                    className={`bg-white dark:bg-[#111B2E] p-3.5 rounded-2xl border shadow-xs transition-all ${
+                      isExpanded
+                        ? 'border-[#1D72B8]/50 ring-2 ring-[#1D72B8]/10'
+                        : 'border-slate-200/80 dark:border-white/10'
+                    }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: `${color}18` }}
-                        >
-                          <CategoryIcon name={catName} icon={cat.icon} color={color} size={17} />
+                    <button
+                      type="button"
+                      onClick={() => toggleInlinePreview('category', 'category', catName, 'month')}
+                      className="w-full min-h-[44px] text-left space-y-2.5 cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: `${color}18` }}
+                          >
+                            <CategoryIcon name={catName} icon={cat.icon} color={color} size={17} />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-sm font-extrabold text-[#0B1220] dark:text-white block truncate">
+                              {catName}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              {txs} {txs === 1 ? 'entry' : 'entries'}
+                            </span>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <span className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white block truncate">
-                            {catName}
-                          </span>
-                          <span className="text-[10.5px] text-slate-400">
-                            {txs} {txs === 1 ? 'entry' : 'entries'} · Tap to preview
-                          </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-right">
+                            <span className="text-sm font-black text-[#0B1220] dark:text-white tabular-nums block">
+                              {formatCurrency(catTotal)}
+                            </span>
+                            <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA]">
+                              {cat.percentage}%
+                            </span>
+                          </div>
+                          <ChevronDown
+                            size={16}
+                            className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-[#1D72B8]' : ''}`}
+                          />
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[10.5px] font-extrabold text-[#1D72B8] dark:text-[#60A5FA] shrink-0">
-                        {cat.percentage}%
-                      </span>
-                    </div>
 
-                    <div className="flex items-end justify-between gap-2">
-                      <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden mb-1">
+                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
@@ -864,11 +838,21 @@ export default function Reports({
                           }}
                         />
                       </div>
-                      <span className="text-sm font-black text-[#0B1220] dark:text-white tabular-nums shrink-0">
-                        {formatCurrency(catTotal)}
-                      </span>
-                    </div>
-                  </button>
+                    </button>
+
+                    {isExpanded && (
+                      <InlinePreviewPanel
+                        filter={previewFilter}
+                        scope={previewScope}
+                        onScopeChange={setPreviewScope}
+                        monthLabel={formatMonthName(selectedMonth)}
+                        transactions={previewTransactions}
+                        total={previewTotal}
+                        monthTotalSpent={total_spent}
+                        formatCurrency={formatCurrency}
+                      />
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -877,7 +861,7 @@ export default function Reports({
       )}
 
       {/* ========================================================
-          3. PAYMENT CHANNELS VIEW (SVG Donut + Interactive Cards)
+          3. PAYMENT CHANNELS VIEW (In-Place Accordion Preview)
          ======================================================== */}
       {activeTab === 'payment' && (
         <div className="space-y-4 animate-tab-content">
@@ -916,7 +900,7 @@ export default function Reports({
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <CreditCard size={15} className="text-[#1D72B8]" />
-                    <span className="text-[10px] font-extrabold text-[#0B1220] dark:text-white mt-0.5">
+                    <span className="text-[11px] font-extrabold text-[#0B1220] dark:text-white mt-0.5">
                       {payment_breakdown.length} modes
                     </span>
                   </div>
@@ -928,10 +912,10 @@ export default function Reports({
                   </h3>
                   <div className="space-y-1">
                     {payment_breakdown.slice(0, 4).map((pm, idx) => (
-                      <div key={(pm.payment_mode || pm.mode) + idx} className="flex items-center justify-between text-[11px]">
+                      <div key={(pm.payment_mode || pm.mode) + idx} className="flex items-center justify-between text-xs">
                         <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 truncate">
                           <span
-                            className="w-2 h-2 rounded-full shrink-0"
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: PALETTE[idx % PALETTE.length] }}
                           />
                           <span className="truncate">{pm.payment_mode || pm.mode}</span>
@@ -945,37 +929,70 @@ export default function Reports({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2.5">
                 {payment_breakdown.map((pm, idx) => {
                   const pmMode = pm.payment_mode || pm.mode || 'UPI';
                   const pmTotal = parseFloat(pm.total || pm.amount || 0);
                   const txs = pm.count || pm.tx_count || 0;
                   const avgTicket = txs > 0 ? pmTotal / txs : 0;
                   const color = PALETTE[idx % PALETTE.length];
+                  const isExpanded =
+                    previewFilter?.section === 'payment' &&
+                    previewFilter?.type === 'payment' &&
+                    previewFilter?.name === pmMode;
+
                   return (
-                    <button
+                    <div
                       key={pmMode + idx}
-                      type="button"
-                      onClick={() => openPaymentPreview(pm, idx)}
-                      className="w-full text-left bg-white dark:bg-[#111B2E] p-4 rounded-2xl border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8]/50 shadow-xs space-y-2 transition-all cursor-pointer"
+                      className={`bg-white dark:bg-[#111B2E] p-4 rounded-2xl border shadow-xs transition-all ${
+                        isExpanded
+                          ? 'border-[#1D72B8]/50 ring-2 ring-[#1D72B8]/10'
+                          : 'border-slate-200/80 dark:border-white/10'
+                      }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-                          <span className="text-xs font-extrabold text-[#0B1220] dark:text-white">{pmMode}</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleInlinePreview('payment', 'payment', pmMode, 'month')}
+                        className="w-full min-h-[44px] text-left space-y-2 cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
+                            <span className="text-sm font-extrabold text-[#0B1220] dark:text-white">{pmMode}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[#1D72B8] dark:text-[#60A5FA]">
+                              {pm.percentage}%
+                            </span>
+                            <ChevronDown
+                              size={16}
+                              className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-[#1D72B8]' : ''}`}
+                            />
+                          </div>
                         </div>
-                        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[#1D72B8] dark:text-[#60A5FA]">
-                          {pm.percentage}%
-                        </span>
-                      </div>
-                      <div className="text-xl font-black text-[#0B1220] dark:text-white tabular-nums">
-                        {formatCurrency(pmTotal)}
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
-                        <span>{txs} {txs === 1 ? 'txn' : 'txns'} · Tap to preview</span>
-                        <span className="tabular-nums">Avg {formatCurrency(avgTicket)}</span>
-                      </div>
-                    </button>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-xl font-black text-[#0B1220] dark:text-white tabular-nums">
+                            {formatCurrency(pmTotal)}
+                          </span>
+                          <span className="text-[11px] text-slate-400 tabular-nums">
+                            {txs} {txs === 1 ? 'txn' : 'txns'} · Avg {formatCurrency(avgTicket)}
+                          </span>
+                        </div>
+                      </button>
+
+                      {isExpanded && (
+                        <InlinePreviewPanel
+                          filter={previewFilter}
+                          scope={previewScope}
+                          onScopeChange={setPreviewScope}
+                          monthLabel={formatMonthName(selectedMonth)}
+                          transactions={previewTransactions}
+                          total={previewTotal}
+                          monthTotalSpent={total_spent}
+                          formatCurrency={formatCurrency}
+                        />
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -985,13 +1002,13 @@ export default function Reports({
       )}
 
       {/* ========================================================
-          4. ANNUAL VIEW (Clean Pulse Card + 12-Month Grid + In-Page Category Preview)
+          4. ANNUAL VIEW
          ======================================================== */}
       {activeTab === 'yearly' && (
         <div className="space-y-4 animate-tab-content">
           <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#111B2E] px-3.5 py-2.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs">
             <span className="text-xs font-bold text-[#0B1220] dark:text-white flex items-center gap-1.5">
-              <Layers size={14} className="text-[#1D72B8]" />
+              <Layers size={15} className="text-[#1D72B8]" />
               <span>Accounting Year</span>
             </span>
             <div className="flex items-center gap-1.5">
@@ -1000,7 +1017,7 @@ export default function Reports({
                   key={y}
                   type="button"
                   onClick={() => setSelectedYear(y)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     selectedYear === y
                       ? 'bg-[#1D72B8] text-white shadow-xs'
                       : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'
@@ -1015,7 +1032,7 @@ export default function Reports({
           <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#1D72B8] dark:text-[#60A5FA]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#1D72B8] dark:text-[#60A5FA]">
                   {selectedYear} Annual Spend
                 </span>
                 <div className="text-3xl font-black text-[#0B1220] dark:text-white tabular-nums mt-0.5">
@@ -1026,14 +1043,14 @@ export default function Reports({
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
-              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] px-3 py-2">
-                <span className="text-[10px] text-slate-400 block">Monthly Average</span>
+              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] px-3 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Monthly Average</span>
                 <span className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums">
                   {loadingYearly ? '...' : formatCurrency(yearlyData?.monthly_average || 0)}
                 </span>
               </div>
-              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] px-3 py-2">
-                <span className="text-[10px] text-slate-400 block">Peak Month</span>
+              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] px-3 py-2.5">
+                <span className="text-[11px] text-slate-400 block">Peak Month</span>
                 <span className="text-xs sm:text-sm font-extrabold text-[#1D72B8] dark:text-[#60A5FA]">
                   {yearlyData?.highest_month?.label || '—'}
                 </span>
@@ -1041,7 +1058,6 @@ export default function Reports({
             </div>
           </div>
 
-          {/* 12-Month Grid Cards */}
           <div className="bg-white dark:bg-[#111B2E] rounded-3xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
             <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white">
               Month-by-Month ({selectedYear})
@@ -1053,17 +1069,17 @@ export default function Reports({
                   className="p-2.5 rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.03] border border-slate-200/50 dark:border-white/5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-extrabold text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
                       {m.label}
                     </span>
-                    <span className="text-[9.5px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
+                    <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
                       {m.height_percent ? `${Math.round(m.height_percent)}%` : ''}
                     </span>
                   </div>
                   <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums truncate">
                     {m.total > 0 ? formatCurrency(m.total) : '—'}
                   </div>
-                  <div className="w-full h-1 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#1D72B8]"
                       style={{ width: `${Math.max(m.total > 0 ? 8 : 0, m.height_percent || 0)}%` }}
@@ -1079,37 +1095,64 @@ export default function Reports({
               <h3 className="text-sm font-extrabold text-[#0B1220] dark:text-white">
                 Annual Categories ({selectedYear})
               </h3>
-              <span className="text-[10.5px] text-slate-400">Tap to preview</span>
+              <span className="text-[11px] text-slate-400">Tap to expand</span>
             </div>
             <div className="divide-y divide-slate-100 dark:divide-white/5">
-              {(yearlyData?.category_breakdown || []).map((cat, idx) => (
-                <button
-                  key={cat.category + idx}
-                  type="button"
-                  onClick={() => openCategoryPreview({ ...cat, name: cat.category })}
-                  className="w-full py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${cat.color || '#1D72B8'}18` }}
+              {(yearlyData?.category_breakdown || []).map((cat, idx) => {
+                const isExpanded =
+                  previewFilter?.section === 'yearly' &&
+                  previewFilter?.type === 'category' &&
+                  previewFilter?.name === cat.category;
+
+                return (
+                  <div key={cat.category + idx} className="py-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleInlinePreview('yearly', 'category', cat.category, 'all')}
+                      className="w-full min-h-[44px] py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer"
                     >
-                      <CategoryIcon name={cat.category} icon={cat.icon} color={cat.color} size={15} />
-                    </div>
-                    <span className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
-                      {cat.category}
-                    </span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: `${cat.color || '#1D72B8'}18` }}
+                        >
+                          <CategoryIcon name={cat.category} icon={cat.icon} color={cat.color} size={15} />
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-[#0B1220] dark:text-white truncate">
+                          {cat.category}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-right">
+                          <span className="text-xs sm:text-sm font-extrabold text-[#0B1220] dark:text-white tabular-nums block">
+                            {formatCurrency(cat.total)}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA]">
+                            {cat.percentage}%
+                          </span>
+                        </div>
+                        <ChevronDown
+                          size={15}
+                          className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180 text-[#1D72B8]' : ''}`}
+                        />
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <InlinePreviewPanel
+                        filter={previewFilter}
+                        scope={previewScope}
+                        onScopeChange={setPreviewScope}
+                        monthLabel={formatMonthName(selectedMonth)}
+                        transactions={previewTransactions}
+                        total={previewTotal}
+                        monthTotalSpent={total_spent}
+                        formatCurrency={formatCurrency}
+                      />
+                    )}
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums block">
-                      {formatCurrency(cat.total)}
-                    </span>
-                    <span className="text-[10.5px] font-bold text-[#1D72B8] dark:text-[#60A5FA]">
-                      {cat.percentage}%
-                    </span>
-                  </div>
-                </button>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

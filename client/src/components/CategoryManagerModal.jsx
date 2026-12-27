@@ -380,7 +380,7 @@ export default function CategoryManagerModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in select-none" style={{ touchAction: 'none' }}>
+    <div className="fixed inset-0 z-[10040] flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in select-none" style={{ touchAction: 'none' }}>
       <div className="fixed inset-0 hidden sm:block" onClick={onClose} />
 
       <div
@@ -394,31 +394,19 @@ export default function CategoryManagerModal({
         <div className="flex items-center justify-between px-4 pt-safe pt-3 pb-2.5 bg-white/95 dark:bg-[#0B1220]/95 sm:bg-transparent border-b border-slate-200/60 dark:border-white/10 sm:border-b-0 flex-shrink-0">
           <button
             type="button"
-            onClick={() => {
-              if (previewCategory) setPreviewCategory(null);
-              else onClose();
-            }}
-            aria-label={previewCategory ? 'Back to categories' : 'Close categories'}
+            onClick={onClose}
+            aria-label="Close categories"
             className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 sm:bg-white/90 sm:hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} strokeWidth={2} className={previewCategory ? '' : 'sm:hidden'} />
-            {!previewCategory && <X size={16} strokeWidth={2} className="hidden sm:block" />}
+            <ArrowLeft size={16} strokeWidth={2} className="sm:hidden" />
+            <X size={16} strokeWidth={2} className="hidden sm:block" />
           </button>
 
           <h2 className="text-sm font-bold text-[#0B1220] dark:text-white tracking-tight truncate px-2">
-            {previewCategory ? previewCategory.name : 'Categories'}
+            Categories
           </h2>
 
-          {previewCategory ? (
-            <button
-              type="button"
-              onClick={() => handleOpenEdit(previewCategory)}
-              className="h-9 px-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 text-xs font-bold text-[#1D72B8] dark:text-[#60A5FA] flex items-center gap-1 cursor-pointer"
-            >
-              <Edit2 size={13} />
-              <span>Edit</span>
-            </button>
-          ) : !isAdding && activeTab === 'active' ? (
+          {!isAdding && activeTab === 'active' ? (
             <button
               type="button"
               onClick={() => setIsAdding(true)}
@@ -509,87 +497,6 @@ export default function CategoryManagerModal({
 
         {/* Scrollable Category Content Area */}
         <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-4">
-          {previewCategory ? (
-            <div className="space-y-3 pt-2 animate-fade-in" data-testid="category-inline-preview">
-              {/* Summary Card */}
-              <div className="dark-matte-card rounded-2xl p-4 text-white space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${previewCategory.color || '#1D72B8'}30` }}
-                    >
-                      <CategoryIcon icon={previewCategory.icon || 'Tag'} size={17} color="#FFFFFF" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-300 truncate">
-                        {previewScope === 'month' ? 'This Month' : 'All Time'}
-                      </div>
-                      <div className="text-xl font-black tabular-nums">
-                        ₹{Math.round(previewTotal).toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold text-slate-200 shrink-0">
-                    {previewTransactions.length} {previewTransactions.length === 1 ? 'entry' : 'entries'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/10">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewScope('month')}
-                    className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                      previewScope === 'month' ? 'bg-white text-[#0B1220]' : 'text-slate-200'
-                    }`}
-                  >
-                    This Month
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewScope('all')}
-                    className={`py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                      previewScope === 'all' ? 'bg-white text-[#0B1220]' : 'text-slate-200'
-                    }`}
-                  >
-                    All Time
-                  </button>
-                </div>
-              </div>
-
-              {/* In-Place Transactions List */}
-              {previewTransactions.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 text-center space-y-1">
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    No entries in {previewCategory.name}
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    {previewScope === 'month' ? 'Try switching to All Time above.' : 'Transactions logged under this category will appear here.'}
-                  </p>
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                  {previewTransactions.map((tx) => (
-                    <div key={tx.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
-                          {tx.description || previewCategory.name}
-                        </div>
-                        <div className="text-[10.5px] text-slate-400 truncate">
-                          {tx.date} · {tx.payment_mode || 'UPI'}
-                        </div>
-                      </div>
-                      <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
-                        {tx.type === 'income' || tx.is_refund ? '+' : ''}₹{Math.abs(parseFloat(tx.amount) || 0).toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-          <>
-
           {/* Duplicate Categories Auto-Merge Banner */}
           {duplicateExtraCount > 0 && (
             <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 flex items-center justify-between gap-3">
@@ -721,48 +628,109 @@ export default function CategoryManagerModal({
                     Custom ({filterList(customCategories).length})
                   </span>
                   <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                    {filterList(customCategories).map((cat) => (
-                      <div
-                        key={cat.id || cat.name}
-                        className="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setPreviewCategory(cat)}
-                          className="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer group"
-                          title={`Preview ${cat.name} transactions`}
-                        >
-                          <div
-                            className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                            style={{ backgroundColor: `${cat.color || '#1D72B8'}15` }}
-                          >
-                            <CategoryIcon icon={cat.icon || 'Tag'} size={15} color={cat.color || '#1D72B8'} />
-                          </div>
-                          <span className="text-xs font-semibold text-[#0B1220] dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#60A5FA] truncate">
-                            {cat.name}
-                          </span>
-                        </button>
+                    {filterList(customCategories).map((cat) => {
+                      const isExpanded = previewCategory?.name === cat.name;
+                      return (
+                        <div key={cat.id || cat.name} className="transition-colors">
+                          <div className="px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewCategory(isExpanded ? null : cat)}
+                              className="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+                              title={`Preview ${cat.name} transactions`}
+                            >
+                              <div
+                                className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                                style={{ backgroundColor: `${cat.color || '#1D72B8'}15` }}
+                              >
+                                <CategoryIcon icon={cat.icon || 'Tag'} size={15} color={cat.color || '#1D72B8'} />
+                              </div>
+                              <span className="text-xs font-semibold text-[#0B1220] dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#60A5FA] truncate">
+                                {cat.name}
+                              </span>
+                            </button>
 
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(cat)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#1D72B8] hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                            title="Edit Category"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenRemove(cat)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                            title="Remove Category"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEdit(cat)}
+                                className="p-2 rounded-lg text-slate-400 hover:text-[#1D72B8] hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                                title="Edit Category"
+                              >
+                                <Edit2 size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenRemove(cat)}
+                                className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                                title="Remove Category"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+
+                          {isExpanded && (
+                            <div className="px-3.5 pb-3 pt-1 border-t border-slate-100 dark:border-white/5 bg-[#F4F7FB]/70 dark:bg-white/[0.02] space-y-2.5 animate-fade-in" data-testid="category-inline-preview">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-200/70 dark:bg-white/10">
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewScope('month')}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                      previewScope === 'month' ? 'bg-white dark:bg-[#1D72B8] text-[#0B1220] dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
+                                    }`}
+                                  >
+                                    This Month
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewScope('all')}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                      previewScope === 'all' ? 'bg-white dark:bg-[#1D72B8] text-[#0B1220] dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
+                                    }`}
+                                  >
+                                    All Time
+                                  </button>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums">
+                                    ₹{Math.round(previewTotal).toLocaleString('en-IN')}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400">
+                                    {previewTransactions.length} {previewTransactions.length === 1 ? 'entry' : 'entries'}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {previewTransactions.length === 0 ? (
+                                <p className="text-[11px] text-slate-400 text-center py-2">
+                                  No entries in {cat.name} ({previewScope === 'month' ? 'this month' : 'all time'}).
+                                </p>
+                              ) : (
+                                <div className="rounded-xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 max-h-52 overflow-y-auto">
+                                  {previewTransactions.map((tx) => (
+                                    <div key={tx.id} className="px-3 py-2 flex items-center justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
+                                          {tx.description || cat.name}
+                                        </div>
+                                        <div className="text-[11px] text-slate-400 truncate">
+                                          {tx.date} · {tx.payment_mode || 'UPI'}
+                                        </div>
+                                      </div>
+                                      <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                                        {tx.type === 'income' || tx.is_refund ? '+' : ''}₹{Math.abs(parseFloat(tx.amount) || 0).toLocaleString('en-IN')}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -773,43 +741,109 @@ export default function CategoryManagerModal({
                   Standard ({filterList(standardCategories).length})
                 </span>
                 <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
-                  {filterList(standardCategories).map((cat) => (
-                    <div
-                      key={cat.id || cat.name}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                          style={{ backgroundColor: `${cat.color || '#1D72B8'}15` }}
-                        >
-                          <CategoryIcon icon={cat.icon || 'Tag'} size={15} color={cat.color || '#1D72B8'} />
-                        </div>
-                        <span className="text-xs font-semibold text-[#0B1220] dark:text-white truncate">
-                          {cat.name}
-                        </span>
-                      </div>
+                  {filterList(standardCategories).map((cat) => {
+                    const isExpanded = previewCategory?.name === cat.name;
+                    return (
+                      <div key={cat.id || cat.name} className="transition-colors">
+                        <div className="px-3.5 py-2.5 min-h-[52px] flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewCategory(isExpanded ? null : cat)}
+                            className="flex-1 flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+                            title={`Preview ${cat.name} transactions`}
+                          >
+                            <div
+                              className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                              style={{ backgroundColor: `${cat.color || '#1D72B8'}15` }}
+                            >
+                              <CategoryIcon icon={cat.icon || 'Tag'} size={15} color={cat.color || '#1D72B8'} />
+                            </div>
+                            <span className="text-xs font-semibold text-[#0B1220] dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#60A5FA] truncate">
+                              {cat.name}
+                            </span>
+                          </button>
 
-                      <div className="flex items-center gap-1 flex-shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEdit(cat)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#1D72B8] hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                          title="Edit Category"
-                        >
-                          <Edit2 size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenRemove(cat)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                          title="Remove Category"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEdit(cat)}
+                              className="p-2 rounded-lg text-slate-400 hover:text-[#1D72B8] hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                              title="Edit Category"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenRemove(cat)}
+                              className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                              title="Remove Category"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {isExpanded && (
+                          <div className="px-3.5 pb-3 pt-1 border-t border-slate-100 dark:border-white/5 bg-[#F4F7FB]/70 dark:bg-white/[0.02] space-y-2.5 animate-fade-in" data-testid="category-inline-preview">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1 p-0.5 rounded-xl bg-slate-200/70 dark:bg-white/10">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewScope('month')}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                    previewScope === 'month' ? 'bg-white dark:bg-[#1D72B8] text-[#0B1220] dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
+                                  }`}
+                                >
+                                  This Month
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewScope('all')}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                                    previewScope === 'all' ? 'bg-white dark:bg-[#1D72B8] text-[#0B1220] dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-300'
+                                  }`}
+                                >
+                                  All Time
+                                </button>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums">
+                                  ₹{Math.round(previewTotal).toLocaleString('en-IN')}
+                                </div>
+                                <div className="text-[11px] text-slate-400">
+                                  {previewTransactions.length} {previewTransactions.length === 1 ? 'entry' : 'entries'}
+                                </div>
+                              </div>
+                            </div>
+
+                            {previewTransactions.length === 0 ? (
+                              <p className="text-[11px] text-slate-400 text-center py-2">
+                                No entries in {cat.name} ({previewScope === 'month' ? 'this month' : 'all time'}).
+                              </p>
+                            ) : (
+                              <div className="rounded-xl bg-white dark:bg-[#111B2E] border border-slate-200/70 dark:border-white/10 divide-y divide-slate-100 dark:divide-white/5 max-h-52 overflow-y-auto">
+                                {previewTransactions.map((tx) => (
+                                  <div key={tx.id} className="px-3 py-2 flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="text-xs font-bold text-[#0B1220] dark:text-white truncate">
+                                        {tx.description || cat.name}
+                                      </div>
+                                      <div className="text-[11px] text-slate-400 truncate">
+                                        {tx.date} · {tx.payment_mode || 'UPI'}
+                                      </div>
+                                    </div>
+                                    <div className="text-xs font-extrabold text-[#0B1220] dark:text-white tabular-nums shrink-0">
+                                      {tx.type === 'income' || tx.is_refund ? '+' : ''}₹{Math.abs(parseFloat(tx.amount) || 0).toLocaleString('en-IN')}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -859,8 +893,6 @@ export default function CategoryManagerModal({
                 </div>
               )}
             </div>
-          )}
-            </>
           )}
         </div>
       </div>

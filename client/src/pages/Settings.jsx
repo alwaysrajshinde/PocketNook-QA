@@ -2074,263 +2074,206 @@ export default function Settings({
           {filteredSettingsItems !== null ? (
             renderSearchResults()
           ) : (
-            <div className="space-y-4">
-          {/* 2. Finora-Style Floating Atmospheric Profile Hero (NO outer box!) */}
-          <div className="space-y-4">
-            <div className="pt-2 pb-1 text-center space-y-2.5">
-              <div
+            <div className="space-y-5">
+              {/* Compact Profile Card (matches Home & Analytics) */}
+              <button
+                type="button"
                 onClick={() => setActiveModal('profile')}
-                role="button"
-                tabIndex={0}
                 data-testid="mobile-profile-card"
-                className="cursor-pointer group space-y-2"
+                className="w-full rounded-2xl bg-white dark:bg-[#111B2E] p-3.5 shadow-xs flex items-center justify-between gap-3 text-left cursor-pointer active:scale-[0.985] transition-transform"
               >
-                <div className="w-16 h-16 mx-auto rounded-full bg-[#1D72B8] text-white font-extrabold text-2xl flex items-center justify-center shadow-md shadow-blue-900/20 ring-4 ring-white/80 dark:ring-[#0B1220]">
-                  {userInitial}
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#1D72B8] text-white font-extrabold text-base flex items-center justify-center shrink-0">
+                    {userInitial}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate">
+                      {userNameVal || 'Raj Kumar'}
+                    </div>
+                    <div className="text-[11px] text-slate-400 truncate">
+                      {user?.email || 'raj@example.com'}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-lg font-extrabold text-[#0B1220] dark:text-white group-hover:text-[#1D72B8] transition-colors">
-                    {userNameVal || 'Raj Kumar'}
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {user?.email || 'raj@example.com'}
-                  </p>
-                </div>
-              </div>
+                <ChevronRight size={16} className="text-slate-400 shrink-0" />
+              </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {isEmailVerified ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40">
-                    <Check size={10} strokeWidth={3} />
-                    <span>{t('verified', 'Verified')}</span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCheckVerification();
-                    }}
-                    disabled={checkingVerification}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
-                  >
-                    {checkingVerification ? <RefreshCw size={10} className="animate-spin" /> : <ShieldCheck size={10} />}
-                    <span>{t('unverified', 'Unverified')} · {t('tapToCheck', 'Tap to check')}</span>
-                  </button>
+              {/* Section 1: Planning & Tools */}
+              <MenuSection title="Planning & Tools">
+                <MenuItem
+                  icon={Target}
+                  iconColor="#1D72B8"
+                  label={t('budget', 'Monthly Budget')}
+                  value={formatCurrency(parseFloat(budgetVal) || 0)}
+                  onClick={() => setActiveModal('budget')}
+                />
+                <MenuItem
+                  icon={Tag}
+                  iconColor="#10B981"
+                  label={t('categories', 'Categories')}
+                  value={`${categories.length} active`}
+                  onClick={() => setActiveModal('categories')}
+                />
+                {onOpenSpeedChips && (
+                  <MenuItem
+                    icon={Zap}
+                    iconColor="#0EA5E9"
+                    label="Speed Chips"
+                    onClick={onOpenSpeedChips}
+                  />
                 )}
-
-                {syncState.status === 'syncing' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-blue-950/50 text-[#1D72B8] dark:text-blue-300">
-                    <RefreshCw size={10} className="animate-spin" />
-                    <span>Syncing</span>
-                  </span>
-                ) : !syncState.isOnline ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                    <WifiOff size={10} />
-                    <span>Offline</span>
-                  </span>
-                ) : syncState.pendingCount > 0 ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-blue-950/50 text-[#1D72B8] dark:text-blue-300">
-                    <span>{syncState.pendingCount} pending</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/75 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span>Synced</span>
-                  </span>
+                {onOpenSavingsGoals && (
+                  <MenuItem
+                    icon={Target}
+                    iconColor="#10B981"
+                    label="Savings Goals"
+                    onClick={onOpenSavingsGoals}
+                  />
                 )}
-              </div>
+                {onOpenRecurring && (
+                  <MenuItem
+                    icon={CalendarClock}
+                    iconColor="#F59E0B"
+                    label="Recurring & Bills"
+                    onClick={onOpenRecurring}
+                  />
+                )}
+                <MenuItem
+                  icon={Sliders}
+                  iconColor="#6366F1"
+                  label="Customize Home"
+                  testId="more-customize-home-btn"
+                  onClick={() => setActiveModal('customize_home')}
+                />
+              </MenuSection>
+
+              {/* Section 2: Data & Sync */}
+              <MenuSection title="Data & Sync">
+                <MenuItem
+                  icon={RefreshCw}
+                  iconColor={!syncState.isOnline ? '#F59E0B' : '#10B981'}
+                  label="Cloud Sync"
+                  value={
+                    isManualSyncing
+                      ? 'Syncing...'
+                      : !syncState.isOnline
+                        ? 'Offline'
+                        : syncState.pendingCount > 0
+                          ? `${syncState.pendingCount} pending`
+                          : 'Synced'
+                  }
+                  hideChevron
+                  disabled={isManualSyncing}
+                  onClick={handleManualSync}
+                />
+                <MenuItem
+                  icon={Download}
+                  iconColor="#1D72B8"
+                  label="Export & Backup"
+                  onClick={() => setActiveModal('export')}
+                />
+                <MenuItem
+                  icon={Upload}
+                  iconColor="#6366F1"
+                  label="Import Statements"
+                  onClick={onOpenImport}
+                />
+                {onOpenImportHistory && (
+                  <MenuItem
+                    icon={History}
+                    iconColor="#64748B"
+                    label="Import History"
+                    onClick={onOpenImportHistory}
+                  />
+                )}
+                <MenuItem
+                  icon={Share2}
+                  iconColor="#0EA5E9"
+                  label="Share to Expense"
+                  testId="more-share-to-expense-btn"
+                  onClick={() => setIsShareGuideOpen(true)}
+                />
+              </MenuSection>
+
+              {/* Section 3: Preferences */}
+              <MenuSection title="Preferences">
+                <MenuItem
+                  icon={Moon}
+                  iconColor="#8B5CF6"
+                  label={t('appearanceAccessibility', 'Appearance & Text')}
+                  value={<><span className="capitalize">{theme}</span> · {fontSizePx}px</>}
+                  testId="more-app-font-size-row"
+                  onClick={() => {
+                    setAppearanceModalTab('theme');
+                    setActiveModal('theme');
+                  }}
+                />
+                <MenuItem
+                  icon={Globe}
+                  iconColor="#1D72B8"
+                  label={t('language', 'Language')}
+                  value={availableLanguages.find(l => l.code === language)?.nativeName || 'English'}
+                  onClick={() => setActiveModal('language')}
+                />
+                <MenuItem
+                  icon={Calendar}
+                  iconColor="#0EA5E9"
+                  label="Date & Numbers"
+                  value={homePrefs.dateFormat || 'DD/MM/YYYY'}
+                  testId="more-format-prefs-row"
+                  onClick={() => setActiveModal('format_prefs')}
+                />
+                <MenuItem
+                  icon={Bell}
+                  iconColor="#F59E0B"
+                  label="Notifications"
+                  value={hasUnreadNotifs ? 'Unread' : notifPrefs.systemEnabled ? 'On' : 'Off'}
+                  testId="settings-notifications-prefs-row"
+                  onClick={() => setActiveModal('notifications_prefs')}
+                />
+              </MenuSection>
+
+              {/* Section 4: Account & Support */}
+              <MenuSection title="Account & Support">
+                <MenuItem
+                  icon={Shield}
+                  iconColor={isEmailVerified ? '#10B981' : '#F59E0B'}
+                  label={t('security', 'Security & Password')}
+                  value={isEmailVerified ? t('verified', 'Verified') : t('unverified', 'Unverified')}
+                  onClick={() => setActiveModal('security')}
+                />
+                <MenuItem
+                  icon={HelpCircle}
+                  iconColor="#1D72B8"
+                  label={t('helpSupport', 'Help & Support')}
+                  onClick={() => setActiveModal('help')}
+                />
+                <MenuItem
+                  icon={FileText}
+                  iconColor="#64748B"
+                  label={t('privacyPolicy', 'Privacy & Terms')}
+                  onClick={() => setLegalModalType('privacy')}
+                />
+                <MenuItem
+                  icon={Info}
+                  iconColor="#1D72B8"
+                  label="About PocketNook"
+                  value={<span className="font-mono">{APP_VERSION}</span>}
+                  onClick={onOpenReleaseNotes}
+                />
+              </MenuSection>
+
+              {/* Sign Out Card */}
+              <MenuSection>
+                <MenuItem
+                  label={t('logOut', 'Sign Out')}
+                  danger
+                  hideChevron
+                  testId="more-logout-btn"
+                  onClick={() => setActiveModal('logout_confirm')}
+                />
+              </MenuSection>
             </div>
-
-            {/* Quick-Access 2x2 Control Centre Grid */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <QuickActionTile
-                icon={Target}
-                iconBgClass="bg-blue-50 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#60A5FA]"
-                label={t('budget', 'Budget')}
-                value={formatCurrency(parseFloat(budgetVal) || 0)}
-                onClick={() => setActiveModal('budget')}
-              />
-              <QuickActionTile
-                icon={Tag}
-                iconBgClass="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"
-                label={t('categories', 'Categories')}
-                value={`${categories.length} active`}
-                onClick={() => setActiveModal('categories')}
-              />
-              <QuickActionTile
-                icon={Sliders}
-                iconBgClass="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-                label="Customize"
-                value={`${Object.values(homePrefs.quickTools || {}).filter((v) => v !== false).length}/4 tools`}
-                testId="more-customize-home-btn"
-                onClick={() => setActiveModal('customize_home')}
-              />
-              <QuickActionTile
-                icon={Download}
-                iconBgClass="bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"
-                label="Backup"
-                value="Export data"
-                onClick={() => setActiveModal('export')}
-              />
-            </div>
-
-            {/* Section 1: Account & Security */}
-            <MenuSection title="Account & Security">
-              <MenuItem
-                icon={User}
-                label="Personal Information"
-                subtitle="Name, email & verification"
-                onClick={() => setActiveModal('profile')}
-              />
-              <MenuItem
-                icon={Shield}
-                label={t('security', 'Security & Password')}
-                subtitle="Password reset & account protection"
-                onClick={() => setActiveModal('security')}
-              />
-            </MenuSection>
-          </div>
-
-          {/* Section 2: Financial Tools & Shortcuts */}
-          <MenuSection title="Financial Tools">
-            {onOpenSpeedChips && (
-              <MenuItem
-                icon={Zap}
-                iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
-                label="Speed Chips (1-Tap)"
-                subtitle="Quick-log shortcuts on Home"
-                value="Customize"
-                onClick={onOpenSpeedChips}
-              />
-            )}
-            {onOpenSavingsGoals && (
-              <MenuItem
-                icon={Target}
-                iconClassName="text-emerald-600 dark:text-emerald-400"
-                label="Savings Goals"
-                subtitle="Track targets & milestones"
-                onClick={onOpenSavingsGoals}
-              />
-            )}
-            {onOpenRecurring && (
-              <MenuItem
-                icon={CalendarClock}
-                iconClassName="text-amber-600 dark:text-amber-400"
-                label="Recurring & Bills"
-                subtitle="Monthly bills, EMIs & subscriptions"
-                onClick={onOpenRecurring}
-              />
-            )}
-            <MenuItem
-              icon={Share2}
-              iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
-              label="Share to Expense"
-              subtitle="Auto-read shared UPI receipts"
-              value="Guide"
-              testId="more-share-to-expense-btn"
-              onClick={() => setIsShareGuideOpen(true)}
-            />
-          </MenuSection>
-
-          {/* Section 3: Data & Cloud Sync */}
-          <MenuSection title="Data & Cloud Sync">
-            <MenuItem
-              icon={RefreshCw}
-              iconClassName={`${isManualSyncing ? 'animate-spin ' : ''}text-[#1D72B8] dark:text-[#60A5FA]`}
-              label="Cloud Sync"
-              subtitle={!syncState.isOnline ? 'Offline · Saved locally' : syncState.pendingCount > 0 ? `${syncState.pendingCount} pending changes` : 'All records up to date'}
-              value={isManualSyncing ? 'Syncing...' : 'Sync Now'}
-              valueClassName="text-xs font-semibold text-[#1D72B8] dark:text-[#60A5FA]"
-              hideChevron
-              disabled={isManualSyncing}
-              onClick={handleManualSync}
-            />
-            <MenuItem
-              icon={Upload}
-              label="Import Transactions"
-              subtitle="Excel, CSV & bank statements"
-              onClick={onOpenImport}
-            />
-            {onOpenImportHistory && (
-              <MenuItem
-                icon={History}
-                label="Import History & Undo"
-                subtitle="Review or revert past imports"
-                onClick={onOpenImportHistory}
-              />
-            )}
-          </MenuSection>
-
-          {/* Section 4: App Preferences */}
-          <MenuSection title="App Preferences">
-            <MenuItem
-              icon={Moon}
-              label={t('appearanceAccessibility', 'Appearance & Text')}
-              value={<><span className="capitalize">{theme}</span> · {fontSizePx}px</>}
-              testId="more-app-font-size-row"
-              onClick={() => {
-                setAppearanceModalTab('theme');
-                setActiveModal('theme');
-              }}
-            />
-            <MenuItem
-              icon={Globe}
-              label={t('language', 'Language')}
-              value={availableLanguages.find(l => l.code === language)?.nativeName || 'English'}
-              onClick={() => setActiveModal('language')}
-            />
-            <MenuItem
-              icon={Calendar}
-              label="Date & Number Format"
-              value={`${homePrefs.dateFormat || 'DD/MM/YYYY'} · ${homePrefs.numberFormat === 'en-US' ? '100,000' : '1,00,000'}`}
-              testId="more-format-prefs-row"
-              onClick={() => setActiveModal('format_prefs')}
-            />
-            <MenuItem
-              icon={Bell}
-              iconClassName="text-[#1D72B8] dark:text-[#60A5FA]"
-              label="Notifications & Reminders"
-              value={hasUnreadNotifs ? 'Unread' : notifPrefs.systemEnabled ? 'On' : 'Off'}
-              valueClassName={`text-xs ${hasUnreadNotifs ? 'font-semibold text-[#1D72B8] dark:text-[#60A5FA]' : 'text-slate-400'}`}
-              testId="settings-notifications-prefs-row"
-              onClick={() => setActiveModal('notifications_prefs')}
-            />
-          </MenuSection>
-
-          {/* Section 5: Support & About */}
-          <MenuSection title="Support & About">
-            <MenuItem
-              icon={HelpCircle}
-              label={t('helpSupport', 'Help & Support')}
-              subtitle="App tour & developer contact"
-              onClick={() => setActiveModal('help')}
-            />
-            <MenuItem
-              icon={FileText}
-              label={t('privacyPolicy', 'Privacy Policy')}
-              onClick={() => setLegalModalType('privacy')}
-            />
-            <MenuItem
-              icon={Info}
-              label="About PocketNook"
-              value={<span className="font-mono">{APP_VERSION}</span>}
-              onClick={onOpenReleaseNotes}
-            />
-          </MenuSection>
-
-            {/* Log Out Card (with Confirmation Dialog) */}
-            <MenuSection>
-              <MenuItem
-                icon={LogOut}
-                label={t('logOut', 'Log out')}
-                danger
-                hideChevron
-                testId="more-logout-btn"
-                onClick={() => setActiveModal('logout_confirm')}
-              />
-            </MenuSection>
-          </div>
           )}
 
           {/* Mobile Footer */}
@@ -2399,47 +2342,36 @@ export default function Settings({
         }
       >
         <form id="budget-sheet-form" onSubmit={handleSaveBudget} className="space-y-4">
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Monthly Budget Amount ({currencyVal})
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-[#1D72B8] dark:text-[#60A5FA]">
-                {currencyVal}
-              </span>
-              <input
-                type="number"
-                min="0"
-                step="500"
-                value={budgetVal}
-                onChange={(e) => setBudgetVal(e.target.value)}
-                placeholder="12000"
-                className="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-[#F4F7FB] dark:bg-white/5 font-extrabold text-xl text-[#0B1220] dark:text-white tabular-nums focus:outline-none focus:border-[#1D72B8]"
-              />
-            </div>
+          <div className="relative">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-[#1D72B8] dark:text-[#60A5FA]">
+              {currencyVal}
+            </span>
+            <input
+              type="number"
+              min="0"
+              step="500"
+              value={budgetVal}
+              onChange={(e) => setBudgetVal(e.target.value)}
+              placeholder="12000"
+              className="w-full pl-9 pr-4 py-3 rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.05] font-black text-xl text-[#0B1220] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1D72B8]"
+            />
           </div>
 
-          {/* Quick Preset Buttons */}
-          <div className="space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
-              Quick Presets
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {[10000, 15000, 20000, 25000, 30000].map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => setBudgetVal(String(amt))}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    Number(budgetVal) === amt
-                      ? 'bg-[#1D72B8] text-white border-[#1D72B8] shadow-xs'
-                      : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#1D72B8]'
-                  }`}
-                >
-                  {formatCurrency(amt)}
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-wrap gap-2">
+            {[10000, 15000, 20000, 25000, 30000].map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => setBudgetVal(String(amt))}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  Number(budgetVal) === amt
+                    ? 'bg-[#1D72B8] text-white'
+                    : 'bg-[#F4F7FB] dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                }`}
+              >
+                {formatCurrency(amt)}
+              </button>
+            ))}
           </div>
         </form>
       </BottomSheet>
@@ -2581,47 +2513,25 @@ export default function Settings({
       <BottomSheet
         isOpen={activeModal === 'export'}
         onClose={() => closeModal()}
-        title="Backup & Export"
-        subtitle="Export your ledger or sync to Google Sheets"
-        icon={<Download size={18} />}
+        title="Export & Backup"
       >
-        <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+        <div className="divide-y divide-slate-100 dark:divide-white/5">
           <button
             type="button"
             onClick={handleExcelExport}
-            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
+            className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <FileSpreadsheet size={18} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
-                  Excel Spreadsheet (.xlsx)
-                </div>
-                <div className="text-[11px] text-slate-400">Monthly summaries &amp; full ledger</div>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
+            <span className="text-sm font-bold text-[#0B1220] dark:text-white">Excel (.xlsx)</span>
+            <span className="text-xs font-semibold text-slate-400">Download</span>
           </button>
 
           <button
             type="button"
             onClick={handleJsonExport}
-            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
+            className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
-                <Database size={18} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
-                  JSON Backup
-                </div>
-                <div className="text-[11px] text-slate-400">Transactions &amp; custom categories</div>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
+            <span className="text-sm font-bold text-[#0B1220] dark:text-white">JSON Backup</span>
+            <span className="text-xs font-semibold text-slate-400">Download</span>
           </button>
 
           <button
@@ -2630,20 +2540,10 @@ export default function Settings({
               closeModal();
               handleOpenGoogleSheets();
             }}
-            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
+            className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 hover:opacity-80 transition-opacity cursor-pointer"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <FileSpreadsheet size={18} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
-                  Google Sheets Live Export
-                </div>
-                <div className="text-[11px] text-slate-400">Sync to your personal Google Sheet</div>
-              </div>
-            </div>
-            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
+            <span className="text-sm font-bold text-[#0B1220] dark:text-white">Google Sheets</span>
+            <span className="text-xs font-semibold text-[#1D72B8] dark:text-[#60A5FA]">Open</span>
           </button>
         </div>
       </BottomSheet>
@@ -2654,17 +2554,15 @@ export default function Settings({
       <BottomSheet
         isOpen={activeModal === 'security'}
         onClose={() => closeModal()}
-        title="Security & Account"
-        subtitle={user?.email || 'Manage account authentication'}
-        icon={<Shield size={18} />}
+        title="Security & Password"
       >
-        <div className="space-y-3">
-          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs p-4 flex items-center justify-between gap-3">
+        <div className="divide-y divide-slate-100 dark:divide-white/5">
+          <div className="py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-[#0B1220] dark:text-white">Authentication Method</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              <div className="text-sm font-bold text-[#0B1220] dark:text-white">
                 {user?.isGoogleUser ? 'Google Sign-In' : 'Email & Password'}
               </div>
+              <div className="text-xs text-slate-400 truncate">{user?.email}</div>
             </div>
             <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
               isEmailVerified || user?.isGoogleUser
@@ -2676,47 +2574,38 @@ export default function Settings({
           </div>
 
           {!user?.isGoogleUser && (
-            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+            <button
+              type="button"
+              onClick={handlePasswordReset}
+              className="w-full min-h-[50px] py-3 flex items-center justify-between text-left cursor-pointer"
+            >
+              <span className="text-sm font-bold text-[#0B1220] dark:text-white">Send Password Reset Email</span>
+              <ChevronRight size={16} className="text-slate-400" />
+            </button>
+          )}
+
+          {!isEmailVerified && !user?.isGoogleUser && (
+            <>
               <button
                 type="button"
-                onClick={handlePasswordReset}
-                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                onClick={handleCheckVerification}
+                disabled={checkingVerification}
+                className="w-full min-h-[50px] py-3 flex items-center justify-between text-left cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <Key size={16} className="text-[#1D72B8] dark:text-[#60A5FA]" />
-                  <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Send Password Reset Email</span>
-                </div>
-                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                <span className="text-sm font-bold text-[#0B1220] dark:text-white">
+                  {checkingVerification ? 'Checking...' : 'Check Verification Status'}
+                </span>
+                <ChevronRight size={16} className="text-slate-400" />
               </button>
-
-              {!isEmailVerified && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleCheckVerification}
-                    disabled={checkingVerification}
-                    className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      {checkingVerification ? <RefreshCw size={16} className="animate-spin text-[#1D72B8]" /> : <ShieldCheck size={16} className="text-[#1D72B8] dark:text-[#60A5FA]" />}
-                      <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Check Verification Status</span>
-                    </div>
-                    <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResendEmail}
-                    className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 size={16} className="text-amber-500" />
-                      <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Resend Verification Link</span>
-                    </div>
-                    <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
-                  </button>
-                </>
-              )}
-            </div>
+              <button
+                type="button"
+                onClick={handleResendEmail}
+                className="w-full min-h-[50px] py-3 flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className="text-sm font-bold text-[#1D72B8] dark:text-[#60A5FA]">Resend Verification Link</span>
+                <ChevronRight size={16} className="text-slate-400" />
+              </button>
+            </>
           )}
         </div>
       </BottomSheet>
@@ -2728,61 +2617,41 @@ export default function Settings({
         isOpen={activeModal === 'help'}
         onClose={() => closeModal()}
         title="Help & Support"
-        subtitle="App guide & developer contact"
-        icon={<HelpCircle size={18} />}
       >
-        <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+        <div className="divide-y divide-slate-100 dark:divide-white/5">
           {onOpenTour && (
             <button
               type="button"
               onClick={() => { closeModal(); onOpenTour(); }}
-              className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
+              className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3 cursor-pointer"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
-                  <Sparkles size={16} />
-                </div>
-                <div className="text-left min-w-0">
-                  <div className="text-sm font-bold text-[#0B1220] dark:text-white">Quick App Tour</div>
-                  <div className="text-[11px] text-slate-400">Walk through key features</div>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 shrink-0" />
+              <span className="text-sm font-bold text-[#0B1220] dark:text-white">Quick App Tour</span>
+              <ChevronRight size={16} className="text-slate-400" />
             </button>
           )}
 
           <a
             href="mailto:raaajshinde@gmail.com"
-            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+            className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <HelpCircle size={16} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-bold text-[#0B1220] dark:text-white">Email Support</div>
-                <div className="text-[11px] text-slate-400 truncate">raaajshinde@gmail.com</div>
-              </div>
+            <div>
+              <div className="text-sm font-bold text-[#0B1220] dark:text-white">Email Support</div>
+              <div className="text-xs text-slate-400">raaajshinde@gmail.com</div>
             </div>
-            <ExternalLink size={15} className="text-slate-300 dark:text-slate-600 shrink-0" />
+            <ExternalLink size={15} className="text-slate-400 shrink-0" />
           </a>
 
           <a
             href="https://github.com/alwaysrajshinde/PocketNook"
             target="_blank"
             rel="noreferrer"
-            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+            className="w-full min-h-[52px] py-3 flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
-                <Info size={16} />
-              </div>
-              <div className="text-left min-w-0">
-                <div className="text-sm font-bold text-[#0B1220] dark:text-white">GitHub Repository</div>
-                <div className="text-[11px] text-slate-400 truncate">alwaysrajshinde/PocketNook</div>
-              </div>
+            <div>
+              <div className="text-sm font-bold text-[#0B1220] dark:text-white">GitHub Repository</div>
+              <div className="text-xs text-slate-400">alwaysrajshinde/PocketNook</div>
             </div>
-            <ExternalLink size={15} className="text-slate-300 dark:text-slate-600 shrink-0" />
+            <ExternalLink size={15} className="text-slate-400 shrink-0" />
           </a>
         </div>
       </BottomSheet>

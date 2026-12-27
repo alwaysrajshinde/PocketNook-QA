@@ -380,26 +380,25 @@ export default function CategoryManagerModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[10040] flex items-stretch sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-sm animate-fade-in select-none" style={{ touchAction: 'none' }}>
-      <div className="fixed inset-0 hidden sm:block" onClick={onClose} />
+    <div className="fixed inset-0 z-[10040] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in select-none" style={{ touchAction: 'none' }}>
+      <div className="fixed inset-0" onClick={onClose} />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Manage Categories"
-        className="relative w-full h-full sm:h-auto sm:max-w-lg bg-[#F4F7FB] dark:bg-[#070B14] sm:soft-blue-atmosphere rounded-none sm:rounded-3xl sm:border sm:border-white/60 sm:dark:border-white/10 shadow-2xl z-10 sm:max-h-[90dvh] flex flex-col overflow-hidden"
+        className="relative w-full max-w-lg bg-[#F4F7FB] dark:bg-[#070B14] sm:soft-blue-atmosphere rounded-3xl border border-white/60 dark:border-white/10 shadow-2xl z-10 max-h-[85dvh] flex flex-col overflow-hidden animate-scale-in"
         style={{ overscrollBehavior: 'contain' }}
       >
         {/* Standard Top Bar */}
-        <div className="flex items-center justify-between px-4 pt-safe pt-3 pb-2.5 bg-white/95 dark:bg-[#0B1220]/95 sm:bg-transparent border-b border-slate-200/60 dark:border-white/10 sm:border-b-0 flex-shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-[#0B1220]/95 sm:bg-transparent border-b border-slate-200/60 dark:border-white/10 sm:border-b-0 flex-shrink-0">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close categories"
             className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 sm:bg-white/90 sm:hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-[#0B1220] dark:text-white shadow-xs transition-colors cursor-pointer"
           >
-            <ArrowLeft size={16} strokeWidth={2} className="sm:hidden" />
-            <X size={16} strokeWidth={2} className="hidden sm:block" />
+            <X size={16} strokeWidth={2} />
           </button>
 
           <h2 className="text-sm font-bold text-[#0B1220] dark:text-white tracking-tight truncate px-2">

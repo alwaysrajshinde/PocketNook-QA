@@ -2399,12 +2399,12 @@ export default function Settings({
         }
       >
         <form id="budget-sheet-form" onSubmit={handleSaveBudget} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs space-y-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Monthly Budget Amount ({currencyVal})
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-2.5 text-base font-bold text-[#1D72B8] dark:text-[#93C5FD]">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-[#1D72B8] dark:text-[#60A5FA]">
                 {currencyVal}
               </span>
               <input
@@ -2414,14 +2414,14 @@ export default function Settings({
                 value={budgetVal}
                 onChange={(e) => setBudgetVal(e.target.value)}
                 placeholder="12000"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-extrabold text-lg text-slate-900 dark:text-white focus:outline-none focus:border-[#1D72B8]"
+                className="w-full pl-9 pr-4 py-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-[#F4F7FB] dark:bg-white/5 font-extrabold text-xl text-[#0B1220] dark:text-white tabular-nums focus:outline-none focus:border-[#1D72B8]"
               />
             </div>
           </div>
 
           {/* Quick Preset Buttons */}
-          <div>
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
               Quick Presets
             </div>
             <div className="flex flex-wrap gap-2">
@@ -2430,10 +2430,10 @@ export default function Settings({
                   key={amt}
                   type="button"
                   onClick={() => setBudgetVal(String(amt))}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     Number(budgetVal) === amt
                       ? 'bg-[#1D72B8] text-white border-[#1D72B8] shadow-xs'
-                      : 'border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-[#1D72B8] hover:text-white hover:border-[#1D72B8]'
+                      : 'bg-white dark:bg-[#111B2E] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#1D72B8]'
                   }`}
                 >
                   {formatCurrency(amt)}
@@ -2581,47 +2581,47 @@ export default function Settings({
       <BottomSheet
         isOpen={activeModal === 'export'}
         onClose={() => closeModal()}
-        title="Backup & Export Data"
-        subtitle="Download your personal financial records"
+        title="Backup & Export"
+        subtitle="Export your ledger or sync to Google Sheets"
         icon={<Download size={18} />}
       >
-        <div className="space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
           <button
             type="button"
             onClick={handleExcelExport}
-            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <FileSpreadsheet size={18} />
               </div>
               <div className="text-left min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
                   Excel Spreadsheet (.xlsx)
                 </div>
-                <div className="text-[11px] text-slate-400">Formatted workbook with monthly summaries</div>
+                <div className="text-[11px] text-slate-400">Monthly summaries &amp; full ledger</div>
               </div>
             </div>
-            <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={handleJsonExport}
-            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
                 <Database size={18} />
               </div>
               <div className="text-left min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                  Full JSON Data Backup
+                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
+                  JSON Backup
                 </div>
-                <div className="text-[11px] text-slate-400">Complete transactions &amp; custom categories</div>
+                <div className="text-[11px] text-slate-400">Transactions &amp; custom categories</div>
               </div>
             </div>
-            <Download size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
           </button>
 
           <button
@@ -2630,20 +2630,20 @@ export default function Settings({
               closeModal();
               handleOpenGoogleSheets();
             }}
-            className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+            className="w-full min-h-[60px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <FileSpreadsheet size={18} />
               </div>
               <div className="text-left min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
+                <div className="text-sm font-bold text-[#0B1220] dark:text-white">
                   Google Sheets Live Export
                 </div>
-                <div className="text-[11px] text-slate-400">Sync &amp; update your personal Google Sheet</div>
+                <div className="text-[11px] text-slate-400">Sync to your personal Google Sheet</div>
               </div>
             </div>
-            <ExternalLink size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+            <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 group-hover:text-[#1D72B8] shrink-0" />
           </button>
         </div>
       </BottomSheet>
@@ -2659,11 +2659,11 @@ export default function Settings({
         icon={<Shield size={18} />}
       >
         <div className="space-y-3">
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-900 dark:text-white">Authentication Method</div>
+              <div className="text-xs font-bold text-[#0B1220] dark:text-white">Authentication Method</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {user?.isGoogleUser ? 'Google OAuth 2.0 (Single Sign-On)' : 'Firebase Email & Password Auth'}
+                {user?.isGoogleUser ? 'Google Sign-In' : 'Email & Password'}
               </div>
             </div>
             <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
@@ -2676,35 +2676,46 @@ export default function Settings({
           </div>
 
           {!user?.isGoogleUser && (
-            <button
-              type="button"
-              onClick={handlePasswordReset}
-              className="w-full py-3 px-4 rounded-2xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Key size={14} />
-              <span>Send Password Reset Email</span>
-            </button>
-          )}
+            <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
+              <button
+                type="button"
+                onClick={handlePasswordReset}
+                className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <Key size={16} className="text-[#1D72B8] dark:text-[#60A5FA]" />
+                  <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Send Password Reset Email</span>
+                </div>
+                <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+              </button>
 
-          {!isEmailVerified && !user?.isGoogleUser && (
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={handleCheckVerification}
-                disabled={checkingVerification}
-                className="w-full py-3 px-4 rounded-2xl bg-blue-500/10 text-[#1D72B8] dark:text-[#93C5FD] border border-blue-500/20 text-xs font-bold hover:bg-blue-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
-              >
-                {checkingVerification ? <RefreshCw size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
-                <span>Check Verification Status</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleResendEmail}
-                className="w-full py-3 px-4 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-bold hover:bg-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all"
-              >
-                <CheckCircle2 size={14} />
-                <span>Resend Email Verification Link</span>
-              </button>
+              {!isEmailVerified && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleCheckVerification}
+                    disabled={checkingVerification}
+                    className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      {checkingVerification ? <RefreshCw size={16} className="animate-spin text-[#1D72B8]" /> : <ShieldCheck size={16} className="text-[#1D72B8] dark:text-[#60A5FA]" />}
+                      <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Check Verification Status</span>
+                    </div>
+                    <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResendEmail}
+                    className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 size={16} className="text-amber-500" />
+                      <span className="text-sm font-semibold text-[#0B1220] dark:text-white">Resend Verification Link</span>
+                    </div>
+                    <ChevronRight size={16} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -2717,40 +2728,62 @@ export default function Settings({
         isOpen={activeModal === 'help'}
         onClose={() => closeModal()}
         title="Help & Support"
-        subtitle="App tour, guides & developer contact"
+        subtitle="App guide & developer contact"
         icon={<HelpCircle size={18} />}
       >
-        <div className="space-y-3">
+        <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
           {onOpenTour && (
             <button
               type="button"
               onClick={() => { closeModal(); onOpenTour(); }}
-              className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-[#1D72B8] flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02] hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-all cursor-pointer group"
+              className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
-                  <Sparkles size={18} />
+                <div className="w-9 h-9 rounded-xl bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                  <Sparkles size={16} />
                 </div>
                 <div className="text-left min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#1D72B8] dark:group-hover:text-[#93C5FD]">
-                    Quick App Tour
-                  </div>
-                  <div className="text-[11px] text-slate-400">Walk through PocketNook key features</div>
+                  <div className="text-sm font-bold text-[#0B1220] dark:text-white">Quick App Tour</div>
+                  <div className="text-[11px] text-slate-400">Walk through key features</div>
                 </div>
               </div>
-              <ChevronRight size={16} className="text-slate-400 group-hover:text-[#1D72B8] shrink-0" />
+              <ChevronRight size={16} className="text-slate-300 dark:text-slate-600 shrink-0" />
             </button>
           )}
 
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 space-y-2 text-xs">
-            <div className="font-bold text-slate-900 dark:text-white">Contact Developer &amp; Support</div>
-            <div className="text-slate-500 dark:text-slate-400">
-              Email: <a href="mailto:raaajshinde@gmail.com" className="text-[#1D72B8] dark:text-[#93C5FD] underline font-medium">raaajshinde@gmail.com</a>
+          <a
+            href="mailto:raaajshinde@gmail.com"
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <HelpCircle size={16} />
+              </div>
+              <div className="text-left min-w-0">
+                <div className="text-sm font-bold text-[#0B1220] dark:text-white">Email Support</div>
+                <div className="text-[11px] text-slate-400 truncate">raaajshinde@gmail.com</div>
+              </div>
             </div>
-            <div className="text-slate-500 dark:text-slate-400">
-              Open Source GitHub: <a href="https://github.com/alwaysrajshinde/PocketNook" target="_blank" rel="noreferrer" className="text-[#1D72B8] dark:text-[#93C5FD] underline font-medium">Repository</a>
+            <ExternalLink size={15} className="text-slate-300 dark:text-slate-600 shrink-0" />
+          </a>
+
+          <a
+            href="https://github.com/alwaysrajshinde/PocketNook"
+            target="_blank"
+            rel="noreferrer"
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <Info size={16} />
+              </div>
+              <div className="text-left min-w-0">
+                <div className="text-sm font-bold text-[#0B1220] dark:text-white">GitHub Repository</div>
+                <div className="text-[11px] text-slate-400 truncate">alwaysrajshinde/PocketNook</div>
+              </div>
             </div>
-          </div>
+            <ExternalLink size={15} className="text-slate-300 dark:text-slate-600 shrink-0" />
+          </a>
         </div>
       </BottomSheet>
 

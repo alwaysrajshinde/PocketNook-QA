@@ -10,8 +10,8 @@ import { updateSettings } from './firestoreService';
 import { isFirebaseConfigured } from '../firebase/config';
 
 const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
-const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
-const TOKEN_STORAGE_PREFIX = 'et_gsheets_token_';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const TOKEN_STORAGE_PREFIX = 'et_gsheets_token_v2_';
 const CONFIG_STORAGE_PREFIX = 'et_gsheets_config_';
 
 /**
@@ -299,11 +299,12 @@ export async function createNewSpreadsheet(token, userName = 'Personal', onProgr
   });
 
   if (!res.ok) {
-    if (res.status === 401 || res.status === 403) {
-      throw new Error('Google Sheets authorization has expired or was revoked. Please authorize again.');
-    }
     const errJson = await res.json().catch(() => ({}));
-    throw new Error(errJson?.error?.message || `Failed to create Google Spreadsheet (HTTP ${res.status})`);
+    const apiMessage = errJson?.error?.message || '';
+    if (res.status === 401) {
+      throw new Error('Google Sheets authorization has expired (401). Please connect again.');
+    }
+    throw new Error(apiMessage || `Failed to create Google Spreadsheet (HTTP ${res.status})`);
   }
 
   const data = await res.json();
@@ -530,7 +531,7 @@ export async function applySpreadsheetStyling(token, spreadsheetId, onProgress) 
               range: { sheetId: 0, startRowIndex: 0, endRowIndex: 1, startColumnIndex: 0, endColumnIndex: 8 },
               cell: {
                 userEnteredFormat: {
-                  backgroundColor: { red: 0.42, green: 0.28, blue: 1.0 }, // #6C47FF Violet
+                  backgroundColor: { red: 0.11, green: 0.45, blue: 0.72 }, // #1D72B8 PocketNook Blue
                   textFormat: { bold: true, foregroundColor: { red: 1, green: 1, blue: 1 } }
                 }
               },

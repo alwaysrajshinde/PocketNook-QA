@@ -331,9 +331,9 @@ export default function Transactions({
   const activeFilterCount = (categoryFilter !== 'all' ? 1 : 0) + (paymentFilter !== 'all' ? 1 : 0);
 
   return (
-    <div className="space-y-3 pb-4">
+    <div className={isMobileScreen ? 'pb-4' : 'space-y-3 pb-4'}>
       {/* Pinned Controls Band on Mobile so only the transaction list scrolls */}
-      <div className={isMobileScreen ? 'sticky top-0 z-20 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB]/95 dark:bg-[#070B14]/95 backdrop-blur-md' : 'space-y-3'}>
+      <div className={isMobileScreen ? 'sticky top-0 z-20 -mx-4 px-4 pt-1 space-y-2.5 bg-[#F4F7FB] dark:bg-[#070B14]' : 'space-y-3'}>
       {/* Top Header: Swaps cleanly in Selection Mode */}
       {selectionMode ? (
         <div className="flex items-center justify-between gap-2 py-1" data-testid="tx-selection-header">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { getCycleDateRange, getCurrentCycleMonthKey, loadCycleStartDay } from '../utils/budgetCycle';
+import { getCycleDateRange, getCurrentCycleMonthKey, loadCycleStartDay, BUDGET_CYCLE_EVENT } from '../utils/budgetCycle';
 
 /**
  * Flagship Apple-Wallet / Metal-Card FLIP expansion modal:
@@ -52,8 +52,15 @@ export default function BudgetModal({
   const percentSpentVal = budget > 0 ? Math.round((spent / budget) * 1000) / 10 : 0;
   const percentLeftVal = Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10);
 
+  const [cycleStartDay, setCycleStartDay] = useState(() => loadCycleStartDay());
+
+  useEffect(() => {
+    const onCycle = (e) => setCycleStartDay(e?.detail?.cycleStartDay || loadCycleStartDay());
+    window.addEventListener(BUDGET_CYCLE_EVENT, onCycle);
+    return () => window.removeEventListener(BUDGET_CYCLE_EVENT, onCycle);
+  }, []);
+
   const now = new Date();
-  const cycleStartDay = loadCycleStartDay();
   const cycleRange = getCycleDateRange(selectedMonth || getCurrentCycleMonthKey(cycleStartDay, now), cycleStartDay);
   const endParts = cycleRange.end.split('-').map((v) => parseInt(v, 10));
   const endDateObj = new Date(endParts[0], endParts[1] - 1, endParts[2]);
@@ -326,7 +333,7 @@ export default function BudgetModal({
                 )}
               </div>
               <p className="text-[11px] font-mono tracking-wider text-white/60 dark:text-[#0B1220]/55">
-                •••• {selectedMonth || 'BUDGET'}
+                •••• {cycleRange.shortLabel || selectedMonth || 'BUDGET'}
               </p>
             </div>
 

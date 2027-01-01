@@ -122,7 +122,7 @@ export async function getDashboard(month = new Date().toISOString().slice(0, 7))
     const settings = await getSettings();
     const categories = await getCategories();
     const budget = settings.monthly_budget !== undefined ? (parseFloat(settings.monthly_budget) || 0) : 0;
-    return computeDashboardFromTransactions(txs, month, budget, categories);
+    return computeDashboardFromTransactions(txs, month, budget, categories, loadCycleStartDay(uid));
   }
 
   // 1. Cloud Firestore Route (Primary Serverless Cloud Engine)
@@ -745,7 +745,7 @@ export async function getReports(month = new Date().toISOString().slice(0, 7)) {
     const settings = await getSettings();
     const categories = await getCategories();
     const budget = settings.monthly_budget !== undefined ? (parseFloat(settings.monthly_budget) || 0) : 0;
-    return computeReportsFromTransactions(txs, month, budget, categories);
+    return computeReportsFromTransactions(txs, month, budget, categories, loadCycleStartDay(uid));
   }
 
   // 1. Cloud Firestore Route (Primary Serverless Cloud Engine)

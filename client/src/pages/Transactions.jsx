@@ -49,6 +49,13 @@ export default function Transactions({
 
   const defaultMonth = getCurrentCycleMonthKey(cycleStartDay);
   const [monthFilter, setMonthFilter] = useState(() => selectedMonth || defaultMonth);
+
+  useEffect(() => {
+    if (selectedMonth) {
+      setMonthFilter((prev) => (prev === selectedMonth ? prev : selectedMonth));
+      setPage(1);
+    }
+  }, [selectedMonth]);
   const [categoryFilter, setCategoryFilter] = useState(() => initialCategoryFilter || 'all');
 
   useEffect(() => {
@@ -148,7 +155,7 @@ export default function Transactions({
 
   useEffect(() => {
     loadTransactions();
-  }, [monthFilter, categoryFilter, paymentFilter, debouncedSearch, page]);
+  }, [monthFilter, categoryFilter, paymentFilter, debouncedSearch, page, cycleStartDay]);
 
   useEffect(() => {
     const handleLocalUpdate = (e) => {

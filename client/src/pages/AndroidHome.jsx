@@ -184,14 +184,16 @@ export default function AndroidHome({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
-          aria-label="Open monthly budget card"
-          className="text-[40px] font-extrabold text-[#0B1220] dark:text-white tracking-tight tabular-nums leading-none cursor-pointer active:scale-[0.98] transition-transform"
-        >
-          {maskAmount(animatedTotalSpent)}
-        </button>
+        <div>
+          <button
+            type="button"
+            onClick={(e) => onSetBudget && onSetBudget(e.currentTarget.getBoundingClientRect())}
+            aria-label="Open monthly budget card"
+            className="mx-auto block text-[40px] font-extrabold text-[#0B1220] dark:text-white tracking-tight tabular-nums leading-none cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            {maskAmount(animatedTotalSpent)}
+          </button>
+        </div>
 
         {budget > 0 ? (
           <button

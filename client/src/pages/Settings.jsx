@@ -1087,7 +1087,7 @@ export default function Settings({
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  More &amp; Settings
+                  Menu &amp; Settings
                 </h1>
                 <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#93C5FD] border border-[#1D72B8]/20">
                   Windows Edition
@@ -2053,7 +2053,7 @@ export default function Settings({
             <div className="pt-1 space-y-3">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  {t('more', 'More')}
+                  {t('menu', 'Menu')}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-[#60A5FA]/80 mt-0.5">
                   Settings, data management and preferences

@@ -475,11 +475,66 @@ export default function AddExpenseModal({
             })}
           </div>
 
-          <div className="w-9 flex items-center justify-end shrink-0">
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
             {miniSuccess && (
               <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-fade-in" title="Saved">
                 <Check size={14} strokeWidth={3} />
               </span>
+            )}
+            {!editingTransaction && !isIncome && !isRefund && !isTransfer && (
+              <button
+                type="button"
+                data-testid="add-expense-save-speed-chip"
+                onClick={() => {
+                  if (chipPinnedNow || saveAsSpeedChip) {
+                    setSaveAsSpeedChip(false);
+                    setChipPinnedNow(false);
+                    return;
+                  }
+                  if (hasValidAmt) {
+                    const currentChips = loadSpeedChips();
+                    const chipLabel = (description || category || 'Quick').trim().slice(0, 18);
+                    const exists = currentChips.some(
+                      (c) => String(c.label || '').toLowerCase() === chipLabel.toLowerCase() && Number(c.amount) === parsedAmt
+                    );
+                    if (!exists) {
+                      saveSpeedChips([
+                        ...currentChips,
+                        {
+                          id: `sc_${Date.now()}`,
+                          label: chipLabel,
+                          icon: '⚡',
+                          amount: parsedAmt,
+                          category,
+                          paymentMode
+                        }
+                      ]);
+                    }
+                    setChipPinnedNow(true);
+                    setSaveAsSpeedChip(true);
+                  } else {
+                    setSaveAsSpeedChip(true);
+                  }
+                }}
+                title="Pin as 1-Tap Home Speed Chip"
+                className={`h-8 px-2.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer whitespace-nowrap ${
+                  chipPinnedNow || saveAsSpeedChip
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-white/90 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#1D72B8] dark:text-[#60A5FA]'
+                }`}
+              >
+                {chipPinnedNow || saveAsSpeedChip ? (
+                  <>
+                    <Check size={12} strokeWidth={2.6} />
+                    <span>{chipPinnedNow ? 'Pinned' : 'Pin'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap size={12} />
+                    <span>Pin</span>
+                  </>
+                )}
+              </button>
             )}
           </div>
         </div>
@@ -857,69 +912,6 @@ export default function AddExpenseModal({
                 </button>
               </div>
             </div>
-
-            {/* 1-Click Pin to Home Speed Chips (Expense only) */}
-            {!editingTransaction && !isIncome && !isRefund && !isTransfer && (
-              <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 min-w-0 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] text-xs font-semibold text-[#0B1220] dark:text-slate-200">
-                  <Zap size={12} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
-                  <span className="truncate max-w-[110px]">{(description || category || 'Quick').trim()}</span>
-                  <span className="text-[#1D72B8] dark:text-[#60A5FA] tabular-nums shrink-0">
-                    {hasValidAmt ? `${currency}${parsedAmt.toLocaleString('en-IN')}` : `${currency}0`}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  data-testid="add-expense-save-speed-chip"
-                  onClick={() => {
-                    if (chipPinnedNow || saveAsSpeedChip) {
-                      setSaveAsSpeedChip(false);
-                      setChipPinnedNow(false);
-                      return;
-                    }
-                    if (hasValidAmt) {
-                      const currentChips = loadSpeedChips();
-                      const chipLabel = (description || category || 'Quick').trim().slice(0, 18);
-                      const exists = currentChips.some(
-                        (c) => String(c.label || '').toLowerCase() === chipLabel.toLowerCase() && Number(c.amount) === parsedAmt
-                      );
-                      if (!exists) {
-                        saveSpeedChips([
-                          ...currentChips,
-                          {
-                            id: `sc_${Date.now()}`,
-                            label: chipLabel,
-                            icon: '⚡',
-                            amount: parsedAmt,
-                            category,
-                            paymentMode
-                          }
-                        ]);
-                      }
-                      setChipPinnedNow(true);
-                      setSaveAsSpeedChip(true);
-                    } else {
-                      setSaveAsSpeedChip(true);
-                    }
-                  }}
-                  className={`h-8 px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer shrink-0 ${
-                    chipPinnedNow || saveAsSpeedChip
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-[#1D72B8]/12 dark:bg-[#60A5FA]/15 text-[#1D72B8] dark:text-[#60A5FA] hover:bg-[#1D72B8]/20'
-                  }`}
-                >
-                  {chipPinnedNow || saveAsSpeedChip ? (
-                    <>
-                      <Check size={12} strokeWidth={2.6} />
-                      <span>{chipPinnedNow ? 'Pinned' : 'Will Pin'}</span>
-                    </>
-                  ) : (
-                    <span>Pin Chip</span>
-                  )}
-                </button>
-              </div>
-            )}
 
             {/* Optional Refund / Transfer toggle (Expense mode only) */}
             {!isIncome && (

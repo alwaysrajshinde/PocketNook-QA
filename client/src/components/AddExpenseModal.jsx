@@ -526,12 +526,12 @@ export default function AddExpenseModal({
                 {chipPinnedNow || saveAsSpeedChip ? (
                   <>
                     <Check size={12} strokeWidth={2.6} />
-                    <span>{chipPinnedNow ? 'Pinned' : 'Pin'}</span>
+                    <span>{chipPinnedNow ? 'Chip Saved' : 'Speed Chip'}</span>
                   </>
                 ) : (
                   <>
                     <Zap size={12} />
-                    <span>Pin</span>
+                    <span>Speed Chip</span>
                   </>
                 )}
               </button>

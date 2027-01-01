@@ -146,6 +146,16 @@ export function getCurrentCycleMonthKey(cycleStartDay = loadCycleStartDay(), now
   return `${next.y}-${pad2(next.m)}`;
 }
 
+export function getCycleMonthKeyForDate(dateStr, cycleStartDay = loadCycleStartDay()) {
+  if (!dateStr) return '';
+  const norm = normalizeCycleStartDay(cycleStartDay);
+  const calKey = String(dateStr).slice(0, 7);
+  if (norm === '1' || !/^\d{4}-\d{2}$/.test(calKey)) return calKey;
+  const [y, m, d] = String(dateStr).slice(0, 10).split('-').map((v) => parseInt(v, 10));
+  if (!y || !m || !d) return calKey;
+  return getCurrentCycleMonthKey(norm, new Date(y, m - 1, d));
+}
+
 export function isDateInCycle(dateStr, monthKey, cycleStartDay = loadCycleStartDay(), fallbackMonthKey = null) {
   const norm = normalizeCycleStartDay(cycleStartDay);
   if (norm === '1') {

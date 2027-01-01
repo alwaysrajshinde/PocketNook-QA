@@ -171,7 +171,7 @@ export default function AndroidHome({
       <section className="pt-2 pb-2 text-center space-y-2.5">
         <div className="inline-flex items-center justify-center gap-1.5">
           <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            {t('thisMonthSpend', 'This Month Spend')}
+            {cycleRange.isCustom ? `${cycleRange.shortLabel} Spend` : t('thisMonthSpend', 'This Month Spend')}
           </span>
           <button
             type="button"

@@ -367,10 +367,12 @@ export async function getReports(userId, monthKey = getLocalMonthKey()) {
     const budget = profile.monthly_budget !== undefined ? (parseFloat(profile.monthly_budget) || 0) : (isRaj ? 12000 : 0);
     const allMonths = await getAvailableMonths(userId);
 
-    // Query transactions for the past 6 months to compute accurate 6-month spending trends
+    const cycleStartDay = loadCycleStartDay(userId);
+    // Query transactions for the past 6 months (+1 prior month for custom cycle start days)
     const [y, m] = monthKey.split('-').map(Number);
     const targetMonths = [];
-    for (let i = 5; i >= 0; i--) {
+    const lookbackStart = cycleStartDay !== '1' ? 6 : 5;
+    for (let i = lookbackStart; i >= 0; i--) {
       const d = new Date(y, m - 1 - i, 1);
       targetMonths.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
     }
@@ -380,7 +382,7 @@ export async function getReports(userId, monthKey = getLocalMonthKey()) {
     let transactions = [];
 
     try {
-      // Fetch each of the 6 months cleanly in parallel without composite index dependencies
+      // Fetch each of the target months cleanly in parallel without composite index dependencies
       const monthDocs = await Promise.all(
         targetMonths.map(mk => getDocs(query(txCol, where('month_key', '==', mk))))
       );
@@ -402,7 +404,7 @@ export async function getReports(userId, monthKey = getLocalMonthKey()) {
     }
 
     const categories = await getCategories(userId);
-    const rep = computeReportsFromTransactions(transactions, monthKey, budget, categories);
+    const rep = computeReportsFromTransactions(transactions, monthKey, budget, categories, cycleStartDay);
     rep.available_months = allMonths;
     return rep;
   } catch (err) {

@@ -61,6 +61,8 @@ export default function AddExpenseModal({
   const submittingRef = React.useRef(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
   const [saveAsSpeedChip, setSaveAsSpeedChip] = useState(false);
+  const [chipEmoji, setChipEmoji] = useState('⚡');
+  const CHIP_EMOJIS = ['⚡', '☕', '🍱', '🛺', '🛒', '💳'];
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerViewMonth, setPickerViewMonth] = useState(() => {
     const base = (editingTransaction?.date || initialDate || getLocalDateStr()).split('-');
@@ -308,7 +310,7 @@ export default function AddExpenseModal({
             {
               id: `sc_${Date.now()}`,
               label: chipLabel,
-              icon: '⚡',
+              icon: chipEmoji || '⚡',
               amount: savedAmt,
               category: savedCat,
               paymentMode
@@ -856,26 +858,67 @@ export default function AddExpenseModal({
               </div>
             </div>
 
-            {/* Pin as 1-Tap Home Chip (Expense only) */}
+            {/* Add to Home Speed Chips (Expense only) */}
             {!editingTransaction && !isIncome && !isRefund && !isTransfer && (
-              <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  data-testid="add-expense-save-speed-chip"
-                  onClick={() => setSaveAsSpeedChip((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                    saveAsSpeedChip
-                      ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
-                      : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]/50'
-                  }`}
-                >
-                  <Zap size={12} />
-                  <span>{saveAsSpeedChip ? 'Pinned to Home Chips ✓' : '+ Pin as Quick Chip'}</span>
-                </button>
+              <div className="px-3.5 py-2.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                      <Zap size={13} />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#0B1220] dark:text-white truncate">
+                        Add to Home Speed Chips
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        1-tap shortcut for next time
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={saveAsSpeedChip}
+                    data-testid="add-expense-save-speed-chip"
+                    onClick={() => setSaveAsSpeedChip((v) => !v)}
+                    className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                      saveAsSpeedChip ? 'bg-[#1D72B8]' : 'bg-slate-200 dark:bg-white/15'
+                    }`}
+                  >
+                    <span
+                      className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                        saveAsSpeedChip ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 {saveAsSpeedChip && (
-                  <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] truncate tabular-nums">
-                    {(description || category || 'Chip').trim().slice(0, 14)} · {hasValidAmt ? `${currency}${parsedAmt.toLocaleString('en-IN')}` : `${currency}0`}
-                  </span>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1">
+                      {CHIP_EMOJIS.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => setChipEmoji(em)}
+                          className={`w-7 h-7 rounded-lg text-xs flex items-center justify-center cursor-pointer transition-colors ${
+                            chipEmoji === em
+                              ? 'bg-[#1D72B8]/15 ring-1 ring-[#1D72B8]'
+                              : 'bg-slate-100 dark:bg-white/5'
+                          }`}
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="h-8 px-3 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                      <span>{chipEmoji}</span>
+                      <span className="max-w-[75px] truncate">{(description || category || 'Chip').trim()}</span>
+                      <span className="text-[#1D72B8] dark:text-[#60A5FA] tabular-nums">
+                        {hasValidAmt ? `${currency}${parsedAmt.toLocaleString('en-IN')}` : `${currency}0`}
+                      </span>
+                    </span>
+                  </div>
                 )}
               </div>
             )}

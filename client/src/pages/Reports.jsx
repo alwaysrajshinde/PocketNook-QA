@@ -13,6 +13,7 @@ import { compareTransactionsNewestFirst } from '../utils/txSort';
 import {
   getCycleDateRange,
   getCurrentCycleMonthKey,
+  isDateInCycle,
   loadCycleStartDay,
   BUDGET_CYCLE_EVENT
 } from '../utils/budgetCycle';
@@ -177,6 +178,17 @@ export default function Reports({
     return list.sort((a, b) => parseFloat(b.total || b.amount || 0) - parseFloat(a.total || a.amount || 0));
   }, [reportsData?.category_breakdown, catSortBy, catSearch]);
 
+  const [cycleStartDay, setCycleStartDay] = useState(() => loadCycleStartDay());
+
+  useEffect(() => {
+    const onCycleChange = (e) => {
+      const next = e?.detail?.cycleStartDay ?? loadCycleStartDay();
+      setCycleStartDay(next);
+    };
+    window.addEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
+    return () => window.removeEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
+  }, []);
+
   const topMonthExpenses = useMemo(() => {
     const all = getLocalTransactions();
     if (!Array.isArray(all) || !selectedMonth) return [];
@@ -185,11 +197,11 @@ export default function Reports({
         if (!tx || tx.is_deleted) return false;
         const type = String(tx.transaction_type || 'expense').toLowerCase();
         if (type !== 'expense') return false;
-        return String(tx.date || '').slice(0, 7) === selectedMonth;
+        return isDateInCycle(tx.date, selectedMonth, cycleStartDay, tx.month_key);
       })
       .sort((a, b) => (parseFloat(b.amount) || 0) - (parseFloat(a.amount) || 0))
       .slice(0, 3);
-  }, [selectedMonth, reportsData]);
+  }, [selectedMonth, reportsData, cycleStartDay]);
 
   const previewTransactions = useMemo(() => {
     if (!previewFilter) return [];
@@ -202,7 +214,7 @@ export default function Reports({
         const type = String(tx.transaction_type || 'expense').toLowerCase();
         if (type !== 'expense') return false;
         if (previewScope === 'month' && selectedMonth) {
-          if (String(tx.date || '').slice(0, 7) !== selectedMonth) return false;
+          if (!isDateInCycle(tx.date, selectedMonth, cycleStartDay, tx.month_key)) return false;
         }
         if (previewFilter.type === 'payment') {
           return String(tx.payment_mode || 'UPI').trim().toLowerCase() === target;
@@ -210,7 +222,7 @@ export default function Reports({
         return String(tx.category || 'Other').trim().toLowerCase() === target;
       })
       .sort(compareTransactionsNewestFirst);
-  }, [previewFilter, previewScope, selectedMonth]);
+  }, [previewFilter, previewScope, selectedMonth, cycleStartDay]);
 
   const previewTotal = useMemo(
     () => previewTransactions.reduce((sum, tx) => sum + (parseFloat(tx.amount) || 0), 0),
@@ -235,17 +247,6 @@ export default function Reports({
     payment_breakdown = [],
     monthly_trend = []
   } = reportsData;
-
-  const [cycleStartDay, setCycleStartDay] = useState(() => loadCycleStartDay());
-
-  useEffect(() => {
-    const onCycleChange = (e) => {
-      const next = e?.detail?.startDay ?? loadCycleStartDay();
-      setCycleStartDay(next);
-    };
-    window.addEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
-    return () => window.removeEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
-  }, []);
 
   const currentCalendarMonth = getCurrentCycleMonthKey(cycleStartDay);
   const currentIdx = availableMonths.indexOf(selectedMonth);

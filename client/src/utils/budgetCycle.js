@@ -24,10 +24,14 @@ export function normalizeCycleStartDay(val) {
 export function loadCycleStartDay(userId) {
   try {
     if (typeof localStorage === 'undefined') return '1';
-    const raw = localStorage.getItem(getScopedKey(userId));
-    if (raw) return normalizeCycleStartDay(raw);
-    const legacy = localStorage.getItem(BUDGET_CYCLE_KEY);
-    if (legacy) return normalizeCycleStartDay(legacy);
+    if (userId) {
+      const scoped = localStorage.getItem(getScopedKey(userId));
+      if (scoped) return normalizeCycleStartDay(scoped);
+    }
+    const active = localStorage.getItem(BUDGET_CYCLE_KEY);
+    if (active) return normalizeCycleStartDay(active);
+    const guest = localStorage.getItem(getScopedKey('guest'));
+    if (guest) return normalizeCycleStartDay(guest);
   } catch (e) {}
   return '1';
 }
@@ -37,6 +41,7 @@ export function saveCycleStartDayLocal(val, userId) {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(getScopedKey(userId), normalized);
+      localStorage.setItem(BUDGET_CYCLE_KEY, normalized);
     }
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent(BUDGET_CYCLE_EVENT, { detail: { cycleStartDay: normalized } }));

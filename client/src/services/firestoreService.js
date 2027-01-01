@@ -248,7 +248,7 @@ export async function seedDefaultCategories(userId) {
 export async function getAvailableMonths(userId) {
   if (!isFirebaseConfigured || !db) return [];
 
-  const cycleStartDay = loadCycleStartDay();
+  const cycleStartDay = loadCycleStartDay(userId);
   try {
     const txCol = collection(db, 'users', userId, 'transactions');
     const snap = await getDocs(txCol);

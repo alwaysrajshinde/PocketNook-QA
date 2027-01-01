@@ -451,7 +451,7 @@ function MainApp() {
 
   useEffect(() => {
     if (!dashboardData) return;
-    const currentMonthKey = getLocalMonthKey();
+    const currentMonthKey = getCurrentCycleMonthKey(loadCycleStartDay());
     if (selectedMonth !== currentMonthKey) return;
     if (dashboardData.month && dashboardData.month !== currentMonthKey) return;
     notificationService.evaluateBudgetAlerts({
@@ -747,7 +747,7 @@ function MainApp() {
       if (dash.available_months && dash.available_months.length > 0) {
         setAvailableMonths(dash.available_months);
       }
-      if (month === getLocalMonthKey() && dash && dash.budget !== undefined && Number(dash.budget) > 0) {
+      if (month === getCurrentCycleMonthKey(loadCycleStartDay()) && dash && dash.budget !== undefined && Number(dash.budget) > 0) {
         setSettings(prev => ({
           ...prev,
           monthly_budget: String(dash.budget)

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, CopyCheck, Zap
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, CopyCheck, Zap
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
@@ -61,6 +61,11 @@ export default function AddExpenseModal({
   const submittingRef = React.useRef(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
   const [saveAsSpeedChip, setSaveAsSpeedChip] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerViewMonth, setPickerViewMonth] = useState(() => {
+    const base = (editingTransaction?.date || initialDate || getLocalDateStr()).split('-');
+    return { y: parseInt(base[0], 10) || new Date().getFullYear(), m: (parseInt(base[1], 10) || (new Date().getMonth() + 1)) - 1 };
+  });
 
   const INCOME_SOURCES = useMemo(() => ([
     { name: 'Salary', icon: 'Landmark', color: '#10B981' },
@@ -103,9 +108,16 @@ export default function AddExpenseModal({
     setShowAdvancedType(resolved === 'refund' || resolved === 'transfer');
     setDuplicateConfirmed(false);
     setSaveAsSpeedChip(false);
+    setShowDatePicker(false);
+    setBatchAddedCount(0);
+    setAddAnotherFlash(null);
     setDragOffsetY(0);
     dragStartYRef.current = null;
     setError('');
+    if (!editingTransaction && !initialPrefill) {
+      const firstCat = (categories || []).find((c) => !c.archived)?.name;
+      if (firstCat) setCategory(firstCat);
+    }
   }, [isOpen, editingTransaction, initialDate, initialPrefill]);
 
   const [addAnotherFlash, setAddAnotherFlash] = useState(null);
@@ -184,7 +196,7 @@ export default function AddExpenseModal({
   }, [isOpen, amount, description]);
 
   const duplicateWarning = useMemo(() => {
-    if (!isOpen || isRefund) return { isDuplicate: false };
+    if (!isOpen || isRefund || isIncome || isTransfer) return { isDuplicate: false };
     const parsedAmt = parseFloat(debouncedDupCheck.amount);
     const trimmedDesc = (debouncedDupCheck.description || '').trim();
     if (!Number.isFinite(parsedAmt) || parsedAmt <= 0 || !date || !trimmedDesc) {
@@ -444,7 +456,7 @@ export default function AddExpenseModal({
                         }
                       }
                     } else if (!editingTransaction && INCOME_SOURCES.some((s) => s.name === category)) {
-                      setCategory('Food');
+                      setCategory((categories || []).find((c) => !c.archived)?.name || 'Food & Dining');
                     }
                   }}
                   className={`px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center touch-manipulation ${
@@ -461,24 +473,11 @@ export default function AddExpenseModal({
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="w-9 flex items-center justify-end shrink-0">
             {miniSuccess && (
               <span className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-fade-in" title="Saved">
                 <Check size={14} strokeWidth={3} />
               </span>
-            )}
-            {!editingTransaction && onOpenSmsScanner && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenSmsScanner();
-                }}
-                data-testid="add-expense-scan-sms-btn"
-                className="px-2.5 py-1.5 rounded-full bg-white/95 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-white/70 dark:border-white/10 text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] shadow-xs cursor-pointer whitespace-nowrap"
-              >
-                Scan SMS
-              </button>
             )}
           </div>
         </div>
@@ -486,10 +485,9 @@ export default function AddExpenseModal({
         {/* Natural User Flow: 1. Amount -> 2. What for (Category + Note) -> 3. How & When (Payment + Date) */}
         <form
           id="add-expense-form"
-          key={batchAddedCount}
           noValidate
           onSubmit={(e) => handleSubmit(e, false)}
-          className={`flex-1 overflow-y-auto px-4 pb-3 space-y-3 ${batchAddedCount > 0 ? 'animate-batch-reset' : ''}`}
+          className="flex-1 overflow-y-auto px-4 pb-3 space-y-3"
         >
           {duplicateWarning.isDuplicate && (
             <div
@@ -525,7 +523,7 @@ export default function AddExpenseModal({
             </span>
 
             <div className="relative flex items-baseline justify-center gap-1">
-              <span className={`text-2xl font-bold ${isRefund ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+              <span className={`text-2xl font-bold ${isRefund || isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
                 {currency}
               </span>
               <input
@@ -829,13 +827,32 @@ export default function AddExpenseModal({
                 >
                   {t('yesterday', 'Yesterday')}
                 </button>
-                <input
-                  type="date"
-                  required
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="h-8 px-2 max-w-full bg-slate-100 dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/10 rounded-full text-[11px] font-semibold text-[#0B1220] dark:text-slate-200 focus:outline-none cursor-pointer"
-                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parts = (date || todayStr).split('-');
+                    setPickerViewMonth({
+                      y: parseInt(parts[0], 10) || new Date().getFullYear(),
+                      m: (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1
+                    });
+                    setShowDatePicker(true);
+                  }}
+                  data-testid="add-expense-custom-date-btn"
+                  className={`h-8 px-2.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                    date !== todayStr && date !== yesterdayStr
+                      ? 'bg-[#1D72B8] text-white'
+                      : 'bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200'
+                  }`}
+                >
+                  <Calendar size={11} />
+                  <span>
+                    {(() => {
+                      const [y, m, d] = (date || todayStr).split('-').map((v) => parseInt(v, 10));
+                      if (!y || !m || !d) return 'Pick Date';
+                      return new Date(y, m - 1, d).toLocaleDateString('default', { month: 'short', day: 'numeric' });
+                    })()}
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -948,6 +965,110 @@ export default function AddExpenseModal({
           </button>
         </div>
       </div>
+
+      {/* Custom Dark/Light Calendar Date Picker */}
+      {showDatePicker && (() => {
+        const { y, m } = pickerViewMonth;
+        const firstDay = new Date(y, m, 1).getDay();
+        const totalDays = new Date(y, m + 1, 0).getDate();
+        const monthLabel = new Date(y, m, 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+        const cells = [];
+        for (let i = 0; i < firstDay; i += 1) cells.push(null);
+        for (let d = 1; d <= totalDays; d += 1) cells.push(d);
+
+        const stepPickerMonth = (delta) => {
+          const next = new Date(y, m + delta, 1);
+          setPickerViewMonth({ y: next.getFullYear(), m: next.getMonth() });
+        };
+
+        return (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
+            <div className="fixed inset-0" onClick={() => setShowDatePicker(false)} />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Select Date"
+              className="relative z-10 w-full max-w-xs bg-white dark:bg-[#111B2E] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-4 animate-scale-in"
+            >
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => stepPickerMonth(-1)}
+                  aria-label="Previous month"
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <span className="text-sm font-extrabold text-[#0B1220] dark:text-white">
+                  {monthLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => stepPickerMonth(1)}
+                  aria-label="Next month"
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-400">
+                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-7 gap-1 text-center">
+                {cells.map((day, idx) => {
+                  if (!day) return <span key={`e-${idx}`} />;
+                  const cellStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const isSel = cellStr === date;
+                  const isToday = cellStr === todayStr;
+                  return (
+                    <button
+                      key={cellStr}
+                      type="button"
+                      onClick={() => {
+                        setDate(cellStr);
+                        setShowDatePicker(false);
+                      }}
+                      className={`w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+                        isSel
+                          ? 'bg-[#1D72B8] text-white'
+                          : isToday
+                            ? 'ring-1 ring-[#1D72B8] text-[#1D72B8] dark:text-[#60A5FA]'
+                            : 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {day}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDate(todayStr);
+                    setShowDatePicker(false);
+                  }}
+                  className="flex-1 h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDatePicker(false)}
+                  className="flex-1 h-10 rounded-full bg-[#1D72B8] text-white text-[13px] font-semibold cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>,
     document.body
   );

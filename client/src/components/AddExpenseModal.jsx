@@ -63,6 +63,7 @@ export default function AddExpenseModal({
   const [saveAsSpeedChip, setSaveAsSpeedChip] = useState(false);
   const [chipPinnedNow, setChipPinnedNow] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerMonthGrid, setPickerMonthGrid] = useState(false);
   const [pickerViewMonth, setPickerViewMonth] = useState(() => {
     const base = (editingTransaction?.date || initialDate || getLocalDateStr()).split('-');
     return { y: parseInt(base[0], 10) || new Date().getFullYear(), m: (parseInt(base[1], 10) || (new Date().getMonth() + 1)) - 1 };
@@ -995,7 +996,7 @@ export default function AddExpenseModal({
         </div>
       </div>
 
-      {/* Custom Dark/Light Calendar Date Picker */}
+      {/* Custom Spend-Aware Calendar Date Picker */}
       {showDatePicker && (() => {
         const { y, m } = pickerViewMonth;
         const firstDay = new Date(y, m, 1).getDay();
@@ -1005,136 +1006,225 @@ export default function AddExpenseModal({
         for (let i = 0; i < firstDay; i += 1) cells.push(null);
         for (let d = 1; d <= totalDays; d += 1) cells.push(d);
 
-        const txDateSet = new Set(existingTransactionsForDupCheck.map((t) => String(t.date || '').slice(0, 10)));
-        const selParts = (date || todayStr).split('-').map((v) => parseInt(v, 10));
+        // Build daily spend totals map for spend-aware calendar dots & preview
+        const txDailyTotals = {};
+        existingTransactionsForDupCheck.forEach((t) => {
+          if (!t || t.is_deleted || t.is_transfer || t.type === 'transfer' || t.type === 'income') return;
+          const ds = String(t.date || '').slice(0, 10);
+          if (!ds) return;
+          txDailyTotals[ds] = (txDailyTotals[ds] || 0) + (parseFloat(t.amount) || 0);
+        });
+
+        const selectedKey = (date || todayStr).slice(0, 10);
+        const selectedDaySpend = Math.round(txDailyTotals[selectedKey] || 0);
+        const selParts = selectedKey.split('-').map((v) => parseInt(v, 10));
         const selObj = selParts.length === 3 ? new Date(selParts[0], selParts[1] - 1, selParts[2]) : new Date();
-        const selReadable = selObj.toLocaleDateString('default', { weekday: 'long', month: 'short', day: 'numeric' });
+        const selReadable = selObj.toLocaleDateString('default', { weekday: 'short', month: 'short', day: 'numeric' });
 
         const stepPickerMonth = (delta) => {
           const next = new Date(y, m + delta, 1);
           setPickerViewMonth({ y: next.getFullYear(), m: next.getMonth() });
         };
 
-        const quickPresets = [
-          { label: 'Today', offset: 0 },
-          { label: 'Yesterday', offset: 1 },
-          { label: '3d ago', offset: 3 },
-          { label: '1w ago', offset: 7 }
-        ];
+        // Last 7 days quick strip (oldest -> Today)
+        const recent7 = Array.from({ length: 7 }, (_, i) => {
+          const dObj = new Date();
+          dObj.setDate(dObj.getDate() - (6 - i));
+          const iso = getLocalDateStr(dObj);
+          return {
+            iso,
+            wd: i === 6 ? 'Today' : dObj.toLocaleDateString('default', { weekday: 'short' }).slice(0, 2),
+            num: dObj.getDate(),
+            hasSpend: (txDailyTotals[iso] || 0) > 0
+          };
+        });
+
+        const nowObj = new Date();
+        const isViewingCurrentMonth = y === nowObj.getFullYear() && m === nowObj.getMonth();
+        const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const closePicker = () => {
+          setPickerMonthGrid(false);
+          setShowDatePicker(false);
+        };
 
         return (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
-            <div className="fixed inset-0" onClick={() => setShowDatePicker(false)} />
+            <div className="fixed inset-0" onClick={closePicker} />
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Select Date"
-              className="relative z-10 w-full max-w-xs bg-white dark:bg-[#111B2E] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-3.5 animate-scale-in"
+              className="relative z-10 w-full max-w-[340px] bg-white dark:bg-[#111B2E] rounded-3xl p-4 sm:p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-3 animate-scale-in"
             >
-              {/* Selected Date Header */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/10">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Selected Date</span>
-                  <span className="text-sm font-extrabold text-[#0B1220] dark:text-white">{selReadable}</span>
+              {/* Selected Date + Daily Spend Preview Header */}
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/10">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    {selectedDaySpend > 0
+                      ? `${currency}${selectedDaySpend.toLocaleString('en-IN')} logged on day`
+                      : 'No expenses logged'}
+                  </span>
+                  <span className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate block">{selReadable}</span>
                 </div>
-                {date === todayStr && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] text-[10px] font-bold">Today</span>
+                {(!isViewingCurrentMonth || selectedKey !== todayStr) ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDate(todayStr);
+                      setPickerViewMonth({ y: nowObj.getFullYear(), m: nowObj.getMonth() });
+                      setPickerMonthGrid(false);
+                      setShowDatePicker(false);
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-[#1D72B8]/12 hover:bg-[#1D72B8]/20 text-[#1D72B8] dark:text-[#60A5FA] text-[11px] font-bold cursor-pointer active:scale-95 transition-all shrink-0"
+                  >
+                    Today
+                  </button>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">
+                    Today
+                  </span>
                 )}
               </div>
 
-              {/* Quick Jump Presets */}
-              <div className="grid grid-cols-4 gap-1.5">
-                {quickPresets.map((p) => {
-                  const target = new Date();
-                  target.setDate(target.getDate() - p.offset);
-                  const targetStr = getLocalDateStr(target);
-                  const active = date === targetStr;
-                  return (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => {
-                        setDate(targetStr);
-                        setShowDatePicker(false);
-                      }}
-                      className={`py-1.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-[#1D72B8] text-white'
-                          : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
+              {/* 7-Day Quick-Pick Strip */}
+              <div>
+                <div className="grid grid-cols-7 gap-1">
+                  {recent7.map((item) => {
+                    const active = selectedKey === item.iso;
+                    return (
+                      <button
+                        key={item.iso}
+                        type="button"
+                        onClick={() => {
+                          setDate(item.iso);
+                          closePicker();
+                        }}
+                        className={`py-1.5 rounded-2xl flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                          active
+                            ? 'bg-[#1D72B8] text-white shadow-xs'
+                            : 'bg-slate-100/80 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                        }`}
+                      >
+                        <span className={`text-[9px] font-bold leading-none ${active ? 'text-white/85' : 'text-slate-400 dark:text-slate-400'}`}>
+                          {item.wd}
+                        </span>
+                        <span className="text-xs font-extrabold tabular-nums mt-1 leading-none">{item.num}</span>
+                        <span className={`w-1 h-1 rounded-full mt-1 ${
+                          item.hasSpend
+                            ? (active ? 'bg-white' : 'bg-[#1D72B8] dark:bg-[#60A5FA]')
+                            : 'bg-transparent'
+                        }`} />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Month Navigation */}
-              <div className="flex items-center justify-between pt-1">
+              {/* Month / Year Navigation (Tap center label for 12-month jump grid) */}
+              <div className="flex items-center justify-between pt-0.5">
                 <button
                   type="button"
-                  onClick={() => stepPickerMonth(-1)}
-                  aria-label="Previous month"
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer"
+                  onClick={() => pickerMonthGrid ? setPickerViewMonth({ y: y - 1, m }) : stepPickerMonth(-1)}
+                  aria-label={pickerMonthGrid ? 'Previous year' : 'Previous month'}
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer active:scale-95 transition-transform"
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span className="text-xs font-extrabold text-[#0B1220] dark:text-white">
-                  {monthLabel}
-                </span>
                 <button
                   type="button"
-                  onClick={() => stepPickerMonth(1)}
-                  aria-label="Next month"
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer"
+                  onClick={() => setPickerMonthGrid((v) => !v)}
+                  className="px-3 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-xs font-extrabold text-[#0B1220] dark:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <span>{pickerMonthGrid ? y : monthLabel}</span>
+                  <ChevronDown size={13} className={`transition-transform duration-200 ${pickerMonthGrid ? 'rotate-180' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => pickerMonthGrid ? setPickerViewMonth({ y: y + 1, m }) : stepPickerMonth(1)}
+                  aria-label={pickerMonthGrid ? 'Next year' : 'Next month'}
+                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-600 dark:text-slate-200 cursor-pointer active:scale-95 transition-transform"
                 >
                   <ChevronRight size={16} />
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-400">
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((w) => (
-                  <span key={w}>{w}</span>
-                ))}
-              </div>
+              {pickerMonthGrid ? (
+                <div className="grid grid-cols-3 gap-1.5 py-2">
+                  {MONTH_NAMES.map((mn, idx) => {
+                    const isCur = idx === m;
+                    return (
+                      <button
+                        key={mn}
+                        type="button"
+                        onClick={() => {
+                          setPickerViewMonth({ y, m: idx });
+                          setPickerMonthGrid(false);
+                        }}
+                        className={`py-2.5 rounded-2xl text-xs font-bold cursor-pointer active:scale-95 transition-all ${
+                          isCur
+                            ? 'bg-[#1D72B8] text-white shadow-xs'
+                            : 'bg-slate-100/80 dark:bg-white/[0.05] text-[#0B1220] dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                        }`}
+                      >
+                        {mn}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase text-slate-400">
+                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((w) => (
+                      <span key={w}>{w}</span>
+                    ))}
+                  </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center">
-                {cells.map((day, idx) => {
-                  if (!day) return <span key={`e-${idx}`} />;
-                  const cellStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                  const isSel = cellStr === date;
-                  const isToday = cellStr === todayStr;
-                  const hasTx = txDateSet.has(cellStr);
-                  return (
-                    <button
-                      key={cellStr}
-                      type="button"
-                      onClick={() => {
-                        setDate(cellStr);
-                        setShowDatePicker(false);
-                      }}
-                      className={`relative w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex flex-col items-center justify-center transition-colors cursor-pointer ${
-                        isSel
-                          ? 'bg-[#1D72B8] text-white'
-                          : isToday
-                            ? 'ring-1 ring-[#1D72B8] text-[#1D72B8] dark:text-[#60A5FA]'
-                            : 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
-                      }`}
-                    >
-                      <span>{day}</span>
-                      {hasTx && (
-                        <span className={`w-1 h-1 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-[#1D72B8] dark:bg-[#60A5FA]'}`} />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                  <div className="grid grid-cols-7 gap-1 text-center">
+                    {cells.map((day, idx) => {
+                      if (!day) return <span key={`e-${idx}`} />;
+                      const cellStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                      const isSel = cellStr === selectedKey;
+                      const isToday = cellStr === todayStr;
+                      const isFuture = cellStr > todayStr;
+                      const daySpend = txDailyTotals[cellStr] || 0;
+                      const hasTx = daySpend > 0;
+                      return (
+                        <button
+                          key={cellStr}
+                          type="button"
+                          onClick={() => {
+                            setDate(cellStr);
+                            closePicker();
+                          }}
+                          className={`relative w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex flex-col items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                            isSel
+                              ? 'bg-[#1D72B8] text-white shadow-sm'
+                              : isToday
+                                ? 'ring-1.5 ring-[#1D72B8] text-[#1D72B8] dark:text-[#60A5FA]'
+                                : isFuture
+                                  ? 'text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-white/5'
+                                  : hasTx
+                                    ? 'bg-[#1D72B8]/8 dark:bg-[#60A5FA]/10 text-[#0B1220] dark:text-white hover:bg-[#1D72B8]/15'
+                                    : 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <span className="leading-none">{day}</span>
+                          {hasTx && (
+                            <span className={`w-1 h-1 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-[#1D72B8] dark:bg-[#60A5FA]'}`} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
 
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setShowDatePicker(false)}
-                  className="w-full h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                  onClick={closePicker}
+                  className="w-full h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer active:scale-[0.98] transition-transform"
                 >
                   Close
                 </button>

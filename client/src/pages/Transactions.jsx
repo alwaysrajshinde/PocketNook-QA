@@ -37,8 +37,10 @@ export default function Transactions({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [cycleStartDay, setCycleStartDay] = useState(() => loadCycleStartDay());
   useEffect(() => {
-    const onCycleChange = () => {
-      setCycleStartDay(loadCycleStartDay());
+    const onCycleChange = (e) => {
+      const nextCycle = e?.detail?.cycleStartDay || loadCycleStartDay();
+      setCycleStartDay(nextCycle);
+      setMonthFilter(getCurrentCycleMonthKey(nextCycle));
       setPage(1);
     };
     window.addEventListener(BUDGET_CYCLE_EVENT, onCycleChange);

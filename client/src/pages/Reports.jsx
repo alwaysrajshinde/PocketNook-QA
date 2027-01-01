@@ -10,6 +10,12 @@ import { getYearlyReports, getLocalTransactions } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalMonthKey } from '../utils/localDate';
 import { compareTransactionsNewestFirst } from '../utils/txSort';
+import {
+  getCycleDateRange,
+  getCurrentCycleMonthKey,
+  loadCycleStartDay,
+  BUDGET_CYCLE_EVENT
+} from '../utils/budgetCycle';
 
 const PALETTE = ['#1D72B8', '#10B981', '#6366F1', '#F59E0B', '#EC4899', '#0EA5E9', '#8B5CF6'];
 
@@ -230,7 +236,18 @@ export default function Reports({
     monthly_trend = []
   } = reportsData;
 
-  const currentCalendarMonth = getLocalMonthKey();
+  const [cycleStartDay, setCycleStartDay] = useState(() => loadCycleStartDay());
+
+  useEffect(() => {
+    const onCycleChange = (e) => {
+      const next = e?.detail?.startDay ?? loadCycleStartDay();
+      setCycleStartDay(next);
+    };
+    window.addEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
+    return () => window.removeEventListener(BUDGET_CYCLE_EVENT, onCycleChange);
+  }, []);
+
+  const currentCalendarMonth = getCurrentCycleMonthKey(cycleStartDay);
   const currentIdx = availableMonths.indexOf(selectedMonth);
   const canGoNext = Boolean(currentIdx > 0 && availableMonths[currentIdx - 1] <= currentCalendarMonth);
   const canGoPrev = Boolean(currentIdx !== -1 && currentIdx < availableMonths.length - 1);
@@ -245,15 +262,15 @@ export default function Reports({
 
   const formatMonthName = (monthKey) => {
     if (!monthKey) return '';
-    const [year, month] = monthKey.split('-');
-    const date = new Date(parseInt(year, 10), parseInt(month, 10) - 1, 1);
-    return date.toLocaleString('default', { month: 'short', year: 'numeric' });
+    return getCycleDateRange(monthKey, cycleStartDay).shortLabel;
   };
 
-  const [selY, selM] = (selectedMonth || currentCalendarMonth).split('-').map(Number);
-  const daysInMonth = new Date(selY, selM, 0).getDate() || 30;
+  const activeCycleRange = getCycleDateRange(selectedMonth || currentCalendarMonth, cycleStartDay);
+  const daysInMonth = activeCycleRange.totalDays || 30;
   const now = new Date();
-  const daysElapsed = selectedMonth === currentCalendarMonth ? Math.max(1, now.getDate()) : daysInMonth;
+  const daysElapsed = selectedMonth === currentCalendarMonth
+    ? Math.max(1, Math.min(daysInMonth, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - activeCycleRange.startDate) / 86400000) + 1))
+    : daysInMonth;
   const dailyAverage = total_spent / daysElapsed;
   const budgetPct = budget > 0 ? Math.min(100, Math.round((total_spent / budget) * 100)) : 0;
   const savingsRate = total_income > 0 ? Math.round(((total_income - total_spent) / total_income) * 100) : null;

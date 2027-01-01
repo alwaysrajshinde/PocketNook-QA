@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { getCycleDateRange, getCurrentCycleMonthKey, loadCycleStartDay } from '../utils/budgetCycle';
 
 /**
  * Flagship Apple-Wallet / Metal-Card FLIP expansion modal:
@@ -52,8 +53,12 @@ export default function BudgetModal({
   const percentLeftVal = Math.max(0, Math.round((100 - percentSpentVal) * 10) / 10);
 
   const now = new Date();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+  const cycleStartDay = loadCycleStartDay();
+  const cycleRange = getCycleDateRange(selectedMonth || getCurrentCycleMonthKey(cycleStartDay, now), cycleStartDay);
+  const endParts = cycleRange.end.split('-').map((v) => parseInt(v, 10));
+  const endDateObj = new Date(endParts[0], endParts[1] - 1, endParts[2]);
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysLeft = Math.max(1, Math.round((endDateObj - todayMidnight) / 86400000) + 1);
   const safePerDay = budget > 0 ? Math.max(0, remaining / daysLeft) : 0;
 
   const computeInvertedTransform = useCallback(() => {

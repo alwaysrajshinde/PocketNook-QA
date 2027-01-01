@@ -14,7 +14,13 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../firebase/config';
 import { compareTransactionsNewestFirst } from '../utils/txSort.js';
-import { getCycleDateRange, isDateInCycle, loadCycleStartDay } from '../utils/budgetCycle';
+import {
+  getCycleDateRange,
+  getCurrentCycleMonthKey,
+  getCycleMonthKeyForDate,
+  isDateInCycle,
+  loadCycleStartDay
+} from '../utils/budgetCycle';
 import rajHistoricalData from '../data/rajHistoricalData.json';
 import { 
   computeDashboardFromTransactions, 
@@ -242,13 +248,16 @@ export async function seedDefaultCategories(userId) {
 export async function getAvailableMonths(userId) {
   if (!isFirebaseConfigured || !db) return [];
 
+  const cycleStartDay = loadCycleStartDay();
   try {
     const txCol = collection(db, 'users', userId, 'transactions');
     const snap = await getDocs(txCol);
     const months = new Set();
     snap.forEach(d => {
       const data = d.data();
-      const m = data.month_key || (data.date ? data.date.slice(0, 7) : '');
+      const m = data.date
+        ? getCycleMonthKeyForDate(data.date, cycleStartDay)
+        : (data.month_key || '');
       if (m && /^\d{4}-\d{2}$/.test(m)) months.add(m);
     });
 
@@ -269,13 +278,13 @@ export async function getAvailableMonths(userId) {
     }
 
     if (months.size === 0) {
-      months.add(getLocalMonthKey());
+      months.add(getCurrentCycleMonthKey(cycleStartDay));
     }
 
     return Array.from(months).sort().reverse();
   } catch (err) {
     console.warn('Error fetching available months in Firestore:', err);
-    return [getLocalMonthKey()];
+    return [getCurrentCycleMonthKey(cycleStartDay)];
   }
 }
 

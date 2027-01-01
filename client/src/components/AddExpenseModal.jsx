@@ -2,12 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X, Check, Plus, Calendar, Send, Banknote, CreditCard, Landmark,
-  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, CopyCheck
+  RotateCcw, Receipt, Search, ChevronDown, ChevronUp, CopyCheck, Zap
 } from 'lucide-react';
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalDateStr } from '../utils/localDate';
 import { getLocalTransactions, createCategory } from '../services/api';
+import { loadSpeedChips, saveSpeedChips } from '../services/speedChipsService';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
 import useKeyboardHeight from '../hooks/useKeyboardHeight';
 
@@ -59,6 +60,16 @@ export default function AddExpenseModal({
   const [creatingCategory, setCreatingCategory] = useState(false);
   const submittingRef = React.useRef(false);
   const [miniSuccess, setMiniSuccess] = useState(false);
+  const [saveAsSpeedChip, setSaveAsSpeedChip] = useState(false);
+
+  const INCOME_SOURCES = useMemo(() => ([
+    { name: 'Salary', icon: 'Landmark', color: '#10B981' },
+    { name: 'Freelance', icon: 'Briefcase', color: '#0EA5E9' },
+    { name: 'Business', icon: 'TrendingUp', color: '#1D72B8' },
+    { name: 'Bonus', icon: 'Gift', color: '#8B5CF6' },
+    { name: 'Interest', icon: 'Percent', color: '#14B8A6' },
+    { name: 'Other', icon: 'MoreHorizontal', color: '#64748B' }
+  ]), []);
 
   // Reset form state every time modal opens so previous values never linger
   useEffect(() => {
@@ -91,6 +102,7 @@ export default function AddExpenseModal({
     const resolved = resolveTxMode(editingTransaction || initialPrefill);
     setShowAdvancedType(resolved === 'refund' || resolved === 'transfer');
     setDuplicateConfirmed(false);
+    setSaveAsSpeedChip(false);
     setDragOffsetY(0);
     dragStartYRef.current = null;
     setError('');
@@ -272,6 +284,28 @@ export default function AddExpenseModal({
         skipCelebration: keepOpen
       });
 
+      if (!editingTransaction && txMode === 'expense' && saveAsSpeedChip) {
+        const currentChips = loadSpeedChips();
+        const chipLabel = (description || savedCat || 'Quick').trim().slice(0, 18);
+        const exists = currentChips.some(
+          (c) => String(c.label || '').toLowerCase() === chipLabel.toLowerCase() && Number(c.amount) === savedAmt
+        );
+        if (!exists) {
+          saveSpeedChips([
+            ...currentChips,
+            {
+              id: `sc_${Date.now()}`,
+              label: chipLabel,
+              icon: '⚡',
+              amount: savedAmt,
+              category: savedCat,
+              paymentMode
+            }
+          ]);
+        }
+        setSaveAsSpeedChip(false);
+      }
+
       if (keepOpen) {
         const nextCount = batchAddedCount + 1;
         setBatchAddedCount(nextCount);
@@ -387,7 +421,7 @@ export default function AddExpenseModal({
           </button>
 
           {/* Clean 2-Way Primary Switcher (Expense | Income) */}
-          <div className="flex-1 max-w-[220px] mx-auto grid grid-cols-2 bg-white/85 dark:bg-[#111B2E] p-0.5 rounded-full border border-white/80 dark:border-white/10 shadow-xs">
+          <div className="flex-1 max-w-[220px] mx-auto grid grid-cols-2 bg-slate-200/70 dark:bg-white/10 p-1 rounded-full">
             {[
               { id: 'expense', label: t('expense', 'Expense'), activeClass: 'bg-[#1D72B8] text-white shadow-xs' },
               { id: 'income', label: t('income', 'Income'), activeClass: 'bg-emerald-600 text-white shadow-xs' }
@@ -400,7 +434,18 @@ export default function AddExpenseModal({
                   data-testid={`tx-mode-${mode.id}`}
                   onClick={() => {
                     setTxMode(mode.id);
-                    if (mode.id === 'income') setShowAdvancedType(false);
+                    if (mode.id === 'income') {
+                      setShowAdvancedType(false);
+                      setSaveAsSpeedChip(false);
+                      if (!editingTransaction) {
+                        setCategory('Salary');
+                        if (paymentMode === 'Credit Card' || paymentMode === 'Debit Card') {
+                          setPaymentMode('Net Banking');
+                        }
+                      }
+                    } else if (!editingTransaction && INCOME_SOURCES.some((s) => s.name === category)) {
+                      setCategory('Food');
+                    }
                   }}
                   className={`px-3 py-1.5 min-h-[34px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap text-center touch-manipulation ${
                     isActive && !isRefund && !isTransfer
@@ -512,14 +557,14 @@ export default function AddExpenseModal({
             </div>
 
             <div className="grid grid-cols-4 gap-1.5 w-full">
-              {[50, 100, 500, 1000].map((quickVal) => (
+              {(isIncome ? [1000, 5000, 10000, 25000] : [50, 100, 500, 1000]).map((quickVal) => (
                 <button
                   key={quickVal}
                   type="button"
                   onClick={() => handleQuickAddAmount(quickVal)}
                   className="px-1.5 sm:px-3 min-h-[36px] rounded-full text-[11px] sm:text-xs font-semibold bg-white/90 dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 hover:border-[#1D72B8] text-[#0B1220] dark:text-slate-200 shadow-xs transition-colors cursor-pointer active:scale-95 tabular-nums text-center whitespace-nowrap"
                 >
-                  +{currency}{quickVal.toLocaleString('en-IN')}
+                  +{currency}{quickVal >= 1000 && isIncome ? `${quickVal / 1000}k` : quickVal.toLocaleString('en-IN')}
                 </button>
               ))}
             </div>
@@ -531,8 +576,9 @@ export default function AddExpenseModal({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
-                    {t('category', 'What was it for?')}
+                    {isIncome ? 'Income source' : t('category', 'What was it for?')}
                   </span>
+                  {!isIncome && (
                   <button
                     type="button"
                     data-testid="add-expense-category-search-toggle"
@@ -552,8 +598,10 @@ export default function AddExpenseModal({
                   >
                     <Search size={11} strokeWidth={2.3} />
                   </button>
+                  )}
                 </div>
 
+                {!isIncome && (
                 <button
                   type="button"
                   onClick={() => setShowAllCategories((v) => !v)}
@@ -562,6 +610,7 @@ export default function AddExpenseModal({
                   <span>{showAllCategories ? 'Less' : t('moreCategories', 'All')}</span>
                   {showAllCategories ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 </button>
+                )}
               </div>
 
               {showCatSearch && (
@@ -629,8 +678,8 @@ export default function AddExpenseModal({
                 </div>
               ) : (
                 <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain scrollbar-none pb-0.5">
-                  {(searchCat.trim() ? filteredCategories : quickCategories).length > 0 ? (
-                    (searchCat.trim() ? filteredCategories : quickCategories).map((cat) => {
+                  {(isIncome ? INCOME_SOURCES : (searchCat.trim() ? filteredCategories : quickCategories)).length > 0 ? (
+                    (isIncome ? INCOME_SOURCES : (searchCat.trim() ? filteredCategories : quickCategories)).map((cat) => {
                       const isSelected = category === cat.name;
                       const catColor = cat.color || '#1D72B8';
                       return (
@@ -646,7 +695,7 @@ export default function AddExpenseModal({
                           }}
                           className={`inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer active:scale-95 ${
                             isSelected
-                              ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs ring-2 ring-[#1D72B8]/25'
+                              ? (isIncome ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs ring-2 ring-emerald-500/25' : 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs ring-2 ring-[#1D72B8]/25')
                               : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-[#0B1220] dark:text-slate-200 hover:border-[#1D72B8]/50'
                           }`}
                         >
@@ -702,7 +751,7 @@ export default function AddExpenseModal({
                 autoCapitalize="sentences"
                 spellCheck={true}
                 enterKeyHint="done"
-                placeholder={t('notesPlaceholder', 'Add a short note (optional)...')}
+                placeholder={isIncome ? 'Source or payer note (optional)...' : t('notesPlaceholder', 'Add a short note (optional)...')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-xs font-medium text-[#0B1220] dark:text-white placeholder:text-slate-400 focus:outline-none scroll-mb-4"
@@ -714,15 +763,22 @@ export default function AddExpenseModal({
           <div className="rounded-2xl bg-white dark:bg-[#111B2E] border border-slate-200/80 dark:border-white/10 shadow-xs divide-y divide-slate-100 dark:divide-white/5 overflow-hidden">
             <div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex-shrink-0">
-                Paid via
+                {isIncome ? 'Received in' : 'Paid via'}
               </span>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
-                {[
-                  { id: 'UPI', label: 'UPI', icon: Send },
-                  { id: 'Cash', label: 'Cash', icon: Banknote },
-                  { id: 'Credit Card', label: 'Card', icon: CreditCard },
-                  { id: 'Net Banking', label: 'Bank', icon: Landmark }
-                ].map((mode) => {
+                {(isIncome
+                  ? [
+                      { id: 'Net Banking', label: 'Bank', icon: Landmark },
+                      { id: 'UPI', label: 'UPI', icon: Send },
+                      { id: 'Cash', label: 'Cash', icon: Banknote }
+                    ]
+                  : [
+                      { id: 'UPI', label: 'UPI', icon: Send },
+                      { id: 'Cash', label: 'Cash', icon: Banknote },
+                      { id: 'Credit Card', label: 'Card', icon: CreditCard },
+                      { id: 'Net Banking', label: 'Bank', icon: Landmark }
+                    ]
+                ).map((mode) => {
                   const Icon = mode.icon;
                   const isSelected = paymentMode === mode.id || (mode.id === 'Credit Card' && paymentMode === 'Debit Card');
                   return (
@@ -732,7 +788,7 @@ export default function AddExpenseModal({
                       onClick={() => setPaymentMode(mode.id)}
                       className={`inline-flex items-center gap-1 px-2.5 min-h-[34px] rounded-full border text-[11px] font-semibold transition-all cursor-pointer active:scale-95 flex-shrink-0 ${
                         isSelected
-                          ? 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs'
+                          ? (isIncome ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs' : 'bg-[#1D72B8] border-[#1D72B8] text-white shadow-xs')
                           : 'bg-slate-50 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]/50'
                       }`}
                     >
@@ -783,7 +839,36 @@ export default function AddExpenseModal({
               </div>
             </div>
 
-            {/* Optional Refund / Transfer toggle (keeps top header clean with 2 tabs) */}
+            {/* Save as 1-Tap Speed Chip (Expense only) */}
+            {!editingTransaction && !isIncome && !isRefund && !isTransfer && (
+              <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Zap size={13} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
+                    Save as Speed Chip
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={saveAsSpeedChip}
+                  data-testid="add-expense-save-speed-chip"
+                  onClick={() => setSaveAsSpeedChip((v) => !v)}
+                  className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                    saveAsSpeedChip ? 'bg-[#1D72B8]' : 'bg-slate-200 dark:bg-white/15'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                      saveAsSpeedChip ? 'translate-x-4' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+
+            {/* Optional Refund / Transfer toggle (Expense mode only) */}
+            {!isIncome && (
             <div className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -822,6 +907,7 @@ export default function AddExpenseModal({
                 </div>
               )}
             </div>
+            )}
           </div>
         </form>
 
@@ -832,9 +918,9 @@ export default function AddExpenseModal({
               type="button"
               disabled={saving}
               onClick={(e) => handleSubmit(e, true)}
-              className="min-h-[44px] py-2.5 px-3 sm:px-3.5 bg-slate-100 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-[#0B1220] dark:text-white rounded-full font-semibold text-[11.5px] sm:text-xs transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] whitespace-nowrap"
+              className="h-11 px-4 bg-slate-200/75 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-[#0B1220] dark:text-white rounded-full font-semibold text-[13px] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] whitespace-nowrap"
             >
-              <Plus size={14} strokeWidth={2.5} />
+              <Plus size={15} strokeWidth={2.3} />
               <span>{t('addAnother', 'Add Another')}</span>
             </button>
           )}
@@ -843,8 +929,8 @@ export default function AddExpenseModal({
             type="submit"
             form="add-expense-form"
             disabled={saving}
-            className={`min-h-[44px] py-2.5 px-4 sm:px-5 rounded-full font-bold text-[11.5px] sm:text-xs text-white shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] whitespace-nowrap ${
-              isRefund
+            className={`h-11 px-5 rounded-full font-semibold text-[13px] text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+              isRefund || isIncome
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-[#1D72B8] hover:bg-[#165C96]'
             } flex-1`}
@@ -854,10 +940,10 @@ export default function AddExpenseModal({
               {saving
                 ? 'Saving...'
                 : editingTransaction
-                  ? (isRefund ? t('saveIncome', 'Update Income') : t('saveExpense', 'Update Expense'))
+                  ? (isRefund || isIncome ? t('saveIncome', 'Update Income') : t('saveExpense', 'Update Expense'))
                   : hasValidAmt
                     ? `Save ${currency}${parsedAmt.toLocaleString('en-IN')}`
-                    : (isRefund ? t('saveIncome', 'Save Income') : t('saveExpense', 'Save Expense'))}
+                    : (isRefund || isIncome ? t('saveIncome', 'Save Income') : t('saveExpense', 'Save Expense'))}
             </span>
           </button>
         </div>

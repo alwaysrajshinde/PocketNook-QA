@@ -33,6 +33,7 @@ import {
 } from '../services/homeCustomizationService';
 import { APP_VERSION, APP_RELEASE_DATE, APP_INKED_VERSION, APP_SHORT_DATE } from '../constants/version';
 import GoogleSheetsExportModal from '../components/export/GoogleSheetsExportModal';
+import { loadCycleStartDay, saveCycleStartDayLocal } from '../utils/budgetCycle';
 const RecurringSubscriptionsModal = lazy(() => import('../components/RecurringSubscriptionsModal'));
 const ReceiptScannerModal = lazy(() => import('../components/ReceiptScannerModal'));
 import { getLocalTransactions, getTransactions } from '../services/api';
@@ -306,8 +307,15 @@ export default function Settings({
 
   // Budget State with automatic prop-sync
   const [budgetVal, setBudgetVal] = useState(() => settings.monthly_budget || '12000');
+  const [cycleStartDay, setCycleStartDay] = useState(() => settings.budget_cycle_start_day || loadCycleStartDay(user?.uid));
   const [userNameVal, setUserNameVal] = useState(() => settings.user_name || user?.name || user?.displayName || 'Raj Kumar');
   const [currencyVal, setCurrencyVal] = useState(() => settings.currency || '₹');
+
+  useEffect(() => {
+    if (settings.budget_cycle_start_day) {
+      setCycleStartDay(String(settings.budget_cycle_start_day));
+    }
+  }, [settings.budget_cycle_start_day]);
 
   useEffect(() => {
     if (settings.monthly_budget !== undefined && settings.monthly_budget !== null && settings.monthly_budget !== '') {
@@ -751,7 +759,11 @@ export default function Settings({
         return;
       }
       await onUpdateBudget(selectedMonth, numBudget);
-      await onUpdateSettings({ monthly_budget: String(numBudget) });
+      const savedCycle = saveCycleStartDayLocal(cycleStartDay, user?.uid);
+      await onUpdateSettings({
+        monthly_budget: String(numBudget),
+        budget_cycle_start_day: savedCycle
+      });
       const budgetKey = 'et_budget_configured_' + (user?.uid || user?.email || 'guest');
       localStorage.setItem(budgetKey, 'true');
       setStatusMsg({ type: 'success', text: `Monthly target budget updated to ${formatCurrency(numBudget)}` });
@@ -2379,6 +2391,52 @@ export default function Settings({
                 {formatCurrency(amt)}
               </button>
             ))}
+          </div>
+
+          <div className="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0B1220] dark:text-white">
+                Month / Salary Cycle Starts On
+              </span>
+              <span className="text-[11px] font-semibold text-[#1D72B8] dark:text-[#60A5FA]">
+                {cycleStartDay === 'last' ? 'Last Day' : `Day ${cycleStartDay}`}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { val: '1', label: '1st' },
+                { val: '15', label: '15th' },
+                { val: '25', label: '25th' },
+                { val: 'last', label: 'Last Day' }
+              ].map((opt) => (
+                <button
+                  key={opt.val}
+                  type="button"
+                  onClick={() => setCycleStartDay(opt.val)}
+                  className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    String(cycleStartDay) === opt.val
+                      ? 'bg-[#1D72B8] text-white shadow-xs'
+                      : 'bg-[#F4F7FB] dark:bg-white/[0.05] text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-slate-500 dark:text-slate-400">Or choose any day (1–28)</span>
+              <select
+                value={cycleStartDay === 'last' ? 'last' : String(cycleStartDay)}
+                onChange={(e) => setCycleStartDay(e.target.value)}
+                aria-label="Custom month cycle start day"
+                className="px-3 py-1.5 rounded-xl bg-[#F4F7FB] dark:bg-[#0B1220] border border-slate-200/80 dark:border-white/10 text-xs font-bold text-[#0B1220] dark:text-white focus:outline-none"
+              >
+                {Array.from({ length: 28 }, (_, i) => String(i + 1)).map((d) => (
+                  <option key={d} value={d}>Day {d}</option>
+                ))}
+                <option value="last">Last Day of Month</option>
+              </select>
+            </div>
           </div>
         </form>
       </BottomSheet>

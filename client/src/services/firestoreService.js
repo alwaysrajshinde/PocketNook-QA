@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../firebase/config';
 import { compareTransactionsNewestFirst } from '../utils/txSort.js';
+import { getCycleDateRange, isDateInCycle, loadCycleStartDay } from '../utils/budgetCycle';
 import rajHistoricalData from '../data/rajHistoricalData.json';
 import { 
   computeDashboardFromTransactions, 
@@ -292,31 +293,38 @@ export async function getDashboardData(userId, monthKey = getLocalMonthKey()) {
     const allMonths = await getAvailableMonths(userId);
 
     // Check if pre-aggregated monthly summary document exists and is fresh for today
+    const cycleStartDay = loadCycleStartDay(userId);
+    const cycleRange = getCycleDateRange(monthKey, cycleStartDay);
+
     const monthDocRef = doc(db, 'users', userId, 'months', monthKey);
     const todayLocal = (() => {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     })();
-    try {
-      const monthSnap = await getDoc(monthDocRef);
-      if (monthSnap.exists()) {
-        const summary = monthSnap.data();
-        if (summary.today_date === todayLocal) {
-          summary.budget = budget;
-          summary.currency = profile.currency || '₹';
-          summary.remaining_budget = Math.round(budget - (summary.total_spent || 0));
-          summary.percent_spent = budget > 0 ? Math.round(((summary.total_spent || 0) / budget) * 1000) / 10 : 0;
-          summary.remaining = Math.max(0, summary.remaining_budget);
-          summary.spent_percentage = budget > 0 ? Math.min(100, Math.round(summary.percent_spent)) : 0;
-          summary.available_months = allMonths;
-          return summary;
+    if (cycleStartDay === '1') {
+      try {
+        const monthSnap = await getDoc(monthDocRef);
+        if (monthSnap.exists()) {
+          const summary = monthSnap.data();
+          if (summary.today_date === todayLocal) {
+            summary.budget = budget;
+            summary.currency = profile.currency || '₹';
+            summary.remaining_budget = Math.round(budget - (summary.total_spent || 0));
+            summary.percent_spent = budget > 0 ? Math.round(((summary.total_spent || 0) / budget) * 1000) / 10 : 0;
+            summary.remaining = Math.max(0, summary.remaining_budget);
+            summary.spent_percentage = budget > 0 ? Math.min(100, Math.round(summary.percent_spent)) : 0;
+            summary.available_months = allMonths;
+            return summary;
+          }
         }
-      }
-    } catch (cacheErr) {}
+      } catch (cacheErr) {}
+    }
 
-    // Otherwise, query transactions for the selected month
+    // Otherwise, query transactions for the selected month/cycle
     const txCol = collection(db, 'users', userId, 'transactions');
-    const q = query(txCol, where('month_key', '==', monthKey));
+    const q = cycleRange.isCustom
+      ? query(txCol, where('month_key', 'in', [cycleRange.prevMonthKey, monthKey]))
+      : query(txCol, where('month_key', '==', monthKey));
     const snap = await getDocs(q);
 
     const transactions = [];
@@ -326,16 +334,18 @@ export async function getDashboardData(userId, monthKey = getLocalMonthKey()) {
     const categories = await getCategories(userId);
 
     // Compute dashboard metrics
-    const computed = computeDashboardFromTransactions(transactions, monthKey, budget, categories);
+    const computed = computeDashboardFromTransactions(transactions, monthKey, budget, categories, cycleStartDay);
     computed.available_months = allMonths;
 
-    // Cache summary document for instant future dashboard visits
-    try {
-      await setDoc(monthDocRef, {
-        ...computed,
-        cached_at: serverTimestamp()
-      }, { merge: true });
-    } catch (saveErr) {}
+    // Cache summary document only for standard calendar month
+    if (cycleStartDay === '1') {
+      try {
+        await setDoc(monthDocRef, {
+          ...computed,
+          cached_at: serverTimestamp()
+        }, { merge: true });
+      } catch (saveErr) {}
+    }
 
     return computed;
   } catch (err) {
@@ -436,11 +446,15 @@ export async function getTransactions(userId, filters = {}) {
   if (!isFirebaseConfigured || !db) return null;
 
   try {
+    const cycleStartDay = loadCycleStartDay(userId);
     const txCol = collection(db, 'users', userId, 'transactions');
     let q = query(txCol);
 
     if (filters.month && filters.month !== 'all') {
-      q = query(q, where('month_key', '==', filters.month));
+      const cycleRange = getCycleDateRange(filters.month, cycleStartDay);
+      q = cycleRange.isCustom
+        ? query(q, where('month_key', 'in', [cycleRange.prevMonthKey, filters.month]))
+        : query(q, where('month_key', '==', filters.month));
     }
     if (filters.category && filters.category !== 'all') {
       q = query(q, where('category', '==', filters.category));
@@ -451,7 +465,13 @@ export async function getTransactions(userId, filters = {}) {
 
     const snap = await getDocs(q);
     let rows = [];
-    snap.forEach(d => rows.push(d.data()));
+    snap.forEach(d => {
+      const row = d.data();
+      if (filters.month && filters.month !== 'all' && cycleStartDay !== '1') {
+        if (!isDateInCycle(row.date, filters.month, cycleStartDay, row.month_key)) return;
+      }
+      rows.push(row);
+    });
 
     // Fallback: if filtered query returned empty, inspect full user collection before giving up
     if (rows.length === 0) {
@@ -463,7 +483,7 @@ export async function getTransactions(userId, filters = {}) {
       allSnap.forEach(d => {
         const data = d.data();
         const mk = data.month_key || (data.date ? String(data.date).slice(0, 7) : '');
-        if (filters.month && filters.month !== 'all' && mk !== filters.month) return;
+        if (filters.month && filters.month !== 'all' && !isDateInCycle(data.date, filters.month, cycleStartDay, mk)) return;
         if (filters.category && filters.category !== 'all' && data.category !== filters.category) return;
         if (filters.payment_mode && filters.payment_mode !== 'all' && data.payment_mode !== filters.payment_mode) return;
         rows.push(data);

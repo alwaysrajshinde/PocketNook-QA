@@ -1,6 +1,7 @@
 import * as firestoreService from './firestoreService';
 import { runDeduplicatedCreate } from '../utils/txDedup.js';
 import { compareTransactionsNewestFirst } from '../utils/txSort.js';
+import { isDateInCycle, loadCycleStartDay, hydrateCycleStartDayFromSettings, saveCycleStartDayLocal } from '../utils/budgetCycle';
 import { isFirebaseConfigured } from '../firebase/config';
 import rajHistoricalData from '../data/rajHistoricalData.json';
 import { 
@@ -157,7 +158,8 @@ export async function getDashboard(month = new Date().toISOString().slice(0, 7))
 export function queryLocalTransactions(filters = {}) {
   let txs = getLocalTransactions();
   if (filters.month && filters.month !== 'all') {
-    txs = txs.filter(t => (t.month_key || t.date?.slice(0, 7)) === filters.month);
+    const cycleStart = loadCycleStartDay(getCurrentUserId());
+    txs = txs.filter(t => isDateInCycle(t.date, filters.month, cycleStart, t.month_key || t.date?.slice(0, 7)));
   }
   if (filters.category && filters.category !== 'all') {
     txs = txs.filter(t => (t.category || '').toLowerCase() === filters.category.toLowerCase());
@@ -802,7 +804,10 @@ export async function getSettings() {
   if (isFirebaseConfigured) {
     try {
       const fsSettings = await firestoreService.getSettings(getCurrentUserId());
-      if (fsSettings) return fsSettings;
+      if (fsSettings) {
+        hydrateCycleStartDayFromSettings(fsSettings, getCurrentUserId());
+        return fsSettings;
+      }
     } catch (e) {}
   }
 
@@ -834,6 +839,9 @@ export async function getSettings() {
 }
 
 export async function updateSettings(data) {
+  if (data && data.budget_cycle_start_day !== undefined) {
+    saveCycleStartDayLocal(data.budget_cycle_start_day, getCurrentUserId());
+  }
   if (isFirebaseConfigured) {
     try {
       return await firestoreService.updateSettings(getCurrentUserId(), data);

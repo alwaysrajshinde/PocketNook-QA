@@ -7,7 +7,6 @@ import {
 import CategoryIcon from './CategoryIcon';
 import { useLanguage } from '../context/LanguageContext';
 import { getLocalDateStr } from '../utils/localDate';
-import { getCycleDateRange, getCycleMonthKeyForDate, loadCycleStartDay } from '../utils/budgetCycle';
 import { getLocalTransactions, createCategory } from '../services/api';
 import { loadSpeedChips, saveSpeedChips } from '../services/speedChipsService';
 import { detectDuplicateExpense } from '../services/shareDuplicateService';
@@ -65,7 +64,6 @@ export default function AddExpenseModal({
   const [chipPinnedNow, setChipPinnedNow] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerMonthGrid, setPickerMonthGrid] = useState(false);
-  const [pickerDraftDate, setPickerDraftDate] = useState(() => editingTransaction?.date || initialDate || getLocalDateStr());
   const [pickerViewMonth, setPickerViewMonth] = useState(() => {
     const base = (editingTransaction?.date || initialDate || getLocalDateStr()).split('-');
     return { y: parseInt(base[0], 10) || new Date().getFullYear(), m: (parseInt(base[1], 10) || (new Date().getMonth() + 1)) - 1 };
@@ -895,7 +893,6 @@ export default function AddExpenseModal({
                       y: parseInt(parts[0], 10) || new Date().getFullYear(),
                       m: (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1
                     });
-                    setPickerDraftDate(date || todayStr);
                     setPickerMonthGrid(false);
                     setShowDatePicker(true);
                   }}
@@ -1000,7 +997,7 @@ export default function AddExpenseModal({
         </div>
       </div>
 
-      {/* Signature Spend-Pulse Ledger Calendar */}
+      {/* Clean 1-Tap Custom Calendar Date Picker */}
       {showDatePicker && (() => {
         const { y, m } = pickerViewMonth;
         const firstDay = new Date(y, m, 1).getDay();
@@ -1011,48 +1008,16 @@ export default function AddExpenseModal({
         for (let i = 0; i < firstDay; i += 1) cells.push(null);
         for (let d = 1; d <= totalDays; d += 1) cells.push(d);
 
-        // Build daily spend totals & transaction list map
-        const txDailyTotals = {};
-        const txDailyList = {};
-        existingTransactionsForDupCheck.forEach((t) => {
-          if (!t || t.is_deleted || t.is_transfer || t.type === 'transfer' || t.type === 'income') return;
-          const ds = String(t.date || '').slice(0, 10);
-          if (!ds) return;
-          txDailyTotals[ds] = (txDailyTotals[ds] || 0) + (parseFloat(t.amount) || 0);
-          if (!txDailyList[ds]) txDailyList[ds] = [];
-          txDailyList[ds].push(t);
-        });
+        const txDateSet = new Set(
+          existingTransactionsForDupCheck
+            .filter((t) => t && !t.is_deleted)
+            .map((t) => String(t.date || '').slice(0, 10))
+        );
 
-        // Month summary + max daily spend for heat intensity & pulse bars
-        let monthSpendTotal = 0;
-        let monthActiveDays = 0;
-        let maxMonthDaySpend = 0;
-        for (let d = 1; d <= totalDays; d += 1) {
-          const cs = `${monthPrefix}-${String(d).padStart(2, '0')}`;
-          const val = Math.round(txDailyTotals[cs] || 0);
-          if (val > 0) {
-            monthSpendTotal += val;
-            monthActiveDays += 1;
-            if (val > maxMonthDaySpend) maxMonthDaySpend = val;
-          }
-        }
-
-        const formatCompactAmt = (val) => {
-          const n = Math.round(val);
-          if (n >= 100000) return `${currency}${(n / 100000).toFixed(1).replace(/\.0$/, '')}L`;
-          if (n >= 1000) return `${currency}${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}k`;
-          return `${currency}${n}`;
-        };
-
-        const cycleStartDay = loadCycleStartDay();
-        const cycleRange = getCycleDateRange(getCycleMonthKeyForDate(`${monthPrefix}-15`, cycleStartDay), cycleStartDay);
-
-        const activeKey = (pickerDraftDate || date || todayStr).slice(0, 10);
-        const activeDaySpend = Math.round(txDailyTotals[activeKey] || 0);
-        const activeDayEntries = txDailyList[activeKey] || [];
+        const activeKey = (date || todayStr).slice(0, 10);
         const selParts = activeKey.split('-').map((v) => parseInt(v, 10));
         const selObj = selParts.length === 3 ? new Date(selParts[0], selParts[1] - 1, selParts[2]) : new Date();
-        const selReadable = selObj.toLocaleDateString('default', { weekday: 'short', month: 'short', day: 'numeric' });
+        const selReadable = selObj.toLocaleDateString('default', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
         const stepPickerMonth = (delta) => {
           const next = new Date(y, m + delta, 1);
@@ -1068,113 +1033,41 @@ export default function AddExpenseModal({
           setShowDatePicker(false);
         };
 
-        const commitDate = (targetStr) => {
+        const pickDate = (targetStr) => {
           setDate(targetStr);
           closePicker();
         };
 
-        const previewDate = (targetStr) => {
-          setPickerDraftDate(targetStr);
-        };
-
         return (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-3.5 bg-slate-950/65 backdrop-blur-sm animate-fade-in">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
             <div className="fixed inset-0" onClick={closePicker} />
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Select Date"
-              className="relative z-10 w-full max-w-[360px] max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#0D1628] rounded-[28px] p-4 shadow-[0_28px_70px_-15px_rgba(11,18,32,0.55)] border border-slate-200/90 dark:border-white/12 space-y-3 animate-scale-in"
-              style={{ overscrollBehavior: 'contain' }}
+              className="relative z-10 w-full max-w-[330px] bg-white dark:bg-[#111B2E] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-3.5 animate-scale-in"
             >
-              {/* Top Ledger Hero: Selected Date + Month Spend Pill */}
-              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/10">
+              {/* Header */}
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-white/10">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#1D72B8] dark:text-[#60A5FA]">
-                      Ledger Calendar
-                    </span>
-                    {cycleRange.isCustom && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-[9px] font-bold text-slate-500 dark:text-slate-300">
-                        Cycle {cycleStartDay === 'last' ? 'Last' : `${cycleStartDay}th`}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-base font-extrabold text-[#0B1220] dark:text-white tracking-tight mt-0.5">
-                    {selReadable}
-                  </div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-                    {activeDaySpend > 0
-                      ? `${currency}${activeDaySpend.toLocaleString('en-IN')} across ${activeDayEntries.length} ${activeDayEntries.length === 1 ? 'entry' : 'entries'}`
-                      : 'Clean day · No spend logged'}
-                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Date</span>
+                  <span className="text-sm font-extrabold text-[#0B1220] dark:text-white truncate block">{selReadable}</span>
                 </div>
-
-                {(!isViewingCurrentMonth || activeKey !== todayStr) ? (
+                {(!isViewingCurrentMonth || activeKey !== todayStr) && (
                   <button
                     type="button"
                     onClick={() => {
                       setPickerViewMonth({ y: nowObj.getFullYear(), m: nowObj.getMonth() });
-                      setPickerMonthGrid(false);
-                      commitDate(todayStr);
+                      pickDate(todayStr);
                     }}
                     className="px-3 py-1 rounded-full bg-[#1D72B8]/12 hover:bg-[#1D72B8]/20 text-[#1D72B8] dark:text-[#60A5FA] text-[11px] font-bold cursor-pointer active:scale-95 transition-all shrink-0"
                   >
                     Today
                   </button>
-                ) : (
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold shrink-0">
-                    Today
-                  </span>
                 )}
               </div>
 
-              {/* Interactive Month Spend Pulse Barline */}
-              <div className="rounded-2xl bg-[#F4F7FB] dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] px-3 py-2.5">
-                <div className="flex items-center justify-between text-[10px] mb-1.5">
-                  <span className="font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    Spend Pulse
-                  </span>
-                  <span className="font-bold text-[#0B1220] dark:text-white tabular-nums">
-                    {monthSpendTotal > 0
-                      ? `${currency}${monthSpendTotal.toLocaleString('en-IN')} · ${monthActiveDays}d`
-                      : 'No spend this month'}
-                  </span>
-                </div>
-                <div className="flex items-end gap-[2px] h-7">
-                  {Array.from({ length: totalDays }, (_, i) => {
-                    const dayNum = i + 1;
-                    const cs = `${monthPrefix}-${String(dayNum).padStart(2, '0')}`;
-                    const val = txDailyTotals[cs] || 0;
-                    const isSelectedBar = cs === activeKey;
-                    const pct = maxMonthDaySpend > 0 && val > 0
-                      ? Math.max(22, Math.round((val / maxMonthDaySpend) * 100))
-                      : 10;
-                    return (
-                      <button
-                        key={cs}
-                        type="button"
-                        onClick={() => previewDate(cs)}
-                        aria-label={`Day ${dayNum}`}
-                        className="flex-1 h-full flex items-end justify-center cursor-pointer group"
-                      >
-                        <span
-                          style={{ height: `${pct}%` }}
-                          className={`w-full rounded-t-[2px] transition-all duration-150 ${
-                            isSelectedBar
-                              ? 'bg-[#1D72B8] dark:bg-[#60A5FA]'
-                              : val > 0
-                                ? 'bg-[#1D72B8]/40 dark:bg-[#60A5FA]/40 group-hover:bg-[#1D72B8]/70'
-                                : 'bg-slate-300/60 dark:bg-white/10 group-hover:bg-slate-400/70'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Month / Year Navigation (Tap center label for 12-month jump grid) */}
+              {/* Month / Year Navigation */}
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -1240,48 +1133,25 @@ export default function AddExpenseModal({
                       const isSel = cellStr === activeKey;
                       const isToday = cellStr === todayStr;
                       const isFuture = cellStr > todayStr;
-                      const daySpend = Math.round(txDailyTotals[cellStr] || 0);
-                      const hasTx = daySpend > 0;
-                      const isCycleStart = cycleStartDay === 'last'
-                        ? day === totalDays
-                        : Number(cycleStartDay) === day;
-                      const heatRatio = maxMonthDaySpend > 0 ? daySpend / maxMonthDaySpend : 0;
-
-                      let tileClasses = 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10';
-                      if (isSel) {
-                        tileClasses = 'bg-[#1D72B8] text-white shadow-sm';
-                      } else if (isToday) {
-                        tileClasses = 'ring-1.5 ring-[#1D72B8] bg-[#1D72B8]/10 text-[#1D72B8] dark:text-[#60A5FA]';
-                      } else if (hasTx) {
-                        if (heatRatio >= 0.65) {
-                          tileClasses = 'bg-[#1D72B8]/25 dark:bg-[#60A5FA]/25 text-[#0B1220] dark:text-white';
-                        } else if (heatRatio >= 0.25) {
-                          tileClasses = 'bg-[#1D72B8]/15 dark:bg-[#60A5FA]/15 text-[#0B1220] dark:text-white';
-                        } else {
-                          tileClasses = 'bg-[#1D72B8]/8 dark:bg-[#60A5FA]/10 text-[#0B1220] dark:text-white';
-                        }
-                      } else if (isFuture) {
-                        tileClasses = 'text-slate-300 dark:text-slate-600 hover:bg-slate-100/60 dark:hover:bg-white/5';
-                      }
-
+                      const hasTx = txDateSet.has(cellStr);
                       return (
                         <button
                           key={cellStr}
                           type="button"
-                          onClick={() => previewDate(cellStr)}
-                          onDoubleClick={() => commitDate(cellStr)}
-                          className={`relative h-11 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer active:scale-90 ${tileClasses}`}
+                          onClick={() => pickDate(cellStr)}
+                          className={`relative w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex flex-col items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                            isSel
+                              ? 'bg-[#1D72B8] text-white shadow-xs'
+                              : isToday
+                                ? 'ring-1.5 ring-[#1D72B8] text-[#1D72B8] dark:text-[#60A5FA]'
+                                : isFuture
+                                  ? 'text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-white/5'
+                                  : 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                          }`}
                         >
-                          {isCycleStart && !isSel && (
-                            <span className="absolute top-1 right-1 w-1 h-1 rounded-full bg-amber-500" title="Cycle Start" />
-                          )}
-                          <span className="text-xs font-extrabold tabular-nums leading-none">{day}</span>
+                          <span className="leading-none">{day}</span>
                           {hasTx && (
-                            <span className={`text-[8px] font-bold tabular-nums leading-none mt-1 truncate max-w-[90%] ${
-                              isSel ? 'text-white/90' : 'text-[#1D72B8] dark:text-[#60A5FA]'
-                            }`}>
-                              {formatCompactAmt(daySpend)}
-                            </span>
+                            <span className={`w-1 h-1 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-[#1D72B8] dark:bg-[#60A5FA]'}`} />
                           )}
                         </button>
                       );
@@ -1290,42 +1160,13 @@ export default function AddExpenseModal({
                 </>
               )}
 
-              {/* Selected Day Ledger Peek */}
-              {activeDayEntries.length > 0 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-0.5">
-                  {activeDayEntries.slice(0, 3).map((tx, i) => (
-                    <span
-                      key={tx.id || i}
-                      className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.06] text-[10px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 tabular-nums"
-                    >
-                      {(tx.description || tx.category || 'Expense').slice(0, 14)} · {currency}{Math.round(parseFloat(tx.amount) || 0)}
-                    </span>
-                  ))}
-                  {activeDayEntries.length > 3 && (
-                    <span className="text-[10px] font-bold text-slate-400 shrink-0">
-                      +{activeDayEntries.length - 3}
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {/* Confirm / Cancel Footer */}
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={closePicker}
-                  className="col-span-1 h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer active:scale-[0.98] transition-transform"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => commitDate(activeKey)}
-                  className="col-span-2 h-10 rounded-full bg-[#1D72B8] hover:bg-[#17609c] text-white text-[13px] font-bold shadow-sm cursor-pointer active:scale-[0.98] transition-all"
-                >
-                  Use {selReadable}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={closePicker}
+                className="w-full h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer active:scale-[0.98] transition-transform"
+              >
+                Close
+              </button>
             </div>
           </div>
         );

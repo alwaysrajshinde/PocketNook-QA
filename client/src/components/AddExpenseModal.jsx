@@ -856,31 +856,27 @@ export default function AddExpenseModal({
               </div>
             </div>
 
-            {/* Save as 1-Tap Speed Chip (Expense only) */}
+            {/* Pin as 1-Tap Home Chip (Expense only) */}
             {!editingTransaction && !isIncome && !isRefund && !isTransfer && (
               <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Zap size={13} className="text-[#1D72B8] dark:text-[#60A5FA] shrink-0" />
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
-                    Save as Speed Chip
-                  </span>
-                </div>
                 <button
                   type="button"
-                  role="switch"
-                  aria-checked={saveAsSpeedChip}
                   data-testid="add-expense-save-speed-chip"
                   onClick={() => setSaveAsSpeedChip((v) => !v)}
-                  className={`w-10 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                    saveAsSpeedChip ? 'bg-[#1D72B8]' : 'bg-slate-200 dark:bg-white/15'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                    saveAsSpeedChip
+                      ? 'bg-[#1D72B8] border-[#1D72B8] text-white'
+                      : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-[#1D72B8]/50'
                   }`}
                 >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                      saveAsSpeedChip ? 'translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
+                  <Zap size={12} />
+                  <span>{saveAsSpeedChip ? 'Pinned to Home Chips ✓' : '+ Pin as Quick Chip'}</span>
                 </button>
+                {saveAsSpeedChip && (
+                  <span className="text-[11px] font-bold text-[#1D72B8] dark:text-[#60A5FA] truncate tabular-nums">
+                    {(description || category || 'Chip').trim().slice(0, 14)} · {hasValidAmt ? `${currency}${parsedAmt.toLocaleString('en-IN')}` : `${currency}0`}
+                  </span>
+                )}
               </div>
             )}
 
@@ -976,10 +972,22 @@ export default function AddExpenseModal({
         for (let i = 0; i < firstDay; i += 1) cells.push(null);
         for (let d = 1; d <= totalDays; d += 1) cells.push(d);
 
+        const txDateSet = new Set(existingTransactionsForDupCheck.map((t) => String(t.date || '').slice(0, 10)));
+        const selParts = (date || todayStr).split('-').map((v) => parseInt(v, 10));
+        const selObj = selParts.length === 3 ? new Date(selParts[0], selParts[1] - 1, selParts[2]) : new Date();
+        const selReadable = selObj.toLocaleDateString('default', { weekday: 'long', month: 'short', day: 'numeric' });
+
         const stepPickerMonth = (delta) => {
           const next = new Date(y, m + delta, 1);
           setPickerViewMonth({ y: next.getFullYear(), m: next.getMonth() });
         };
+
+        const quickPresets = [
+          { label: 'Today', offset: 0 },
+          { label: 'Yesterday', offset: 1 },
+          { label: '3d ago', offset: 3 },
+          { label: '1w ago', offset: 7 }
+        ];
 
         return (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fade-in">
@@ -988,9 +996,48 @@ export default function AddExpenseModal({
               role="dialog"
               aria-modal="true"
               aria-label="Select Date"
-              className="relative z-10 w-full max-w-xs bg-white dark:bg-[#111B2E] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-4 animate-scale-in"
+              className="relative z-10 w-full max-w-xs bg-white dark:bg-[#111B2E] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-white/10 space-y-3.5 animate-scale-in"
             >
-              <div className="flex items-center justify-between">
+              {/* Selected Date Header */}
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/10">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Selected Date</span>
+                  <span className="text-sm font-extrabold text-[#0B1220] dark:text-white">{selReadable}</span>
+                </div>
+                {date === todayStr && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#1D72B8]/12 text-[#1D72B8] dark:text-[#60A5FA] text-[10px] font-bold">Today</span>
+                )}
+              </div>
+
+              {/* Quick Jump Presets */}
+              <div className="grid grid-cols-4 gap-1.5">
+                {quickPresets.map((p) => {
+                  const target = new Date();
+                  target.setDate(target.getDate() - p.offset);
+                  const targetStr = getLocalDateStr(target);
+                  const active = date === targetStr;
+                  return (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => {
+                        setDate(targetStr);
+                        setShowDatePicker(false);
+                      }}
+                      className={`py-1.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-[#1D72B8] text-white'
+                          : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Month Navigation */}
+              <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"
                   onClick={() => stepPickerMonth(-1)}
@@ -999,7 +1046,7 @@ export default function AddExpenseModal({
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span className="text-sm font-extrabold text-[#0B1220] dark:text-white">
+                <span className="text-xs font-extrabold text-[#0B1220] dark:text-white">
                   {monthLabel}
                 </span>
                 <button
@@ -1024,6 +1071,7 @@ export default function AddExpenseModal({
                   const cellStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                   const isSel = cellStr === date;
                   const isToday = cellStr === todayStr;
+                  const hasTx = txDateSet.has(cellStr);
                   return (
                     <button
                       key={cellStr}
@@ -1032,7 +1080,7 @@ export default function AddExpenseModal({
                         setDate(cellStr);
                         setShowDatePicker(false);
                       }}
-                      className={`w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`relative w-9 h-9 mx-auto rounded-full text-xs font-bold tabular-nums flex flex-col items-center justify-center transition-colors cursor-pointer ${
                         isSel
                           ? 'bg-[#1D72B8] text-white'
                           : isToday
@@ -1040,7 +1088,10 @@ export default function AddExpenseModal({
                             : 'text-[#0B1220] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
                       }`}
                     >
-                      {day}
+                      <span>{day}</span>
+                      {hasTx && (
+                        <span className={`w-1 h-1 rounded-full mt-0.5 ${isSel ? 'bg-white' : 'bg-[#1D72B8] dark:bg-[#60A5FA]'}`} />
+                      )}
                     </button>
                   );
                 })}
@@ -1049,18 +1100,8 @@ export default function AddExpenseModal({
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => {
-                    setDate(todayStr);
-                    setShowDatePicker(false);
-                  }}
-                  className="flex-1 h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
-                >
-                  Today
-                </button>
-                <button
-                  type="button"
                   onClick={() => setShowDatePicker(false)}
-                  className="flex-1 h-10 rounded-full bg-[#1D72B8] text-white text-[13px] font-semibold cursor-pointer"
+                  className="w-full h-10 rounded-full bg-slate-200/75 dark:bg-white/10 text-[13px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   Close
                 </button>

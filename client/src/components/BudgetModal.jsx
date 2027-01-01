@@ -408,7 +408,9 @@ export default function BudgetModal({
 
             <div className="space-y-3 my-auto py-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-white/65 dark:text-[#0B1220]/60">Days left in month</span>
+                <span className="text-white/65 dark:text-[#0B1220]/60">
+                  {cycleRange.isCustom ? 'Days left in cycle' : 'Days left in month'}
+                </span>
                 <span className="font-bold tabular-nums">{daysLeft} days</span>
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -419,7 +421,7 @@ export default function BudgetModal({
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-white/65 dark:text-[#0B1220]/60">Billing cycle</span>
-                <span className="font-mono font-bold">{selectedMonth || 'CURRENT'}</span>
+                <span className="font-mono font-bold">{cycleRange.shortLabel || selectedMonth || 'CURRENT'}</span>
               </div>
             </div>
 

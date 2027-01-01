@@ -1721,8 +1721,9 @@ export default function Settings({
                     {availableThemes.map((t) => {
                       const isSelected = theme === t.id;
                       const Icon = t.id === 'light' ? Sun
-                        : t.id === 'dark' ? Moon
-                        : t.id === 'amoled' ? Smartphone
+                        : t.id === 'obsidian' ? Moon
+                        : t.id === 'sapphire' ? Sparkles
+                        : (t.id === 'oled' || t.id === 'amoled') ? Smartphone
                         : t.id === 'midnight' ? Shield
                         : t.id === 'ocean' ? Droplets
                         : t.id === 'emerald' ? Sparkles

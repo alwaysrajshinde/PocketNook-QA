@@ -162,21 +162,86 @@ html.theme-dark .soft-blue-atmosphere {
   background: linear-gradient(180deg, #0c1f3e 0%, #071122 36%, #050912 72%, #050912 100%);
 }
 
-html.theme-amoled {
-  --bg-app: #000000;
-  --bg-surface: #0a0e17;
-  --bg-surface-subtle: #111827;
-  --bg-atmosphere-top: #000000;
-  --bg-atmosphere-mid: #000000;
+html.theme-obsidian {
+  --bg-app: #09090b;
+  --bg-surface: #141418;
+  --bg-surface-subtle: #1c1c22;
+  --bg-atmosphere-top: #121216;
+  --bg-atmosphere-mid: #09090b;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
   --accent-primary: #38bdf8;
+  --accent-primary-hover: #0ea5e9;
 }
 
+html.theme-obsidian body {
+  background-color: #09090b;
+}
+
+html.theme-obsidian .soft-blue-atmosphere {
+  background: linear-gradient(180deg, #14151b 0%, #09090b 42%, #09090b 100%);
+}
+
+html.theme-obsidian .dark\:bg-\[\#070B14\],
+html.theme-obsidian .dark\:bg-\[\#0B1220\] {
+  background-color: #09090b !important;
+}
+
+html.theme-obsidian .dark\:bg-\[\#111B2E\],
+html.theme-obsidian .dark\:bg-\[\#0F172A\]\/95 {
+  background-color: #141418 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html.theme-sapphire {
+  --bg-app: #040914;
+  --bg-surface: #0f1d34;
+  --bg-surface-subtle: #162642;
+  --bg-atmosphere-top: #0d2647;
+  --bg-atmosphere-mid: #071324;
+  --border-color: rgba(96, 165, 250, 0.16);
+  --text-primary: #f8fafc;
+  --text-secondary: #93a8c4;
+  --accent-primary: #56b4ff;
+}
+
+html.theme-sapphire body {
+  background-color: #040914;
+}
+
+html.theme-sapphire .soft-blue-atmosphere {
+  background: linear-gradient(180deg, #0d2647 0%, #071324 38%, #040914 100%);
+}
+
+html.theme-oled,
+html.theme-amoled {
+  --bg-app: #000000;
+  --bg-surface: #12141a;
+  --bg-surface-subtle: #1a1d26;
+  --bg-atmosphere-top: #000000;
+  --bg-atmosphere-mid: #000000;
+  --accent-primary: #2596ff;
+}
+
+html.theme-oled body,
 html.theme-amoled body {
   background-color: #000000;
 }
 
+html.theme-oled .soft-blue-atmosphere,
 html.theme-amoled .soft-blue-atmosphere {
-  background: linear-gradient(180deg, #050b16 0%, #000000 45%, #000000 100%);
+  background: #000000;
+}
+
+html.theme-oled .dark\:bg-\[\#070B14\],
+html.theme-oled .dark\:bg-\[\#0B1220\] {
+  background-color: #000000 !important;
+}
+
+html.theme-oled .dark\:bg-\[\#111B2E\],
+html.theme-oled .dark\:bg-\[\#0F172A\]\/95 {
+  background-color: #12141a !important;
 }
 
 /* Flagship Cool Hero Card (Light Mode: Deep Midnight Ocean -> Dark Mode: Frosted Sky Pearl) */

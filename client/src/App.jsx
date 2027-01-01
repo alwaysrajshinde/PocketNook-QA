@@ -87,11 +87,12 @@ function MainApp() {
     if (!Capacitor.isNativePlatform()) return;
     const style = isDark ? 'DARK' : 'LIGHT';
     StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: isDark ? '#0B1220' : '#DCE8FC' }).catch(() => {});
+    const sbColor = theme === 'oled' ? '#000000' : theme === 'sapphire' ? '#0D2647' : isDark ? '#09090B' : '#DCE8FC';
+    StatusBar.setBackgroundColor({ color: sbColor }).catch(() => {});
     try {
       Capacitor.Plugins?.SystemBars?.setStyle?.({ style }).catch?.(() => {});
     } catch {}
-  }, [isDark]);
+  }, [isDark, theme]);
 
   const [currentRoute, setCurrentRoute] = useState(() => routeService.parseRoute());
   const [activeTab, setActiveTab] = useState(() => {

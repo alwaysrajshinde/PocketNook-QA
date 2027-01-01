@@ -223,14 +223,15 @@ export default function Settings({
   const [appearanceModalTab, setAppearanceModalTab] = useState('theme'); // 'theme' | 'font'
 
   const handleOpenModal = (modalName, options = {}) => {
-    const sec = modalName === 'appearance' || modalName === 'fontSize' ? 'theme' : modalName;
+    const sec = modalName === 'appearance' ? 'theme' : modalName;
     if (onSectionChange) onSectionChange(sec);
     if (modalName === 'categories') {
       setCategoryModalTab(options?.tab || 'active');
       setCategoryModalAdd(Boolean(options?.add));
       setActiveModal('categories');
-    } else if (modalName === 'theme' || modalName === 'appearance' || modalName === 'fontSize') {
-      setAppearanceModalTab(options?.tab || (modalName === 'fontSize' ? 'font' : 'theme'));
+    } else if (modalName === 'fontSize' || options?.tab === 'font') {
+      setActiveModal('fontSize');
+    } else if (modalName === 'theme' || modalName === 'appearance') {
       setActiveModal('theme');
     } else {
       setActiveModal(modalName);
@@ -2220,13 +2221,18 @@ export default function Settings({
                 <MenuItem
                   icon={Moon}
                   iconColor="#8B5CF6"
-                  label={t('appearanceAccessibility', 'Appearance & Text')}
-                  value={<><span className="capitalize">{theme}</span> · {fontSizePx}px</>}
+                  label={t('theme', 'Theme')}
+                  value={availableThemes.find((th) => th.id === theme)?.name || theme}
+                  testId="more-theme-row"
+                  onClick={() => setActiveModal('theme')}
+                />
+                <MenuItem
+                  icon={Type}
+                  iconColor="#6366F1"
+                  label="App Text"
+                  value={`${fontSizePx}px`}
                   testId="more-app-font-size-row"
-                  onClick={() => {
-                    setAppearanceModalTab('theme');
-                    setActiveModal('theme');
-                  }}
+                  onClick={() => setActiveModal('fontSize')}
                 />
                 <MenuItem
                   icon={Globe}
@@ -2468,110 +2474,83 @@ export default function Settings({
       />
 
       {/* ========================================================
-          SUB-MODAL 3: APPEARANCE & ACCESSIBILITY DIALOG
+          SUB-MODAL 3A: THEME DIALOG
          ======================================================== */}
       <BottomSheet
         isOpen={activeModal === 'theme'}
         onClose={() => closeModal()}
-        title="Appearance & Accessibility"
-        subtitle="Themes, visual presentation & device font sizing"
-        icon={appearanceModalTab === 'font' ? <Type size={18} /> : <Moon size={18} />}
+        title="Theme"
+        subtitle="Choose Light or your preferred Dark Mode"
+        icon={<Moon size={18} />}
         maxWidthClass="sm:max-w-lg"
         footer={
-          appearanceModalTab === 'theme' ? (
-            <button
-              type="button"
-              onClick={() => closeModal()}
-              className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
-            >
-              Done
-            </button>
-          ) : null
+          <button
+            type="button"
+            onClick={() => closeModal()}
+            className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+          >
+            Done
+          </button>
         }
       >
-        <div className="space-y-4">
-          {/* Modal Tabs: Theme & Style vs App Font Size */}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-200/70 dark:bg-white/5">
-            <button
-              type="button"
-              data-testid="modal-tab-theme"
-              onClick={() => setAppearanceModalTab('theme')}
-              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                appearanceModalTab === 'theme'
-                  ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-            >
-              <Moon size={13} />
-              <span>Theme &amp; Style</span>
-            </button>
-            <button
-              type="button"
-              data-testid="modal-tab-font-size"
-              onClick={() => setAppearanceModalTab('font')}
-              className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                appearanceModalTab === 'font'
-                  ? 'bg-white dark:bg-blue-900/30 text-[#1D72B8] dark:text-[#93C5FD] shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-            >
-              <Type size={13} />
-              <span>App Font Size</span>
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-2.5 pt-1">
+          {availableThemes.map((t) => {
+            const isSelected = theme === t.id;
+            const Icon = t.id === 'light' ? Sun
+              : t.id === 'obsidian' ? Moon
+              : t.id === 'sapphire' ? Sparkles
+              : (t.id === 'oled' || t.id === 'amoled') ? Smartphone
+              : Laptop;
 
-          {appearanceModalTab === 'font' ? (
-            <FontSizeSettingsControl
-              isCompact={true}
-              showTitle={false}
-              onClose={() => closeModal()}
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              {availableThemes.map((t) => {
-                const isSelected = theme === t.id;
-                const Icon = t.id === 'light' ? Sun
-                  : t.id === 'dark' ? Moon
-                  : t.id === 'amoled' ? Smartphone
-                  : t.id === 'midnight' ? Shield
-                  : t.id === 'ocean' ? Droplets
-                  : t.id === 'emerald' ? Sparkles
-                  : t.id === 'rose' ? Heart
-                  : Laptop;
-
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setTheme(t.id);
-                    }}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer space-y-1.5 relative bg-white dark:bg-[#111B2E] ${isSelected
-                      ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#1D72B8]/20'
-                      : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
-                      }`}
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setTheme(t.id);
+                }}
+                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer space-y-1.5 relative bg-white dark:bg-[#111B2E] ${isSelected
+                  ? 'border-[#1D72B8] bg-blue-500/10 dark:bg-blue-900/30 shadow-md ring-2 ring-[#1D72B8]/20'
+                  : 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
+                  }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div
+                    className="w-7 h-7 rounded-xl flex items-center justify-center text-white"
+                    style={{ backgroundColor: t.accent }}
                   >
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="w-7 h-7 rounded-xl flex items-center justify-center text-white"
-                        style={{ backgroundColor: t.accent }}
-                      >
-                        <Icon size={14} />
-                      </div>
-                      {isSelected && (
-                        <span className="w-4 h-4 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-[10px] font-bold">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                    <div className="font-bold text-xs text-slate-900 dark:text-white truncate">{t.name}</div>
-                    <div className="text-[10px] text-slate-400 line-clamp-1">{t.description}</div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                    <Icon size={14} />
+                  </div>
+                  {isSelected && (
+                    <span className="w-4 h-4 rounded-full bg-[#1D72B8] text-white flex items-center justify-center text-[10px] font-bold">
+                      ✓
+                    </span>
+                  )}
+                </div>
+                <div className="font-bold text-xs text-slate-900 dark:text-white truncate">{t.name}</div>
+                <div className="text-[10px] text-slate-400 line-clamp-1">{t.description}</div>
+              </button>
+            );
+          })}
         </div>
+      </BottomSheet>
+
+      {/* ========================================================
+          SUB-MODAL 3B: APP TEXT SIZE DIALOG
+         ======================================================== */}
+      <BottomSheet
+        isOpen={activeModal === 'fontSize'}
+        onClose={() => closeModal()}
+        title="App Text"
+        subtitle="Adjust text size across the app"
+        icon={<Type size={18} />}
+        maxWidthClass="sm:max-w-lg"
+      >
+        <FontSizeSettingsControl
+          isCompact={true}
+          showTitle={false}
+          onClose={() => closeModal()}
+        />
       </BottomSheet>
 
       {/* ========================================================
